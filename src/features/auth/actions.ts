@@ -75,9 +75,18 @@ export async function signUp(input: unknown): Promise<ActionResult> {
 
   if (error) return authFailure(error);
 
-  // Sans confirmation obligatoire, la session est ouverte tout de suite. Si le projet demande encore
-  // une confirmation, la page d'attente reste le chemin.
-  return redirect({ href: data.session ? "/compte" : "/verification-email", locale });
+  // Aucune vérification d'e-mail à l'inscription. Si le projet Supabase exige encore une confirmation,
+  // le compte est confirmé ici puis la session est ouverte directement.
+  if (!data.session && data.user) {
+    await createAdminClient().auth.admin.updateUserById(data.user.id, { email_confirm: true });
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+    if (signInError) return authFailure(signInError);
+  }
+
+  return redirect({ href: "/compte", locale });
 }
 
 export async function signIn(input: unknown, next: unknown): Promise<ActionResult> {
