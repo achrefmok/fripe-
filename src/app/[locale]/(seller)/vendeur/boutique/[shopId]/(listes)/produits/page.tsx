@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,24 +42,29 @@ export default async function ShopProductsPage({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={t("products")} className="flex gap-1">
+        <nav aria-label={t("products")} className="seller-filter">
           {TABS.map(([value, label]) => (
             <Link
               key={value}
               href={{ pathname: base, query: { onglet: value } }}
               aria-current={value === tab ? "true" : undefined}
-              className={cn(
-                "flex h-9 items-center px-3 text-sm font-medium",
-                value === tab ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
-              )}
+              className={cn("seller-filter__item", value === tab && "is-active")}
             >
               {t(label)}
             </Link>
           ))}
         </nav>
-        <Button asChild size="sm">
-          <Link href={`${base}/nouveau`}>{t("newProduct")}</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/vendeur/boutique/${shopId}/publication-rapide`} className="text-sm font-medium underline underline-offset-4">
+            {t("quick")}
+          </Link>
+          <Button asChild>
+            <Link href={`${base}/nouveau`}>
+              <Plus aria-hidden="true" />
+              {t("addArticle")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {shop?.status === "pending" ? (

@@ -9,6 +9,7 @@ import { FormError } from "@/components/ui/field";
 import { deleteVideo, setVideoProducts, setVideoStatus } from "@/features/walk/actions";
 import { useRouter } from "@/i18n/navigation";
 import type { ActionResult } from "@/lib/utils/action-result";
+import { cn } from "@/lib/utils";
 import { publicVideoUrl } from "@/lib/utils/storage";
 
 export function VideoRow({
@@ -60,17 +61,20 @@ export function VideoRow({
   return (
     <li className="grid grid-cols-[minmax(0,1fr)] gap-3 py-4">
       <div className="flex gap-3">
-        <div className="relative h-24 w-16 shrink-0 overflow-hidden bg-secondary">
+        <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-xl bg-secondary">
           {video.thumbnail_path ? (
             <Image src={publicVideoUrl(video.thumbnail_path)} alt="" fill sizes="64px" className="object-cover" />
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">{video.description ?? t("noDescription")}</p>
-          <p className="text-sm text-muted-foreground">
-            {t(`status.${video.status}`)}
-            {video.moderated_at ? ` · ${t("moderated")}` : ""}
-            {video.duration_seconds ? ` · ${video.duration_seconds} s` : ""} · {video.favorite_count} ♥
+          <p className="font-semibold" dir="auto">{video.description ?? t("noDescription")}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            {/* Un statut lisible d'un coup d'œil : refusée, en ligne, hors ligne ou brouillon. */}
+            <span className={cn("status-tag", video.moderated_at ? "bg-harissa text-harissa-ink" : video.status === "published" ? "bg-foreground text-background" : "bg-secondary text-secondary-foreground")}>
+              {video.moderated_at ? t("moderated") : t(`status.${video.status}`)}
+            </span>
+            {video.duration_seconds ? <span>{video.duration_seconds} s</span> : null}
+            <span>{video.favorite_count} ♥</span>
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {video.status === "published" ? (

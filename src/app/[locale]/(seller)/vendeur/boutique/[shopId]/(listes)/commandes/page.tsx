@@ -1,13 +1,13 @@
+import { ReceiptText } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Pagination } from "@/features/admin/components/pagination";
 import { ReleaseReservationButton } from "@/features/orders/components/order-actions";
-import { OrderStatusTag } from "@/features/orders/components/order-status-tag";
+import { SellerOrderCard } from "@/features/orders/components/seller-order-card";
 import { listShopOrders, listShopReservations, ORDER_PAGE_SIZE } from "@/features/orders/queries";
 import { Link } from "@/i18n/navigation";
 import { requireShopAccess } from "@/lib/permissions/viewer";
 import { cn } from "@/lib/utils";
-import { formatDate, formatDateTime } from "@/lib/utils/format";
-import { formatPrice } from "@/lib/utils/price";
+import { formatDateTime } from "@/lib/utils/format";
 
 const STATUSES = ["pending", "confirmed", "preparing", "shipped", "delivered", "cancelled"] as const;
 
@@ -22,14 +22,13 @@ export default async function ShopOrdersPage({
   const status = STATUSES.find((value) => value === statut) ?? null;
   const currentPage = Math.max(Number(page) || 1, 1);
 
-  const [{ orders, total }, reservations, t, statusLabel, catalog, orderLabels, locale] =
+  const [{ orders, total }, reservations, t, statusLabel, catalog, locale] =
     await Promise.all([
       listShopOrders(shopId, status, currentPage),
       listShopReservations(shopId),
       getTranslations("sellerShop"),
       getTranslations("orderStatus"),
       getTranslations("catalog"),
-      getTranslations("orders"),
       getLocale(),
     ]);
 
@@ -58,16 +57,13 @@ export default async function ShopOrdersPage({
 
       <section>
         <h2 className="font-display text-xl font-bold">{t("ordersTitle")}</h2>
-        <nav aria-label={t("ordersTitle")} className="rail-scroll mt-2 flex gap-1 overflow-x-auto">
+        <nav aria-label={t("ordersFilter")} className="seller-filter rail-scroll mt-2">
           {[null, ...STATUSES].map((value) => (
             <Link
               key={value ?? "all"}
               href={value ? `${base}?statut=${value}` : base}
               aria-current={value === status ? "true" : undefined}
-              className={cn(
-                "flex h-9 shrink-0 items-center px-3 text-sm font-medium",
-                value === status ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
-              )}
+              className={cn("seller-filter__item", value === status && "is-active")}
             >
               {value ? statusLabel(value) : catalog("all")}
             </Link>
@@ -75,26 +71,18 @@ export default async function ShopOrdersPage({
         </nav>
 
         {orders.length ? (
-          <ul className="mt-3 divide-y border-y">
+          <ul className="mt-3 grid gap-3">
             {orders.map((order) => (
               <li key={order.id}>
-                <Link href={`${base}/${order.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold" dir="ltr">{order.order_groups?.reference}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {order.order_groups?.recipient_name} ·{" "}
-                      {orderLabels("items", { count: order.order_items.length })} ·{" "}
-                      {formatDate(order.created_at, locale)}
-                    </span>
-                  </span>
-                  <OrderStatusTag status={order.status} />
-                  <span className="font-semibold">{formatPrice(order.total_millimes, locale)}</span>
-                </Link>
+                <SellerOrderCard order={order} href={`${base}/${order.id}`} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-muted-foreground">{t("ordersEmpty")}</p>
+          <div className="seller-empty mt-4">
+            <ReceiptText className="size-7" aria-hidden="true" />
+            <p>{status ? t("ordersEmpty") : t("noOrders")}</p>
+          </div>
         )}
 
         <Pagination

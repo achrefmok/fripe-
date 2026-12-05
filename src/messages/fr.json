@@ -320,7 +320,8 @@
     "live_not_live": "Ce Live n'est pas en direct.",
     "media_blocked": "Ce média a été bloqué : les contenus sexuels, pornographiques ou réservés aux adultes sont interdits sur FRIPE, qu'ils soient photographiés ou générés par IA. La tentative a été signalée à la modération.",
     "media_blocked_suspended": "Ce média a été bloqué et ton compte est suspendu : les contenus sexuels ou pornographiques sont interdits sur FRIPE. L'équipe de modération a reçu un rapport.",
-    "moderation_unavailable": "La vérification automatique des médias est momentanément indisponible. Réessaie dans quelques minutes."
+    "moderation_unavailable": "La vérification automatique des médias est momentanément indisponible. Réessaie dans quelques minutes.",
+    "live_not_allowed": "Le LIVE n'est pas activé pour cette boutique."
   },
   "account": {
     "title": "Mon compte",
@@ -912,13 +913,35 @@
     "todoRequests": "{count, plural, one {# demande attend ta réponse} other {# demandes attendent ta réponse}}",
     "todoDrafts": "{count, plural, one {# brouillon à terminer} other {# brouillons à terminer}}",
     "todoGo": "Voir",
-    "startLive": "Lancer un Live",
+    "startLive": "Lancer un LIVE",
     "recentOrders": "Dernières commandes",
     "allOrders": "Toutes les commandes",
-    "noOrders": "Pas encore de commande. Publie des pièces et partage ta boutique pour lancer les ventes.",
+    "noOrders": "Pas encore de commande. Publie des articles et partage ta boutique pour lancer les ventes.",
     "orderPieces": "{count, plural, one {# pièce} other {# pièces}}",
     "moreFigures": "En détail",
-    "takePhoto": "Prendre une photo"
+    "takePhoto": "Prendre une photo",
+    "navHome": "Accueil",
+    "navArticles": "Articles",
+    "navOrders": "Commandes",
+    "navVideos": "Vidéos",
+    "navLive": "LIVE",
+    "navShop": "Boutique",
+    "navMyArticles": "Mes articles",
+    "navShopInfo": "Infos",
+    "addShort": "Ajouter",
+    "messagesUnread": "{count, plural, one {Messages : # conversation non lue} other {Messages : # conversations non lues}}",
+    "myAccount": "Mon compte",
+    "addArticle": "Ajouter un article",
+    "addArticleHint": "Photos, prix, taille : en 1 minute",
+    "createVideoHint": "Montre tes pièces en vidéo",
+    "startLiveHint": "Vends en direct",
+    "todoMessages": "{count, plural, one {# message client non lu} other {# messages clients non lus}}",
+    "statPendingShort": "En attente",
+    "orderDetails": "Voir le détail",
+    "ordersFilter": "Filtrer les commandes",
+    "videosList": "{count, plural, one {# vidéo} other {# vidéos}}",
+    "videosEmpty": "Aucune vidéo pour l'instant. Une courte vidéo de tes nouveautés suffit pour commencer.",
+    "quickInstead": "Beaucoup d'articles ? Publication rapide"
   },
   "adminMarket": {
     "navProducts": "Produits",
@@ -944,7 +967,13 @@
     "takedown": "Retrait d'urgence",
     "takedownTitle": "Retrait d'urgence : {name}",
     "takedownReason": "Motif. Pièces, photos, vidéos et logo seront retirés définitivement.",
-    "takedownDone": "Contenus retirés et boutique suspendue"
+    "takedownDone": "Contenus retirés et boutique suspendue",
+    "liveOn": "LIVE activé",
+    "liveOff": "Activer le LIVE",
+    "liveEnabled": "LIVE activé pour cette boutique",
+    "liveDisabled": "LIVE désactivé pour cette boutique",
+    "liveDisableConfirm": "Retirer l'accès au LIVE de {name} ? Un direct en cours sera terminé immédiatement.",
+    "liveAccessLabel": "Accès au LIVE de {name}"
   },
   "walk": {
     "title": "Fripe Walk",
@@ -1543,7 +1572,7 @@
     "descColor": "Couleur : {color}.",
     "descCondition": "État : {condition}.",
     "descDefects": "À noter : {defects}",
-    "lead": "Cinq étapes courtes : photos, catégorie, l'essentiel, détails, puis description. Choisis plutôt que d'écrire.",
+    "lead": "Photos, puis l'essentiel. Le reste est facultatif.",
     "changeCategory": "Changer de rayon",
     "photosLead": "Commence par les photos : ce sont elles qui font vendre.",
     "cover": "Couverture",
@@ -1561,7 +1590,19 @@
     "details": "Détails",
     "detailsHint": "Facultatif, mais aide les clientes à trouver la pièce.",
     "describe": "Description",
-    "describeHint": "Facultatif. Les puces ci-dessus peuvent la rédiger pour toi."
+    "describeHint": "Facultatif. Les puces ci-dessus peuvent la rédiger pour toi.",
+    "photosRequired": "Obligatoire. Lumière du jour, fond uni : ce sont elles qui font vendre.",
+    "photosMissing": "Ajoute au moins une photo de l'article.",
+    "essentialsHint": "Catégorie, nom, prix, taille et état.",
+    "name": "Nom de l'article",
+    "moreConditions": "Plus d'états",
+    "uniquePiece": "Chaque article est une pièce unique : il passe en « vendu » dès qu'il est commandé.",
+    "moreDetails": "Plus de détails",
+    "moreDetailsHint": "Facultatif : couleur, marque, description, défauts, référence.",
+    "preview": "Aperçu",
+    "previewNoName": "Nom de l'article",
+    "previewEmpty": "Taille · état · catégorie",
+    "previewNote": "L'article est enregistré en brouillon : tu le relis sur sa fiche, puis tu le publies."
   },
   "studio": {
     "title": "Créer une vidéo",
@@ -1967,7 +2008,11 @@
     "ordersLink": "Voir les commandes",
     "publicLink": "Voir comme un client",
     "openCart": "Voir le panier",
-    "videoFull": "La salle est pleine pour le moment. Le fil et les pièces restent en direct ; réessaie dans un instant."
+    "videoFull": "La salle est pleine pour le moment. Le fil et les pièces restent en direct ; réessaie dans un instant.",
+    "createLive": "Lancer un LIVE",
+    "notAllowedTitle": "Le LIVE n'est pas activé pour ta boutique",
+    "notAllowedBody": "Le LIVE est réservé aux boutiques autorisées par l'équipe FRIPE. Contacte-nous pour en profiter.",
+    "noLivesYet": "Aucun Live pour l'instant."
   },
   "landing": {
     "metaTitle": "Friptex — la seconde main tunisienne",

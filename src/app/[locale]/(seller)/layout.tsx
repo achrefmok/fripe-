@@ -26,7 +26,7 @@ export default async function SellerLayout({ children }: { children: React.React
         : [{ href: "/vendeur", label: t("navShops"), icon: "store", exact: true }];
 
   return (
-    <AppShell title={t("title")} links={[...shopLinks, { href: "/compte", label: nav("account"), icon: "account" }]}>
+    <AppShell title={t("title")} mobileRail={shops.length !== 1} links={[...shopLinks, { href: "/compte", label: nav("account"), icon: "account" }]}>
       {children}
     </AppShell>
   );

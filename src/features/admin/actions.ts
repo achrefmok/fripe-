@@ -216,3 +216,22 @@ export async function moderateVideo(videoId: string, reason: string): Promise<Ac
   revalidatePath("/[locale]/walk", "page");
   return success();
 }
+
+const liveAccessSchema = z.object({ shopId: z.uuid(), enabled: z.boolean() });
+
+// Accès au Live, boutique par boutique. La RPC vérifie is_platform_admin() et, au retrait, termine le
+// direct en cours : l'effet est immédiat.
+export async function setShopLiveAccess(shopId: string, enabled: boolean): Promise<ActionResult> {
+  const parsed = liveAccessSchema.safeParse({ shopId, enabled });
+  if (!parsed.success) return validationFailure(parsed.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_shop_live_access", { p_shop_id: parsed.data.shopId, p_enabled: parsed.data.enabled });
+
+  if (error) return rpcFailure(error);
+
+  revalidatePath("/[locale]/admin/boutiques", "page");
+  revalidatePath(`/[locale]/vendeur/boutique/${parsed.data.shopId}`, "layout");
+  revalidatePath("/[locale]/lives", "page");
+  return success();
+}

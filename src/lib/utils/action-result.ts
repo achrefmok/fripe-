@@ -65,6 +65,7 @@ const KNOWN_RPC_ERRORS = new Set([
   "live_schedule",
   "live_running",
   "live_not_live",
+  "live_not_allowed",
   "price_changed",
   "invalid_parent",
   "invalid_decision",

@@ -1,9 +1,9 @@
 import { ArrowLeft } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LiveStudio } from "@/features/live/components/live-studio";
-import { getLive, getLiveSales, listLiveCandidates, listLiveComments } from "@/features/live/queries";
-import { Link } from "@/i18n/navigation";
+import { canShopLive, getLive, getLiveSales, listLiveCandidates, listLiveComments } from "@/features/live/queries";
+import { Link, redirect } from "@/i18n/navigation";
 import { requireShopAccess } from "@/lib/permissions/viewer";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,6 +16,11 @@ export default async function LiveStudioPage({ params }: PageProps<"/[locale]/ve
 
   const [live, t] = await Promise.all([getLive(liveId), getTranslations("live")]);
   if (!live || live.shopId !== shopId) notFound();
+
+  // Sans accès au Live, le studio ne s'ouvre plus : seul le bilan d'un Live passé reste consultable.
+  if ((live.status === "scheduled" || live.status === "live") && !(await canShopLive(shopId))) {
+    return redirect({ href: `/vendeur/boutique/${shopId}/lives`, locale: await getLocale() });
+  }
 
   const [comments, candidates, sales] = await Promise.all([
     listLiveComments(live.id),

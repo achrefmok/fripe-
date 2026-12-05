@@ -59,10 +59,13 @@ function LinkIcon({ name }: { name: ShellLink["icon"] }) {
 export function AppShell({
   title,
   links,
+  mobileRail = true,
   children,
 }: {
   title: string;
   links: ShellLink[];
+  // L'espace vendeur a sa propre barre en bas de l'écran : la rangée du haut ferait doublon.
+  mobileRail?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -109,7 +112,7 @@ export function AppShell({
               <ThemeToggle />
             </div>
           </div>
-          <nav
+          {mobileRail ? <nav
             aria-label={title}
             className="rail-scroll flex gap-1 overflow-x-auto px-3 pb-2 md:hidden"
           >
@@ -127,7 +130,7 @@ export function AppShell({
                 {link.label}
               </Link>
             ))}
-          </nav>
+          </nav> : null}
         </header>
         <main id="contenu" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8 md:py-10">
           {children}

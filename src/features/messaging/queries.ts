@@ -1,11 +1,18 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
-export async function listConversations(shopId?: string, clientId?: string) {
+// Une lecture par requête : l'en-tête vendeur et l'accueil comptent les mêmes messages non lus.
+const myConversations = cache(async () => {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("my_conversations");
 
   if (error) throw error;
+  return data;
+});
+
+export async function listConversations(shopId?: string, clientId?: string) {
+  const data = await myConversations();
 
   return data.filter(
     (conversation) =>

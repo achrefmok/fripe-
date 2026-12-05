@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getViewer } from "@/lib/permissions/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { failure, rpcFailure, success, validationFailure, type ActionResult } from "@/lib/utils/action-result";
-import { getLive, listLiveComments, type Live, type LiveComment } from "./queries";
+import { canShopLive, getLive, listLiveComments, type Live, type LiveComment } from "./queries";
 
 const idSchema = z.uuid();
 
@@ -36,6 +36,8 @@ export async function saveLive(shopId: string, liveId: string | null, input: unk
 
   const viewer = await getViewer();
   if (!viewer) return failure("sessionExpired");
+  // Premier filtre, pour un message clair ; la base refuse de toute façon.
+  if (!(await canShopLive(shopId))) return failure("live_not_allowed");
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_live", {
@@ -60,6 +62,8 @@ async function transition(rpc: "start_live" | "end_live" | "withdraw_live", shop
 
   const viewer = await getViewer();
   if (!viewer) return failure("sessionExpired");
+  // Terminer ou supprimer reste possible après un retrait d'accès ; démarrer, non.
+  if (rpc === "start_live" && !(await canShopLive(shopId))) return failure("live_not_allowed");
 
   const supabase = await createClient();
   const { error } = await supabase.rpc(rpc, { p_live_id: liveId });
@@ -84,6 +88,10 @@ export async function withdrawLive(shopId: string, liveId: string) {
 // Mettre une pièce en avant pendant le direct ; null retire la mise en avant.
 export async function pinLiveProduct(liveId: string, productId: string | null): Promise<ActionResult> {
   if (!idSchema.safeParse(liveId).success || (productId && !idSchema.safeParse(productId).success)) return failure("not_found");
+
+  const live = await getLive(liveId);
+  if (!live) return failure("not_found");
+  if (!(await canShopLive(live.shopId))) return failure("live_not_allowed");
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("pin_live_product", { p_live_id: liveId, p_product_id: (productId ?? null) as unknown as string });

@@ -118,7 +118,7 @@ export async function listShopOrders(shopId: string, status: OrderStatus | null,
   let query = supabase
     .from("orders")
     .select(
-      "id, status, fulfillment, total_millimes, created_at, order_groups (reference, recipient_name), order_items (id)",
+      "id, status, fulfillment, total_millimes, created_at, order_groups (reference, recipient_name), order_items (id, title, image_path)",
       { count: "exact" },
     )
     .eq("shop_id", shopId)

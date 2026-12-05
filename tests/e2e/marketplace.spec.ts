@@ -15,11 +15,11 @@ async function fillDelivery(page: Page) {
 test("vendeur : création, photos, modification et publication d'un produit", async ({ page }) => {
   const shop = await createApprovedShop();
   const title = `Veste ${unique("t")}`;
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/produits/nouveau`);
-
-  await page.getByLabel("Titre").fill(title);
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page).toHaveURL(/produits\/[0-9a-f-]{36}$/);
+  // Un brouillon incomplet, sans photo (comme après une publication rapide) : le formulaire de création,
+  // lui, exige désormais une photo.
+  const { data: draft, error } = await admin.from("products").insert({ shop_id: shop.id, reference: "", title }).select("id").single();
+  if (error) throw error;
+  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/produits/${draft.id}`);
 
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "manquant" })).toBeVisible();
@@ -31,6 +31,7 @@ test("vendeur : création, photos, modification et publication d'un produit", as
   await page.getByLabel("Prix (DT)").fill("35,500");
   await page.getByRole("radiogroup", { name: "Tailles" }).getByText("M", { exact: true }).click();
   await expect(page.locator("#size")).toHaveValue("M");
+  await page.getByText("Plus de détails", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Couleurs" }).getByText("Bleu", { exact: true }).click();
   await page.getByRole("radiogroup", { name: "Coupe" }).getByText("Droite", { exact: true }).click();
   await page.locator("#brand").fill("Levis");
@@ -564,7 +565,7 @@ test("interface arabe : espace vendeur en RTL", async ({ page }) => {
   await page.goto(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`);
 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByLabel("العنوان")).toBeVisible();
+  await expect(page.getByLabel("اسم المنتج")).toBeVisible();
 
   await page.goto(`/ar/vendeur/boutique/${shop.id}/stock`);
   await expect(page.getByRole("heading", { name: "المخزون في المحل" })).toBeVisible();

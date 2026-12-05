@@ -207,3 +207,13 @@ export async function getLiveSales(live: Pick<Live, "shopId" | "startedAt" | "en
 
   return { pieces: data.length, revenueMillimes: data.reduce((sum, item) => sum + item.price_millimes, 0) };
 }
+
+// L'accès au Live est accordé boutique par boutique par l'administration. Lu à chaque requête, avec la
+// session : un retrait s'applique tout de suite. La base le vérifie aussi dans chaque fonction du Live.
+export async function canShopLive(shopId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("shops").select("status, live_enabled").eq("id", shopId).maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data && data.status === "approved" && data.live_enabled);
+}

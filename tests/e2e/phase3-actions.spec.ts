@@ -140,7 +140,7 @@ test("vidéo : dépublication, republication, suppression du fichier", async ({ 
   await expect(page.getByRole("button", { name: "Dépublier" })).toBeVisible();
 
   await page.getByRole("button", { name: "Supprimer" }).click();
-  await expect(page.getByText("Aucune vidéo publiée.")).toBeVisible();
+  await expect(page.getByText(/Aucune vidéo pour l'instant/)).toBeVisible();
 
   const { count } = await admin.from("videos").select("id", { count: "exact", head: true }).eq("id", video.id);
   expect(count).toBe(0);

@@ -1,4 +1,4 @@
-import { Video } from "lucide-react";
+import { Clapperboard, Video } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -16,12 +16,13 @@ export default async function ShopVideosPage({
   const { shopId } = await params;
   await requireShopAccess(shopId);
 
-  const [videos, products, shop, t, studio, locale] = await Promise.all([
+  const [videos, products, shop, t, studio, shopT, locale] = await Promise.all([
     listShopVideos(shopId),
     listOfferableProducts(shopId),
     getShop(shopId),
     getTranslations("walk"),
     getTranslations("studio"),
+    getTranslations("sellerShop"),
     getLocale(),
   ]);
 
@@ -33,7 +34,7 @@ export default async function ShopVideosPage({
   return (
     <div className="grid max-w-2xl gap-6">
       <div>
-        <h2 className="font-display text-2xl font-bold">{t("sellerTitle")}</h2>
+        <h2 className="font-display text-2xl font-bold">{shopT("myVideos")}</h2>
         <p className="mt-1 text-muted-foreground">{t("sellerLead")}</p>
       </div>
 
@@ -57,13 +58,19 @@ export default async function ShopVideosPage({
       )}
 
       {videos.length ? (
-        <ul className="divide-y border-y">
+        <section aria-labelledby="videos-publiees">
+        <h3 id="videos-publiees" className="luxe-kicker">{shopT("videosList", { count: videos.length })}</h3>
+        <ul className="mt-2 divide-y border-y">
           {videos.map((video) => (
             <VideoRow key={video.id} shopId={shopId} video={video} products={options} />
           ))}
         </ul>
+        </section>
       ) : (
-        <p className="text-muted-foreground">{t("sellerEmpty")}</p>
+        <div className="seller-empty">
+          <Clapperboard className="size-7" aria-hidden="true" />
+          <p>{shopT("videosEmpty")}</p>
+        </div>
       )}
     </div>
   );

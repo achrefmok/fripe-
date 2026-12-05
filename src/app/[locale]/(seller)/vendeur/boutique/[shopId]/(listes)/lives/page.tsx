@@ -1,11 +1,11 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { LiveForm } from "@/features/live/components/live-form";
 import { LiveBadge } from "@/features/live/components/live-parts";
 import { LiveWithdrawButton } from "@/features/live/components/live-withdraw";
-import { listLiveCandidates, listShopLives } from "@/features/live/queries";
+import { canShopLive, listLiveCandidates, listShopLives } from "@/features/live/queries";
 import { getShop } from "@/features/shops/queries";
 import { Link } from "@/i18n/navigation";
 import { requireShopAccess } from "@/lib/permissions/viewer";
@@ -16,17 +16,20 @@ export default async function ShopLivesPage({ params }: PageProps<"/[locale]/ven
   const { shopId } = await params;
   const { role } = await requireShopAccess(shopId);
 
-  const [shop, lives, candidates, t, locale] = await Promise.all([
+  const [shop, lives, liveAllowed, t, locale] = await Promise.all([
     getShop(shopId),
     listShopLives(shopId),
-    listLiveCandidates(shopId),
+    canShopLive(shopId),
     getTranslations("live"),
     getLocale(),
   ]);
 
   if (!shop) notFound();
 
-  const canManage = role !== "staff" && shop.status === "approved";
+  // L'accès au Live est accordé par l'administration ; il est relu ici à chaque visite, et la base le
+  // vérifie de nouveau à chaque action. Sans accès : ni formulaire, ni studio, seulement les bilans.
+  const canManage = liveAllowed && role !== "staff" && shop.status === "approved";
+  const candidates = canManage ? await listLiveCandidates(shopId) : [];
   const base = `/vendeur/boutique/${shopId}/lives`;
 
   return (
@@ -36,11 +39,22 @@ export default async function ShopLivesPage({ params }: PageProps<"/[locale]/ven
         <p className="mt-1 max-w-xl text-muted-foreground">{t("sellerLead")}</p>
       </div>
 
-      {shop.status !== "approved" ? <p className="seller-note">{t("shopNotApproved")}</p> : null}
+      {shop.status !== "approved" ? (
+        <p className="seller-note">{t("shopNotApproved")}</p>
+      ) : !liveAllowed ? (
+        <div className="seller-empty">
+          <Radio className="size-7" aria-hidden="true" />
+          <p className="font-medium">{t("notAllowedTitle")}</p>
+          <p>{t("notAllowedBody")}</p>
+        </div>
+      ) : null}
 
       {canManage ? (
-        <details className="studio__edit" open={!lives.length}>
-          <summary>{t("newTitle")}</summary>
+        <details className="studio__edit live-create" open={!lives.length}>
+          <summary>
+            <Radio className="size-5" aria-hidden="true" />
+            {t("createLive")}
+          </summary>
           <div className="pt-4">
             <LiveForm shopId={shopId} candidates={candidates} />
           </div>
@@ -74,17 +88,19 @@ export default async function ShopLivesPage({ params }: PageProps<"/[locale]/ven
                   {live.status === "live" ? <LiveBadge label={t("liveNow")} /> : null}
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
-                  {canManage && live.status !== "live" ? <LiveWithdrawButton shopId={shopId} liveId={live.id} title={live.title} /> : null}
-                  <Link href={`${base}/${live.id}`} className="studio__open">
-                    {live.status === "ended" || live.status === "cancelled" ? t("seeReplay") : t("openStudio")}
-                    <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
-                  </Link>
+                  {role !== "staff" && live.status !== "live" ? <LiveWithdrawButton shopId={shopId} liveId={live.id} title={live.title} /> : null}
+                  {liveAllowed || live.status === "ended" || live.status === "cancelled" ? (
+                    <Link href={`${base}/${live.id}`} className="studio__open">
+                      {live.status === "ended" || live.status === "cancelled" ? t("seeReplay") : t("openStudio")}
+                      <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                    </Link>
+                  ) : null}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-muted-foreground">{t("noLives")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{liveAllowed ? t("noLives") : t("noLivesYet")}</p>
         )}
       </section>
     </div>

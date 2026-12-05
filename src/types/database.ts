@@ -2468,6 +2468,7 @@ export type Database = {
           follower_count: number
           governorate_id: number
           id: string
+          live_enabled: boolean
           logo_path: string | null
           name: string
           phone: string | null
@@ -2488,6 +2489,7 @@ export type Database = {
           follower_count?: number
           governorate_id: number
           id?: string
+          live_enabled?: boolean
           logo_path?: string | null
           name: string
           phone?: string | null
@@ -2508,6 +2510,7 @@ export type Database = {
           follower_count?: number
           governorate_id?: number
           id?: string
+          live_enabled?: boolean
           logo_path?: string | null
           name?: string
           phone?: string | null
@@ -3333,6 +3336,10 @@ export type Database = {
       }
       set_video_products: {
         Args: { p_product_ids: string[]; p_video_id: string }
+        Returns: undefined
+      }
+      set_shop_live_access: {
+        Args: { p_enabled: boolean; p_shop_id: string }
         Returns: undefined
       }
       set_video_status: {

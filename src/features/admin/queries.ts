@@ -36,7 +36,7 @@ export async function listShops(status: ShopStatus | null, page: number) {
   let query = supabase
     .from("shops")
     .select(
-      "id, name, slug, status, created_at, review_note, governorates (name_fr, name_ar), cities (name_fr, name_ar)",
+      "id, name, slug, status, live_enabled, created_at, review_note, governorates (name_fr, name_ar), cities (name_fr, name_ar)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })

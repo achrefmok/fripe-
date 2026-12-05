@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Sparkles } from "lucide-react";
+import { Check, ImageIcon, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,9 @@ export type FormAttribute = {
   kind: "choice" | "text";
   options: { value: string; fr: string; ar: string }[];
 };
+
+// Les trois états proposés d'emblée ; « Plus d'états » déplie les autres.
+const MAIN_CONDITIONS: readonly (typeof CONDITIONS)[number][] = ["new_with_tags", "very_good", "good"];
 
 const EMPTY: ProductValues = {
   title: "",
@@ -109,6 +112,18 @@ function Chips({
         );
       })}
     </div>
+  );
+}
+
+// Erreur d'un choix par puces (catégorie, état) : même texte que sous un champ.
+function ChoiceError({ error }: { error?: string }) {
+  const validation = useTranslations("validation");
+  const errors = useTranslations("errors");
+  if (!error) return null;
+  return (
+    <p role="alert" className="text-sm font-medium text-destructive">
+      {validation.has(error) ? validation(error) : errors.has(error) ? errors(error) : errors("unexpected")}
+    </p>
   );
 }
 
@@ -265,21 +280,60 @@ export function ProductForm({
     { key: "marketplace", label: nav("marketplace") },
   ].filter((section) => roots.some((category) => category.section === section.key));
 
-  // Sans photos à envoyer (édition), les étapes commencent à la catégorie.
+  // Création : les photos d'abord (obligatoires), puis l'essentiel. Édition : l'essentiel directement.
   const withPhotos = !productId;
   const step = (n: number) => (withPhotos ? n : n - 1);
+  const [photoError, setPhotoError] = useState(false);
+  const photosRef = useRef<HTMLDivElement>(null);
+
+  // Trois états couvrent presque tout ; les autres restent à un geste.
+  const otherConditions = CONDITIONS.filter((condition) => !MAIN_CONDITIONS.includes(condition));
+  const [showAllConditions, setShowAllConditions] = useState(false);
+  const shownConditions =
+    showAllConditions || otherConditions.includes(values.condition as (typeof CONDITIONS)[number]) ? CONDITIONS : MAIN_CONDITIONS;
+
+  // « Plus de détails » : replié par défaut, ouvert d'office s'il contient une erreur ou des valeurs.
+  const secondaryError = Boolean(errors.brand || errors.color || errors.description || errors.defects || errors.reference || errors.attributes);
+  const [moreOpen, setMoreOpen] = useState(
+    Boolean(defaults.brand || defaults.color || defaults.description || defaults.defects || Object.keys(defaults.attributes ?? {}).length),
+  );
+
+  const cover = photos[0]?.url;
+  const previewPrice = /^\d+([.,]\d{1,3})?$/.test(values.price.trim()) ? Math.round(Number(values.price.replace(",", ".")) * 1000) : null;
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    if (withPhotos && !photos.length) {
+      event.preventDefault();
+      setPhotoError(true);
+      photosRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    void submit(event);
+  }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4">
+    <form onSubmit={onSubmit} noValidate className="grid gap-4">
       {withPhotos ? (
-        <Section step={1} title={t("photos")} hint={p("photosLead")}>
-          <PhotoPicker photos={photos} onChange={setPhotos} disabled={pending} />
-        </Section>
+        <div ref={photosRef}>
+          <Section step={1} title={t("photos")} hint={p("photosRequired")}>
+            <PhotoPicker
+              photos={photos}
+              onChange={(next) => {
+                setPhotos(next);
+                if (next.length) setPhotoError(false);
+              }}
+              disabled={pending}
+            />
+            {photoError ? (
+              <p role="alert" className="text-sm font-medium text-destructive">{p("photosMissing")}</p>
+            ) : null}
+          </Section>
+        </div>
       ) : null}
 
-      <Section step={step(2)} title={t("formCategory")}>
+      <Section step={step(2)} title={p("essentials")} hint={p("essentialsHint")}>
       <fieldset className="grid gap-3">
-        <legend className="sr-only">{t("formCategory")}</legend>
+        <legend className="mb-1 text-[0.8rem] font-semibold">{t("formCategory")}</legend>
         {showRoots ? sections.map((section) => (
           <div key={section.key} className="grid gap-1.5">
             <span className="text-xs font-semibold text-muted-foreground">{section.label}</span>
@@ -318,12 +372,11 @@ export function ProductForm({
             />
           </div>
         ) : null}
+        <ChoiceError error={errors.categoryId?.message} />
       </fieldset>
-      </Section>
 
-      <Section step={step(3)} title={p("essentials")}>
       <div className="grid gap-1.5">
-        <Field id="title" label={t("formTitle")} error={errors.title?.message}>
+        <Field id="title" label={p("name")} error={errors.title?.message}>
           <Input id="title" maxLength={120} aria-invalid={Boolean(errors.title)} {...form.register("title")} />
         </Field>
         {suggestedTitle && suggestedTitle !== values.title ? (
@@ -333,18 +386,6 @@ export function ProductForm({
           </button>
         ) : null}
       </div>
-
-      <fieldset className="grid gap-1.5">
-        <legend className="mb-1 text-[0.8rem] font-semibold">{t("formCondition")}</legend>
-        <div role="radiogroup" aria-label={t("formCondition")} className="chips">
-          {CONDITIONS.map((condition) => (
-            <label key={condition} className={cn("chip", values.condition === condition && "is-checked")}>
-              <input type="radio" value={condition} className="sr-only" {...form.register("condition")} />
-              {conditions(condition)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
 
       <div className="grid gap-1.5">
         <Field id="price" label={t("formPrice")} error={errors.price?.message}>
@@ -357,9 +398,7 @@ export function ProductForm({
           </button>
         ) : null}
       </div>
-      </Section>
 
-      <Section step={step(4)} title={p("details")} hint={p("detailsHint")}>
       {sizeOptions.length ? (
         <div className="grid gap-1.5">
           <span className="text-[0.8rem] font-semibold">{p(kind === "shoes" ? "shoeSizes" : "sizes")}</span>
@@ -377,6 +416,39 @@ export function ProductForm({
         </div>
       ) : null}
 
+      <fieldset className="grid gap-1.5">
+        <legend className="mb-1 text-[0.8rem] font-semibold">{t("formCondition")}</legend>
+        <div role="radiogroup" aria-label={t("formCondition")} className="chips">
+          {shownConditions.map((condition) => (
+            <label key={condition} className={cn("chip", values.condition === condition && "is-checked")}>
+              <input type="radio" value={condition} className="sr-only" {...form.register("condition")} />
+              {conditions(condition)}
+            </label>
+          ))}
+          {shownConditions.length < CONDITIONS.length ? (
+            <button type="button" className="chip chip--ghost" onClick={() => setShowAllConditions(true)}>
+              {p("moreConditions")}
+            </button>
+          ) : null}
+        </div>
+        <ChoiceError error={errors.condition?.message} />
+      </fieldset>
+
+      <p className="text-xs text-muted-foreground">{p("uniquePiece")}</p>
+      </Section>
+
+      <details
+        className="product-more"
+        open={moreOpen || secondaryError}
+        onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+      >
+        <summary>
+          <span className="grid gap-0.5">
+            <span className="font-display text-lg font-bold">{p("moreDetails")}</span>
+            <span className="text-xs font-normal text-muted-foreground">{p("moreDetailsHint")}</span>
+          </span>
+        </summary>
+        <div className="grid gap-5 pt-4">
       {kind !== "other" ? (
         <div className="grid gap-1.5">
           <span className="text-[0.8rem] font-semibold">{p("colors")}</span>
@@ -435,9 +507,7 @@ export function ProductForm({
           )}
         </fieldset>
       ))}
-      </Section>
 
-      <Section step={step(5)} title={p("describe")} hint={p("describeHint")}>
       <div className="grid gap-1.5">
         <Field id="description" label={t("formDescription")} optional error={errors.description?.message}>
           <Textarea id="description" rows={4} maxLength={2000} {...form.register("description")} />
@@ -454,18 +524,40 @@ export function ProductForm({
         <Textarea id="defects" rows={2} maxLength={500} {...form.register("defects")} />
       </Field>
 
-      <details className="group" open={Boolean(errors.reference) || undefined}>
-        <summary className="cursor-pointer text-sm font-semibold">{p("more")}</summary>
-        <div className="mt-3">
-          <Field id="reference" label={t("formReference")} hint={t("formReferenceHint")} optional error={errors.reference?.message}>
-            <Input id="reference" dir="ltr" className="text-start" {...form.register("reference")} />
-          </Field>
+      <Field id="reference" label={t("formReference")} hint={t("formReferenceHint")} optional error={errors.reference?.message}>
+        <Input id="reference" dir="ltr" className="text-start" {...form.register("reference")} />
+      </Field>
         </div>
       </details>
-      </Section>
+
+      {/* Aperçu : la pièce telle que les clientes la verront dans le catalogue. */}
+      {withPhotos ? (
+        <section aria-labelledby="apercu" className="product-preview">
+          <h3 id="apercu" className="luxe-kicker">{p("preview")}</h3>
+          <div className="product-preview__card">
+            <span className="product-preview__photo">
+              {cover ? (
+                // Aperçu local (blob:) : next/image ne le prend pas en charge.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cover} alt="" />
+              ) : (
+                <ImageIcon className="size-7 text-muted-foreground" aria-hidden="true" />
+              )}
+            </span>
+            <span className="grid min-w-0 content-start gap-1">
+              <span className="truncate font-medium" dir="auto">{values.title || p("previewNoName")}</span>
+              <span className="font-display text-xl tabular-nums">{previewPrice !== null ? formatPrice(previewPrice, locale) : "—"}</span>
+              <span className="text-xs text-muted-foreground">
+                {[values.size, conditionLabel, selected ? name(selected) : ""].filter(Boolean).join(" · ") || p("previewEmpty")}
+              </span>
+            </span>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{p("previewNote")}</p>
+        </section>
+      ) : null}
 
       <FormError error={error} />
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 bg-background/95 py-3 backdrop-blur sm:static sm:bg-transparent sm:backdrop-blur-none">
+      <div className="product-form__submit sticky bottom-0 z-10 flex flex-wrap items-center gap-3 bg-background/95 py-3 backdrop-blur sm:static sm:bg-transparent sm:backdrop-blur-none">
         <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
           {withPhotos && photos.length ? p("saveWithPhotos", { count: photos.length }) : t("saveDraft")}
         </Button>

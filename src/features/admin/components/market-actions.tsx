@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { emergencyTakedown, moderateVideo } from "@/features/admin/actions";
+import { emergencyTakedown, moderateVideo, setShopLiveAccess } from "@/features/admin/actions";
 import { moderateProduct } from "@/features/catalog/actions";
 import { cancelOrder } from "@/features/orders/actions";
 import { useRouter } from "@/i18n/navigation";
@@ -120,5 +120,43 @@ export function AdminCancelOrderButton({ orderId }: { orderId: string }) {
         }}
       />
     </>
+  );
+}
+
+// Interrupteur d'accès au Live d'une boutique. Retirer l'accès coupe un direct en cours : on demande
+// confirmation dans ce sens seulement.
+export function LiveAccessToggle({ shopId, name, enabled }: { shopId: string; name: string; enabled: boolean }) {
+  const t = useTranslations("adminMarket");
+  const errors = useTranslations("errors");
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function toggle() {
+    if (enabled && !window.confirm(t("liveDisableConfirm", { name }))) return;
+
+    setPending(true);
+    const result = await setShopLiveAccess(shopId, !enabled);
+    setPending(false);
+
+    if (result.ok) {
+      toast.success(enabled ? t("liveDisabled") : t("liveEnabled"));
+      router.refresh();
+    } else {
+      toast.error(errors.has(result.error) ? errors(result.error) : errors("unexpected"));
+    }
+  }
+
+  return (
+    <Button
+      size="sm"
+      variant={enabled ? "default" : "outline"}
+      role="switch"
+      aria-checked={enabled}
+      aria-label={t("liveAccessLabel", { name })}
+      disabled={pending}
+      onClick={toggle}
+    >
+      {enabled ? t("liveOn") : t("liveOff")}
+    </Button>
   );
 }

@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { StatusTag } from "@/components/layout/status-tag";
 import { Pagination } from "@/features/admin/components/pagination";
 import { ShopReviewActions } from "@/features/admin/components/admin-actions";
-import { EmergencyTakedownButton } from "@/features/admin/components/market-actions";
+import { EmergencyTakedownButton, LiveAccessToggle } from "@/features/admin/components/market-actions";
 import { ADMIN_PAGE_SIZE, listShops } from "@/features/admin/queries";
 import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/permissions/viewer";
@@ -62,6 +62,7 @@ export default async function AdminShopsPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="truncate font-semibold">{shop.name}</p>
                   <StatusTag status={shop.status} />
+                  {shop.live_enabled ? <span className="rounded-full bg-harissa px-2 py-0.5 text-xs font-semibold text-harissa-ink">LIVE</span> : null}
                 </div>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {shop.cities && localizedName(shop.cities, locale)}
@@ -74,6 +75,9 @@ export default async function AdminShopsPage({
               </div>
               <div className="flex flex-wrap gap-2">
                 <ShopReviewActions shopId={shop.id} shopName={shop.name} status={shop.status} />
+                {shop.status === "approved" || shop.live_enabled ? (
+                  <LiveAccessToggle shopId={shop.id} name={shop.name} enabled={shop.live_enabled} />
+                ) : null}
                 <EmergencyTakedownButton shopId={shop.id} name={shop.name} />
               </div>
             </li>
