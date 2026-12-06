@@ -51,6 +51,7 @@ export default async function OutfitPage({ params }: PageProps<"/[locale]/tenues
             initialName={outfit.name}
             initialBudget={millimesToInput(outfit.budget_millimes)}
             initialPublic={outfit.is_public}
+            tryOn={viewer?.isAdmin}
           />
         ) : (
           <>

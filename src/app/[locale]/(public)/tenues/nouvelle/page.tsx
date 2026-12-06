@@ -25,7 +25,7 @@ export default async function NewOutfitPage({ searchParams }: PageProps<"/[local
       <h1 className="mt-1 font-display text-[clamp(34px,5vw,56px)] font-normal leading-none">{t.rich("builderTitleRich", { em: (chunks) => <em className="text-goldink">{chunks}</em> })}</h1>
       <p className="mt-2 text-muted-foreground">{t("builderLead")}</p>
       <div className="mt-5">
-        <OutfitBuilder signedIn={Boolean(viewer)} initial={initial} />
+        <OutfitBuilder signedIn={Boolean(viewer)} initial={initial} tryOn={Boolean(viewer?.isAdmin)} />
       </div>
     </div>
   );

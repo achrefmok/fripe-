@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin } from "./helpers";
+import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { createApprovedShop, seedProduct, unique } from "./market-helpers";
 
 test.describe("barre des rubriques", () => {
@@ -86,6 +86,18 @@ test.describe("essayage sur mobile", () => {
     await seedProduct(shop.id, { title: `Haut ${unique("e")}`, categorySlug: "t-shirts" });
     await seedProduct(shop.id, { title: `Jean ${unique("e")}`, categorySlug: "jeans" });
 
+    // En test : invisible pour un visiteur et pour un client, visible pour un administrateur.
+    await page.goto("/tenues/nouvelle");
+    await page.getByRole("button", { name: "Au hasard" }).click();
+    await expect(page.getByRole("button", { name: "Essayer la tenue" })).toHaveCount(0);
+    const client = await createConfirmedUser("essai");
+    await signIn(page, client.email, "/tenues/nouvelle");
+    await page.getByRole("button", { name: "Au hasard" }).click();
+    await expect(page.getByRole("button", { name: "Essayer la tenue" })).toHaveCount(0);
+    await page.context().clearCookies();
+    const manager = await createAdminUser();
+    await signIn(page, manager.email, "/tenues/nouvelle");
+
     for (const size of [{ width: 320, height: 568 }, { width: 390, height: 664 }]) {
       await page.setViewportSize(size);
       await page.goto("/tenues/nouvelle");
@@ -94,7 +106,8 @@ test.describe("essayage sur mobile", () => {
 
       const dialog = page.getByTestId("tryon-dialog");
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: "Femme" }).click();
+      // Premier essai : on choisit le mannequin ; ensuite le choix est mémorisé (sélecteur radio).
+      await dialog.getByRole("button", { name: "Femme" }).or(dialog.getByRole("radio", { name: "Femme" })).first().click();
 
       const box = await dialog.boundingBox();
       expect(box!.y).toBeGreaterThanOrEqual(0);

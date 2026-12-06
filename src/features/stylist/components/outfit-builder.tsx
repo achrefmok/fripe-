@@ -37,8 +37,11 @@ export function OutfitBuilder({
   initialName = "",
   initialBudget = "",
   initialPublic = false,
+  tryOn = false,
 }: {
   signedIn: boolean;
+  // L'essayage virtuel est en test : seuls les comptes administrateurs le voient.
+  tryOn?: boolean;
   outfitId?: string | null;
   initial?: Partial<Record<Slot, StyleItem>>;
   initialName?: string;
@@ -343,7 +346,7 @@ export function OutfitBuilder({
             <Dices className="size-4" aria-hidden="true" />
             {t("random")}
           </button>
-          <TryOnButton pieces={pieces} className="lx-cabbtn flex-[1_1_120px]" />
+          {tryOn ? <TryOnButton pieces={pieces} className="lx-cabbtn flex-[1_1_120px]" /> : null}
           <button type="button" className="lx-cabbtn lx-cabbtn--gold flex-[1_1_100%]" onClick={addLookToCart} disabled={pending || !selected.length}>
             {t("addToCart")}
           </button>
