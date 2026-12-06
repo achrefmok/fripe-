@@ -196,22 +196,15 @@ async function feed(
 export async function getHomeFeed() {
   const supabase = createPublicClient();
 
-  const [arrivals, recent, popular, categories, shops, collections] = await Promise.all([
+  const [arrivals, recent, popular, categories, shops] = await Promise.all([
     feed("published_at", 10),
     feed("published_at", 8, 10),
     feed("favorite_count", 8, 0, { popularOnly: true }),
     getCategories(),
     supabase.rpc("top_shops", { p_limit: 6 }),
-    supabase
-      .from("collections")
-      .select("id, name, shops!inner (name, slug), collection_products (count)")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false })
-      .limit(6),
   ]);
 
   if (shops.error) throw shops.error;
-  if (collections.error) throw collections.error;
 
   // Chaque boutique se présente par son logo et ses trois dernières pièces.
   const shopIds = shops.data.map((shop) => shop.id);
@@ -248,7 +241,6 @@ export async function getHomeFeed() {
         .flatMap((product) => product.product_images.slice(0, 1).map((image) => image.path))
         .slice(0, 3),
     })),
-    collections: collections.data,
   };
 }
 
@@ -483,29 +475,6 @@ export async function listShopGovernorates() {
   return [...seen.values()].sort((a, b) => a.name_fr.localeCompare(b.name_fr, "fr"));
 }
 
-export async function getPublicCollection(collectionId: string) {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("collections")
-    .select(
-      `id, name, description, shops!inner (name, slug), collection_products (position, products (${CARD_COLUMNS}))`,
-    )
-    .eq("id", collectionId)
-    .maybeSingle();
-
-  if (error) throw error;
-  if (!data) return null;
-
-  const items = data.collection_products as unknown as { products: RawCard | null }[];
-
-  return {
-    ...data,
-    products: items.flatMap((item) =>
-      item.products && item.products.status !== "sold" ? [toCard(item.products)] : [],
-    ),
-  };
-}
-
 // Espace vendeur : client de session, donc limité par RLS aux boutiques du vendeur.
 export async function listShopProducts(
   shopId: string,
@@ -639,135 +608,6 @@ export async function getUniverseShelves(perShelf = 4) {
       };
     }),
   );
-}
-
-// Accueil : les collections publiées deviennent les looks du défilé.
-export async function getRunwayLooks(limit = 6) {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("collections")
-    .select(`id, name, shops!inner (name, slug, logo_path), collection_products (position, products (${CARD_COLUMNS}))`)
-    .eq("is_published", true)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  if (error) throw error;
-
-  return data.flatMap((collection) => {
-    const items = (collection.collection_products as unknown as { position: number; products: RawCard | null }[])
-      .filter((item) => item.products && item.products.status !== "sold")
-      .sort((a, b) => a.position - b.position)
-      .map((item) => toCard(item.products!));
-    const shop = collection.shops as unknown as { name: string; slug: string; logo_path: string | null };
-
-    return items.length
-      ? [{ id: collection.id, name: collection.name, shopName: shop.name, shopSlug: shop.slug, shopLogoPath: shop.logo_path, products: items }]
-      : [];
-  });
-}
-
-// Arrivages -----------------------------------------------------------------------------------
-
-type RawArrival = {
-  id: string;
-  title: string;
-  note: string | null;
-  reviewed_at: string | null;
-  shops: { name: string; slug: string; logo_path: string | null };
-  arrival_products: { position: number; products: RawCard | null }[];
-};
-
-const ARRIVAL_COLUMNS = `id, title, note, reviewed_at, shops!inner (name, slug, logo_path, status), arrival_products (position, products (${CARD_COLUMNS}))`;
-
-function toArrival(row: RawArrival) {
-  return {
-    id: row.id,
-    title: row.title,
-    note: row.note,
-    reviewedAt: row.reviewed_at,
-    shop: row.shops,
-    // Une pièce vendue ou retirée depuis quitte l'arrivage affiché.
-    products: [...row.arrival_products]
-      .sort((a, b) => a.position - b.position)
-      .flatMap((item) => (item.products && item.products.status !== "sold" ? [toCard(item.products)] : [])),
-  };
-}
-
-export type ArrivalData = ReturnType<typeof toArrival>;
-
-// Les arrivages validés par l'administration, les plus récents d'abord : la tête de l'accueil.
-export async function listHomeArrivals(limit = 6) {
-  const { data, error } = await createPublicClient()
-    .from("arrivals")
-    .select(ARRIVAL_COLUMNS)
-    .eq("status", "approved")
-    .eq("shops.status", "approved")
-    .order("reviewed_at", { ascending: false })
-    .limit(limit);
-
-  if (error) throw error;
-  return (data as unknown as RawArrival[]).map(toArrival).filter((arrival) => arrival.products.length);
-}
-
-export async function getPublicArrival(arrivalId: string) {
-  const { data, error } = await createPublicClient()
-    .from("arrivals")
-    .select(ARRIVAL_COLUMNS)
-    .eq("id", arrivalId)
-    .eq("status", "approved")
-    .maybeSingle();
-
-  if (error) throw error;
-  return data ? toArrival(data as unknown as RawArrival) : null;
-}
-
-// Espace vendeur : les arrivages de la boutique, quel que soit leur état.
-export async function listShopArrivals(shopId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("arrivals")
-    .select("id, title, note, status, review_note, created_at, reviewed_at, arrival_products (product_id)")
-    .eq("shop_id", shopId)
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  if (error) throw error;
-  return data;
-}
-
-// Les pièces en ligne qu'une boutique peut mettre dans un arrivage, avec leur première photo.
-export async function listArrivalCandidates(shopId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("id, title, price_millimes, product_images (path, position)")
-    .eq("shop_id", shopId)
-    .eq("publication_status", "published")
-    .in("status", ["available", "reserved"])
-    .order("published_at", { ascending: false })
-    .limit(60);
-
-  if (error) throw error;
-  return data.map((product) => ({
-    id: product.id,
-    title: product.title ?? "",
-    priceMillimes: product.price_millimes ?? 0,
-    imagePath: [...product.product_images].sort((a, b) => a.position - b.position)[0]?.path ?? null,
-  }));
-}
-
-// Administration : les arrivages en attente, les plus anciens d'abord.
-export async function listPendingArrivals() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("arrivals")
-    .select(`id, title, note, reviewed_at, created_at, shops!inner (name, slug, logo_path, status), arrival_products (position, products (${CARD_COLUMNS}))`)
-    .eq("status", "pending")
-    .order("created_at", { ascending: true })
-    .limit(50);
-
-  if (error) throw error;
-  return (data as unknown as (RawArrival & { created_at: string })[]).map((row) => ({ ...toArrival(row), createdAt: row.created_at }));
 }
 
 // Le portant à chiner : les dernières pièces en ligne, à faire défiler cintre par cintre.

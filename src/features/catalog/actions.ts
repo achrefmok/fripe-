@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { processStoragePurge } from "@/lib/maintenance";
 import { getViewer } from "@/lib/permissions/viewer";
-import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import {
   failure,
@@ -15,9 +14,7 @@ import {
 } from "@/lib/utils/action-result";
 import { detectImageKind } from "@/lib/utils/image-file";
 import { moderateMedia } from "@/features/media-moderation/moderate";
-import { MAX_CSV_ROWS, MAX_IMAGE_BYTES } from "./constants";
-import { validateCsvRows } from "./csv-import";
-import { getCategories } from "./queries";
+import { MAX_IMAGE_BYTES } from "./constants";
 import { bulkPatchSchema, draftRowSchema, productIdsSchema, productSchema } from "./schemas";
 
 const idSchema = z.uuid();
@@ -71,31 +68,6 @@ function productFailure(error: { code?: string; message: string }) {
   if (error.code === "23514") return failure("product_incomplete");
   if (error.code === "42501") return failure("forbidden");
   return rpcFailure(error);
-}
-
-// Prix habituel d'une catégorie : la médiane des pièces en ligne, si au moins trois existent.
-// Une indication tirée des vraies annonces, jamais un prix imposé.
-export async function getPriceHint(categoryId: unknown): Promise<ActionResult<{ median: number; count: number } | null>> {
-  if (!idSchema.safeParse(categoryId).success) return success(null);
-
-  const { data, error } = await createPublicClient()
-    .from("products")
-    .select("price_millimes")
-    .eq("category_id", categoryId as string)
-    .eq("publication_status", "published")
-    .not("price_millimes", "is", null)
-    .order("published_at", { ascending: false })
-    .limit(200);
-
-  if (error) return success(null);
-
-  const prices = data.map((row) => row.price_millimes!).sort((a, b) => a - b);
-  if (prices.length < 3) return success(null);
-
-  const middle = Math.floor(prices.length / 2);
-  const median = prices.length % 2 ? prices[middle] : Math.round((prices[middle - 1] + prices[middle]) / 2);
-  // Arrondi au demi-dinar : un prix lisible.
-  return success({ median: Math.max(500, Math.round(median / 500) * 500), count: prices.length });
 }
 
 export async function updateProduct(
@@ -327,64 +299,6 @@ export async function deleteProductImage(
 
   revalidateShop(shopId);
   return success();
-}
-
-// Publication rapide : une photo devient un brouillon à compléter.
-export async function createDraftFromPhoto(
-  shopId: string,
-  formData: FormData,
-): Promise<ActionResult> {
-  if (!idSchema.safeParse(shopId).success) return failure("not_found");
-
-  const viewer = await activeViewer();
-  if ("ok" in viewer) return viewer;
-
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .insert({ shop_id: shopId, reference: "" })
-    .select("id")
-    .single();
-
-  if (error) return productFailure(error);
-
-  const result = await attachImage(supabase, viewer.id, shopId, data.id, formData.get("image"));
-  // Photo refusée (illisible ou bloquée par la modération) : le brouillon vide ne reste pas.
-  if (!result.ok) await supabase.from("products").delete().eq("id", data.id);
-  return result;
-}
-
-export async function importProductsCsv(
-  shopId: string,
-  rows: unknown,
-): Promise<ActionResult<{ created: number; skipped: number }>> {
-  if (!idSchema.safeParse(shopId).success) return failure("not_found");
-
-  const parsedRows = z
-    .array(z.record(z.string(), z.string()))
-    .min(1)
-    .max(MAX_CSV_ROWS)
-    .safeParse(rows);
-
-  if (!parsedRows.success) return failure("csvTooLarge");
-
-  const viewer = await activeViewer();
-  if ("ok" in viewer) return viewer;
-
-  const results = validateCsvRows(parsedRows.data, await getCategories("all"));
-  const products = results.flatMap((result) =>
-    result.ok ? [{ ...result.product, shop_id: shopId, reference: result.product.reference ?? "" }] : [],
-  );
-
-  if (!products.length) return failure("invalidInput");
-
-  const supabase = await createClient();
-  const { error } = await supabase.from("products").insert(products);
-
-  if (error) return productFailure(error);
-
-  revalidateShop(shopId);
-  return success({ created: products.length, skipped: results.length - products.length });
 }
 
 export async function toggleFavorite(productId: string): Promise<ActionResult<{ favorite: boolean }>> {

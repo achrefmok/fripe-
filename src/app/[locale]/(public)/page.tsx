@@ -2,9 +2,8 @@ import { ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-import { ArrivalCard } from "@/features/arrivals/components/arrival-card";
 import { ProductGrid } from "@/features/catalog/components/product-card";
-import { getHomeFeed, listHomeArrivals } from "@/features/catalog/queries";
+import { getHomeFeed } from "@/features/catalog/queries";
 import { DressingHero } from "@/features/home/components/dressing-hero";
 import { Garment } from "@/features/home/components/garment";
 import { HomeGreeting } from "@/features/home/components/home-greeting";
@@ -14,7 +13,7 @@ import { getLatestListings } from "@/features/marketplace/queries";
 import { ShopCard } from "@/features/shops/components/shop-card";
 import { getWalkPage } from "@/features/walk/queries";
 import { getPathname, Link } from "@/i18n/navigation";
-import { formatDate, localizedName } from "@/lib/utils/format";
+import { localizedName } from "@/lib/utils/format";
 import { productImageUrl, publicVideoUrl } from "@/lib/utils/storage";
 
 export const revalidate = 60;
@@ -25,7 +24,6 @@ const EMPTY_FEED = {
   popular: [],
   categories: [],
   shops: [],
-  collections: [],
 } satisfies Awaited<ReturnType<typeof getHomeFeed>>;
 
 // Un titre de section en Bodoni et son lien « Tout voir » en or.
@@ -59,14 +57,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const [t, currentLocale] = await Promise.all([getTranslations("home"), getLocale()]);
 
   // L'accueil reste affichable si la base est momentanément injoignable.
-  const [feed, arrivals, walk, marketLatest, dressingLatest, market] = await Promise.all([
+  const [feed, walk, marketLatest, dressingLatest, market] = await Promise.all([
     getHomeFeed().catch((error) => {
       console.error("Accueil : flux indisponible", error);
       return EMPTY_FEED;
-    }),
-    listHomeArrivals(8).catch((error) => {
-      console.error("Accueil : arrivages indisponibles", error);
-      return [];
     }),
     getWalkPage(null).catch(() => ({ items: [], nextCursor: null })),
     getLatestListings("marketplace", 1).catch(() => []),
@@ -159,22 +153,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </section>
         ) : null}
 
-        {arrivals.length ? (
-          <section className="mt-7" aria-labelledby="arrivages-titre">
-            <SectionHead id="arrivages-titre" title={t("arrivalsTitle")} href="/boutiques" link={t("seeAll")} />
-            <ul className="lx-arrivals rail-scroll">
-              {arrivals.map((arrival) => (
-                <li key={arrival.id}>
-                  <ArrivalCard
-                    arrival={arrival}
-                    piecesLabel={t("shopPieces", { count: arrival.products.length })}
-                    dateLabel={arrival.reviewedAt ? formatDate(arrival.reviewedAt, currentLocale) : null}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
       </div>
 
       <RunwayRing products={feed.arrivals.filter((product) => product.imagePath).slice(0, 8)} />

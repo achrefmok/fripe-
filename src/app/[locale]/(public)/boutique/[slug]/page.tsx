@@ -14,8 +14,6 @@ import { Pagination } from "@/features/admin/components/pagination";
 import { ProductGrid } from "@/features/catalog/components/product-card";
 import { CATALOG_PAGE_SIZE } from "@/features/catalog/constants";
 import { getPublicShop, getShopCatalog } from "@/features/catalog/queries";
-import { listPublicShopCollections } from "@/features/collections/queries";
-import { listPublicInventory } from "@/features/inventory/queries";
 import { Link } from "@/i18n/navigation";
 import { getViewer } from "@/lib/permissions/viewer";
 import { localizedName } from "@/lib/utils/format";
@@ -36,8 +34,7 @@ export default async function PublicShopPage({
   searchParams,
 }: PageProps<"/[locale]/boutique/[slug]">) {
   const { slug } = await params;
-  const { page, onglet } = await searchParams;
-  const tab = onglet === "magasin" ? "stock" : "pieces";
+  const { page } = await searchParams;
   const shop = await getPublicShop(slug);
 
   if (!shop) {
@@ -46,10 +43,8 @@ export default async function PublicShopPage({
 
   const currentPage = Math.max(Number(page) || 1, 1);
 
-  const [{ products, total }, stock, collections, t, requests, locale, viewer, reviews, reviewLabels, messaging, place, where] = await Promise.all([
+  const [{ products, total }, t, requests, locale, viewer, reviews, reviewLabels, messaging, place, where] = await Promise.all([
     getShopCatalog(shop.id, currentPage),
-    listPublicInventory(shop.id),
-    listPublicShopCollections(shop.id),
     getTranslations("shopPublic"),
     getTranslations("requests"),
     getLocale(),
@@ -129,57 +124,6 @@ export default async function PublicShopPage({
         ) : null}
       </div>
 
-      <nav aria-label={t("tabsLabel")} className="lx-segment mt-[18px] w-max max-w-full">
-        <Link href={`/boutique/${shop.slug}`} aria-current={tab === "pieces" ? "page" : undefined} className="lx-segment__item">
-          {t("pieces")}
-        </Link>
-        <Link href={{ pathname: `/boutique/${shop.slug}`, query: { onglet: "magasin" } }} aria-current={tab === "stock" ? "page" : undefined} className="lx-segment__item">
-          {t("stockTitle")}
-        </Link>
-      </nav>
-
-      {collections.length ? (
-        <section className="mt-10">
-          <h2 className="font-display text-2xl">{t("collections")}</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {collections.map((collection) => (
-              <li key={collection.id}>
-                <Link
-                  href={`/boutique/${shop.slug}/collection/${collection.id}`}
-                  className="block rounded-full bg-secondary px-4 py-2 font-medium hover:bg-foreground hover:text-background"
-                >
-                  {collection.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {tab === "stock" ? (
-        <section className="mt-5" aria-label={t("stockTitle")}>
-          <p className="mb-3.5 max-w-xl leading-relaxed text-muted-foreground">{t("stockLead")}</p>
-          {stock.length ? (
-            <ul className="border-t">
-              {stock.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center gap-3.5 border-b py-4">
-                  <span className="flex-[1_1_200px] font-display text-xl">
-                    {item.categories && localizedName(item.categories, locale)}
-                    {item.label ? ` · ${item.label}` : ""}
-                  </span>
-                  <span className="text-sm tabular-nums text-muted-foreground">{t("stockLine", { count: item.approx_quantity })}</span>
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/boutique/${shop.slug}/demande`}>{t("askItem")}</Link>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">{t("stockEmpty")}</p>
-          )}
-          <p className="mt-2 text-sm text-muted-foreground">{t("stockNote")}</p>
-        </section>
-      ) : (
       <section className="mt-5" aria-label={t("pieces")}>
         {products.length ? (
           <ProductGrid products={products} />
@@ -194,7 +138,6 @@ export default async function PublicShopPage({
           params={{}}
         />
       </section>
-      )}
 
       {/* Toujours présent : l'adresse exacte si la boutique l'a indiquée, sinon sa ville. */}
       <ShopLocation

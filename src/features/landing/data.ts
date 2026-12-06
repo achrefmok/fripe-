@@ -1,6 +1,6 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
-import { getHomeFeed, listHomeArrivals, type ProductCardData } from "@/features/catalog/queries";
+import { getHomeFeed, type ProductCardData } from "@/features/catalog/queries";
 import { getWalkPage } from "@/features/walk/queries";
 import { localizedName } from "@/lib/utils/format";
 import { formatPrice } from "@/lib/utils/price";
@@ -29,7 +29,7 @@ export type LandingData = {
   shop: { name: string; slug: string; city: string; count: number; previews: string[] } | null;
   shops: { name: string; slug: string; initial: string; logoUrl: string | null }[];
   cities: string[];
-  notifications: { kind: "arrival" | "walk"; text: string; when: string; href: string }[];
+  notifications: { kind: "walk"; text: string; when: string; href: string }[];
   walkThumb: string | null;
   rackPhotos: string[];
   cabinPhotos: string[];
@@ -67,7 +67,7 @@ function relative(date: string, now: number, locale: string) {
   return format.format(Math.round(hours / 24), "day");
 }
 
-const EMPTY_FEED = { arrivals: [], recent: [], popular: [], categories: [], shops: [], collections: [] } satisfies Awaited<
+const EMPTY_FEED = { arrivals: [], recent: [], popular: [], categories: [], shops: [] } satisfies Awaited<
   ReturnType<typeof getHomeFeed>
 >;
 
@@ -76,12 +76,11 @@ const EMPTY_FEED = { arrivals: [], recent: [], popular: [], categories: [], shop
 export async function getLandingData(locale: string): Promise<LandingData> {
   // L’heure du rendu sert aux « il y a 2 h » des notifications ; la page est régénérée chaque minute.
   const now = Date.now();
-  const [feed, arrivals, walk, t] = await Promise.all([
+  const [feed, walk, t] = await Promise.all([
     getHomeFeed().catch((error) => {
       console.error("Découvrir : flux indisponible", error);
       return EMPTY_FEED;
     }),
-    listHomeArrivals(3).catch(() => []),
     getWalkPage(null).catch(() => ({ items: [], nextCursor: null })),
     getTranslations({ locale, namespace: "landing" }),
   ]);
@@ -97,12 +96,6 @@ export async function getLandingData(locale: string): Promise<LandingData> {
   const top = feed.shops[0];
   const walkItems = walk.items.slice(0, 2);
   const notifications = [
-    ...arrivals.map((arrival) => ({
-      kind: "arrival" as const,
-      text: t("notifArrival", { shop: arrival.shop.name, count: arrival.products.length }),
-      when: arrival.reviewedAt ?? "",
-      href: `/boutique/${arrival.shop.slug}/arrivage/${arrival.id}`,
-    })),
     ...walkItems.map((item) => ({
       kind: "walk" as const,
       text: t("notifWalk", { shop: item.shop.name }),

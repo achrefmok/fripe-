@@ -1,4 +1,4 @@
-import { ArrowRight, Check, MessageCircle, PackagePlus, Radio, ReceiptText, Video } from "lucide-react";
+import { ArrowRight, Check, ExternalLink, MessageCircle, PackagePlus, Radio, ReceiptText, Video } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { canShopLive } from "@/features/live/queries";
@@ -97,6 +97,12 @@ export default async function ShopOverviewPage({
             </Link>
           ))}
         </div>
+        {shop.status === "approved" ? (
+          <Link href={`/boutique/${shop.slug}`} className="seller-links__item mt-3">
+            <ExternalLink className="size-4" aria-hidden="true" />
+            {t("viewMyShop")}
+          </Link>
+        ) : null}
       </section>
 
       <section className="seller-todo" aria-labelledby="a-faire">

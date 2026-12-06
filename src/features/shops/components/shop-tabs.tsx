@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, Home, Package, Radio, ReceiptText, Store, type LucideIcon } from "lucide-react";
+import { Clapperboard, Home, Package, Radio, ReceiptText, Settings, type LucideIcon } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -11,20 +11,14 @@ type PrimaryKey = "home" | "articles" | "orders" | "videos" | "live" | "shop";
 // la barre du bas ; sur grand écran, une rangée en haut. Chacune ouvre au plus une rangée de sous-pages.
 const PRIMARY: { key: PrimaryKey; icon: LucideIcon; paths: string[] }[] = [
   { key: "home", icon: Home, paths: [""] },
-  { key: "articles", icon: Package, paths: ["/produits", "/collections", "/arrivages", "/stock", "/publication-rapide"] },
+  { key: "articles", icon: Package, paths: ["/produits"] },
   { key: "orders", icon: ReceiptText, paths: ["/commandes", "/demandes"] },
   { key: "videos", icon: Clapperboard, paths: ["/videos"] },
   { key: "live", icon: Radio, paths: ["/lives"] },
-  { key: "shop", icon: Store, paths: ["/reglages", "/messages", "/avis", "/blocages"] },
+  { key: "shop", icon: Settings, paths: ["/reglages", "/messages", "/avis", "/blocages"] },
 ];
 
 const SUB_PAGES = {
-  articles: [
-    ["myArticles", "/produits"],
-    ["collections", "/collections"],
-    ["arrivals", "/arrivages"],
-    ["stock", "/stock"],
-  ],
   orders: [
     ["orders", "/commandes"],
     ["requests", "/demandes"],

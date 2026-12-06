@@ -2,7 +2,6 @@ import { ArrowRight, Baby, BookOpen, DoorOpen, Dumbbell, Footprints, Laptop, Lay
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { ArrivalCard } from "@/features/arrivals/components/arrival-card";
 import { DressingFavorites } from "@/features/dressing/components/favorites";
 import { CollectionTabs } from "@/features/home/preview/collection-tabs";
 import { PieceCard } from "@/features/home/preview/piece-card";
@@ -11,7 +10,6 @@ import type { UniverseIcon } from "@/features/home/preview/universes";
 import "@/features/home/preview/preview.css";
 import { getPathname, Link } from "@/i18n/navigation";
 import { ShopCard } from "@/features/shops/components/shop-card";
-import { formatDate } from "@/lib/utils/format";
 import { formatPrice } from "@/lib/utils/price";
 
 
@@ -136,23 +134,6 @@ export async function NewHome({ locale, route }: { locale: string; route: string
                   </ul>
                 ))}
               />
-            </section>
-          ) : null}
-          {/* Les arrivages validés par l'administration (repris de l'ancien accueil). */}
-          {data.arrivals.length ? (
-            <section className="hp-section" aria-labelledby="hp-arrivals-title">
-              <SectionHead id="hp-arrivals-title" kicker={t("arrivalsKicker")} title={home("arrivalsTitle")} link={{ href: "/boutiques", label: home("seeAll") }} />
-              <ul className="lx-arrivals rail-scroll hp-scroll">
-                {data.arrivals.map((arrival) => (
-                  <li key={arrival.id}>
-                    <ArrivalCard
-                      arrival={arrival}
-                      piecesLabel={home("shopPieces", { count: arrival.products.length })}
-                      dateLabel={arrival.reviewedAt ? formatDate(arrival.reviewedAt, locale) : null}
-                    />
-                  </li>
-                ))}
-              </ul>
             </section>
           ) : null}
         </div>

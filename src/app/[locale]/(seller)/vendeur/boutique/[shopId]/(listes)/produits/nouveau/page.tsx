@@ -1,4 +1,4 @@
-import { ArrowLeft, Images } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ProductForm } from "@/features/catalog/components/product-form";
 import { getCategories, getShopBrands } from "@/features/catalog/queries";
@@ -29,10 +29,6 @@ export default async function NewProductPage({
       </Link>
       <h2 className="mt-2 font-display text-2xl font-bold">{t("addArticle")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{p("lead")}</p>
-      <Link href={`${base}/publication-rapide`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-goldink underline underline-offset-4">
-        <Images className="size-4" aria-hidden="true" />
-        {t("quickInstead")}
-      </Link>
       <div className="mt-5">
         <ProductForm shopId={shopId} categories={categories} attributes={attributes} shopBrands={brands} />
       </div>

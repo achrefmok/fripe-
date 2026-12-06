@@ -66,10 +66,9 @@ test("frais de livraison : le tarif fixé par FRIPE s'applique à la commande", 
   const client = await createConfirmedUser("frais");
   await setDeliveryGrid(8000, { tunis: 5500 });
 
-  // La boutique voit la grille de FRIPE et ne peut plus la changer.
+  // Les frais de livraison ne sont visibles que par l'admin : la boutique ne les voit plus.
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/reglages`);
-  await expect(page.getByRole("heading", { name: "Frais de livraison" })).toBeVisible();
-  await expect(page.getByLabel("Frais de livraison (DT)")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Frais de livraison" })).toHaveCount(0);
   await page.context().clearCookies();
 
   await admin.from("cart_items").insert({ user_id: client.id, product_id: product.id });
@@ -224,33 +223,12 @@ test("vendeur : édition en ligne des brouillons, suppression de photo, archivag
   await expect(page.getByText("Aucun produit ici.")).toBeVisible();
 });
 
-test("stock : masquer et retirer une ligne", async ({ page }) => {
-  const shop = await createApprovedShop();
-  const { data: category } = await admin.from("categories").select("id").eq("slug", "jeans").single();
-  await admin.from("inventory_items").insert({ shop_id: shop.id, category_id: category!.id, approx_quantity: 100 });
-
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/stock`);
-  await page.getByLabel("Visible par les clients").uncheck();
-  await expect(page.getByLabel("Visible par les clients")).not.toBeChecked();
-  await expect.poll(async () => (await admin.from("inventory_items").select("is_visible").eq("shop_id", shop.id).single()).data?.is_visible).toBe(false);
-  await page.context().clearCookies();
-
-  await page.goto(`/boutique/${shop.slug}?onglet=magasin`);
-  await expect(page.getByText("environ 100 pièces")).toHaveCount(0);
-
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/stock`);
-  await page.getByRole("button", { name: "Retirer" }).click();
-  await expect(page.getByText("Aucun stock déclaré.")).toBeVisible();
-});
-
 test("responsive : aucune page ne déborde en largeur sur téléphone", async ({ page }) => {
   const shop = await createApprovedShop();
   const product = await seedProduct(shop.id, { title: `Pièce au titre vraiment très long ${unique("l")} `.repeat(2).trim().slice(0, 100) });
   const reserved = await seedProduct(shop.id, { title: `Réservée ${unique("r")}` });
   const client = await createConfirmedUser("large");
-  const { data: category } = await admin.from("categories").select("id").eq("slug", "jeans").single();
 
-  await admin.from("inventory_items").insert({ shop_id: shop.id, category_id: category!.id, approx_quantity: 100 });
   await admin.from("reservations").insert({
     product_id: reserved.id,
     shop_id: shop.id,
@@ -275,9 +253,6 @@ test("responsive : aucune page ne déborde en largeur sur téléphone", async ({
     base,
     `${base}/produits?onglet=published`,
     `${base}/produits/nouveau`,
-    `${base}/publication-rapide`,
-    `${base}/collections`,
-    `${base}/stock`,
     `${base}/commandes`,
     `${base}/demandes`,
     `${base}/reglages`,
@@ -321,9 +296,6 @@ test("accueil : les sections affichent le vrai catalogue après mise à jour du 
 
   const shop = await createApprovedShop();
   const product = await seedProduct(shop.id, { title: `Accueil ${unique("h")}` });
-  const { data: category } = await admin.from("categories").select("id").eq("slug", "jeans").single();
-  await admin.from("collections").insert({ shop_id: shop.id, name: `Coll ${unique("c")}`, is_published: true });
-  await admin.from("inventory_items").insert({ shop_id: shop.id, category_id: category!.id, approx_quantity: 5 });
   await admin.from("favorites").insert({
     user_id: (await createConfirmedUser("aime")).id,
     product_id: product.id,
@@ -346,5 +318,4 @@ test("accueil : les sections affichent le vrai catalogue après mise à jour du 
   await expect(page.getByRole("heading", { name: "Les plus aimées" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Boutiques à découvrir" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Catégories" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Collections" })).toBeVisible();
 });

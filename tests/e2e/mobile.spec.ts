@@ -101,7 +101,7 @@ test("espace vendeur à 320 px, français et arabe", async ({ page }) => {
 
   const base = `/vendeur/boutique/${shop.id}`;
 
-  for (const suffix of ["", "/produits", "/produits/nouveau", "/publication-rapide", "/stock", "/videos", "/messages", "/commandes", "/demandes", "/avis", "/blocages", "/reglages"]) {
+  for (const suffix of ["", "/produits", "/produits/nouveau", "/videos", "/messages", "/commandes", "/demandes", "/avis", "/blocages", "/reglages"]) {
     await auditPage(page, `${base}${suffix}`);
     await auditPage(page, `/ar${base}${suffix}`);
   }
@@ -234,7 +234,7 @@ test("formulaires : envoi de photo et de vidéo utilisables à 320 px", async ({
   await signIn(page, shop.owner.email);
   await page.setViewportSize({ width: 320, height: 568 });
 
-  for (const path of ["publication-rapide", "videos"]) {
+  for (const path of ["produits/nouveau", "videos"]) {
     await page.goto(`/vendeur/boutique/${shop.id}/${path}`);
     const input = page.locator("input[type=file]").first();
     await expect(input).toHaveCount(1);

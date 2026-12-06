@@ -9,7 +9,7 @@ test("espace vendeur : barre du bas, accueil essentiel, boutique et compte", asy
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}`);
 
   // Cinq destinations, sans LIVE pour une boutique non autorisée.
-  for (const name of ["Accueil", "Articles", "Commandes", "Vidéos", "Boutique"]) {
+  for (const name of ["Accueil", "Articles", "Commandes", "Vidéos", "Paramètres"]) {
     await expect(sections(page).getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(sections(page).getByRole("link", { name: "LIVE" })).toHaveCount(0);
@@ -25,60 +25,60 @@ test("espace vendeur : barre du bas, accueil essentiel, boutique et compte", asy
   await expect(page.getByRole("link", { name: /Créer une vidéo/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Lancer un LIVE/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Messages", exact: true })).toHaveAttribute("href", /\/messages$/);
+  // « Voir ma boutique » est sur l'accueil.
+  await expect(page.getByRole("link", { name: "Voir ma boutique" })).toHaveAttribute("href", new RegExp(`/boutique/${shop.slug}$`));
 
   await sections(page).getByRole("link", { name: "Articles", exact: true }).click();
   await expect(page).toHaveURL(/\/produits$/);
-  await expect(page.getByRole("navigation", { name: "Articles" }).getByRole("link", { name: "Collections" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Publication rapide" })).toBeVisible();
+  // Plus de collections, d'arrivages, de stock physique ni de publication rapide.
+  for (const name of ["Collections", "Arrivages", "Stock physique", "Publication rapide"]) {
+    await expect(page.getByRole("link", { name })).toHaveCount(0);
+  }
 
-  // « Boutique » : infos, page publique et compte.
-  await sections(page).getByRole("link", { name: "Boutique", exact: true }).click();
+  // « Paramètres » : infos et compte, sans les frais de livraison (réservés à l'admin).
+  await sections(page).getByRole("link", { name: "Paramètres", exact: true }).click();
   await expect(page).toHaveURL(/\/reglages$/);
   await expect(page.getByRole("link", { name: "Mon compte" })).toHaveAttribute("href", /\/compte$/);
-  await page.getByRole("link", { name: "Voir ma boutique" }).click();
-  await expect(page).toHaveURL(new RegExp(`/boutique/${shop.slug}$`));
+  await expect(page.getByText(/frais de livraison/i)).toHaveCount(0);
+
+  // Les pages retirées n'existent plus.
+  for (const path of ["/stock", "/collections", "/arrivages", "/publication-rapide"]) {
+    expect((await page.goto(`/vendeur/boutique/${shop.id}${path}`))?.status()).toBe(404);
+  }
 });
 
-test("ajout d'article : photos obligatoires, l'essentiel d'abord, aperçu", async ({ page }) => {
+test("ajout d'article : photos obligatoires, listes déroulantes, aperçu", async ({ page }) => {
   const shop = await createApprovedShop();
-  // Trois pièces en ligne dans la catégorie : le prix habituel peut être proposé.
-  for (const price of [20000, 30000, 40000]) await seedProduct(shop.id, { price, categorySlug: "baskets" });
-
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/produits/nouveau`);
 
   // Page de travail : la barre du bas s'efface.
   await expect(sections(page)).toBeHidden();
 
-  // Chaussures : des pointures, pas de tailles de vêtement.
-  await page.getByRole("radiogroup", { name: "Catégorie · Mode" }).getByText("Chaussures", { exact: true }).click();
-  await expect(page.getByRole("radiogroup", { name: "Pointures" })).toBeVisible();
-  await expect(page.getByRole("radiogroup", { name: "Tailles" })).toHaveCount(0);
-  await page.getByRole("radiogroup", { name: "Pointures" }).getByText("42", { exact: true }).click();
-  await expect(page.locator("#size")).toHaveValue("42");
+  // Aucune recommandation : ni titre proposé, ni prix habituel, ni description rédigée.
+  await expect(page.getByRole("button", { name: /Titre proposé|Prix habituel|Rédiger la description/ })).toHaveCount(0);
 
-  // Prix habituel tiré des pièces en ligne de la sous-catégorie.
-  await page.getByRole("radiogroup", { name: "Précise" }).getByText("Baskets", { exact: true }).click();
-  const hint = page.getByRole("button", { name: /Prix habituel ici/ });
-  await expect(hint).toBeVisible();
-  await hint.click();
-  await expect(page.getByLabel("Prix (DT)")).not.toHaveValue("");
+  // Chaussures : la liste des tailles devient celle des pointures.
+  await page.getByLabel("Catégorie").selectOption({ label: "Chaussures" });
+  const size = page.getByLabel("Pointure");
+  await expect(size.locator("option", { hasText: "42" })).toHaveCount(1);
+  await expect(size.locator("option", { hasText: "XL" })).toHaveCount(0);
+  await size.selectOption("42");
+  await page.getByLabel("Précise").selectOption({ label: "Baskets" });
 
-  // Trois états proposés, les autres à un geste.
-  const condition = page.getByRole("radiogroup", { name: "État" });
-  await expect(condition.getByText("Comme neuf")).toHaveCount(0);
-  await condition.getByRole("button", { name: "Plus d'états" }).click();
-  await expect(condition.getByText("Comme neuf")).toBeVisible();
-  await condition.getByText("Très bon état", { exact: true }).click();
+  await page.getByLabel("Nom de l'article").fill("Baskets Nike");
+  await page.getByLabel("Prix (DT)").fill("45");
+  // Tous les états sont dans la liste.
+  await expect(page.getByLabel("État").locator("option")).toHaveCount(7);
+  await page.getByLabel("État").selectOption({ label: "Très bon état" });
 
-  // Les détails secondaires sont repliés : marque et titre proposé.
+  // Détails repliés ; une marque hors liste passe par « Autre marque… ».
   await page.getByText("Plus de détails", { exact: true }).click();
-  await page.getByRole("radiogroup", { name: "Marques suggérées" }).getByText("Nike", { exact: true }).click();
-  await page.getByRole("button", { name: /Titre proposé : Baskets Nike/ }).click();
-  await expect(page.getByLabel("Nom de l'article")).toHaveValue("Baskets Nike");
+  await page.getByLabel("Marque").selectOption({ label: "Nike" });
 
   // L'aperçu suit la saisie.
   const preview = page.getByRole("region", { name: "Aperçu" });
   await expect(preview).toContainText("Baskets Nike");
+  await expect(preview).toContainText("45");
   await expect(preview).toContainText("42");
 
   // Sans photo, rien ne part : le formulaire le dit et garde la saisie.
@@ -90,6 +90,9 @@ test("ajout d'article : photos obligatoires, l'essentiel d'abord, aperçu", asyn
   await page.locator('input[type="file"]:not([capture])').first().setInputFiles({ name: "piece.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("button", { name: /Enregistrer avec 1 photo/ }).click();
   await expect(page).toHaveURL(/\/produits\/[0-9a-f-]{36}$/);
+  const productId = page.url().split("/").at(-1)!;
+  const { data } = await admin.from("products").select("title, size, brand, condition").eq("id", productId).single();
+  expect(data).toMatchObject({ title: "Baskets Nike", size: "42", brand: "Nike", condition: "very_good" });
 });
 
 test("commandes : une carte par commande, et l'action suivante dessus", async ({ page }) => {
@@ -190,14 +193,14 @@ test("arabe : navigation vendeur de droite à gauche et formulaire d'article", a
   await signIn(page, shop.owner.email, `/ar/vendeur/boutique/${shop.id}`);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const nav = page.getByRole("navigation", { name: "أقسام المحل" });
-  for (const name of ["الرئيسية", "المنتجات", "الطلبات", "الفيديوهات", "المحل"]) {
+  for (const name of ["الرئيسية", "المنتجات", "الطلبات", "الفيديوهات", "الإعدادات"]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("link", { name: /إضافة منتج/ }).first()).toBeVisible();
 
-  await page.goto(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`);
-  await page.getByRole("radiogroup", { name: "الصنف · الموضة" }).getByText("ملابس سفلية", { exact: true }).click();
-  await expect(page.getByRole("radiogroup", { name: "المقاسات" })).toBeVisible();
+  await page.goto(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`, { waitUntil: "networkidle" });
+  await page.getByLabel("الصنف").selectOption({ label: "ملابس سفلية" });
+  await expect(page.getByLabel("المقاس").locator("option", { hasText: "M" }).first()).toBeAttached();
   await page.getByText("تفاصيل أكثر", { exact: true }).click();
-  await expect(page.getByRole("radiogroup", { name: "الألوان" }).getByText("أزرق", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("اللون").locator("option", { hasText: "أزرق" })).toHaveCount(1);
 });

@@ -925,7 +925,7 @@
     "navOrders": "الطلبات",
     "navVideos": "الفيديوهات",
     "navLive": "LIVE",
-    "navShop": "المحل",
+    "navShop": "الإعدادات",
     "navMyArticles": "منتجاتي",
     "navShopInfo": "المعلومات",
     "addShort": "إضافة",
@@ -1561,7 +1561,7 @@
     "sizes": "المقاسات",
     "shoeSizes": "مقاسات الأحذية",
     "shoeSize": "مقاس الحذاء",
-    "sizeOther": "مقاس آخر",
+    "sizeOther": "مقاس آخر…",
     "colors": "الألوان",
     "brands": "علامات مقترحة",
     "writeDescription": "اكتب الوصف انطلاقًا من اختياراتي",
@@ -1602,7 +1602,11 @@
     "preview": "معاينة",
     "previewNoName": "اسم المنتج",
     "previewEmpty": "المقاس · الحالة · الصنف",
-    "previewNote": "يُحفظ المنتج كمسودة: تراجعه في صفحته ثم تنشره."
+    "previewNote": "يُحفظ المنتج كمسودة: تراجعه في صفحته ثم تنشره.",
+    "choose": "اختر",
+    "allOf": "كل «{category}»",
+    "colorOther": "لون آخر…",
+    "brandOther": "ماركة أخرى…"
   },
   "studio": {
     "title": "إنشاء فيديو",

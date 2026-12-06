@@ -55,9 +55,6 @@ export default async function ShopProductsPage({
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-3">
-          <Link href={`/vendeur/boutique/${shopId}/publication-rapide`} className="text-sm font-medium underline underline-offset-4">
-            {t("quick")}
-          </Link>
           <Button asChild>
             <Link href={`${base}/nouveau`}>
               <Plus aria-hidden="true" />

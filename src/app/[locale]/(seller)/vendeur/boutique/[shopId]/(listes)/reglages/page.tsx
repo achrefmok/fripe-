@@ -1,15 +1,12 @@
-import { ExternalLink, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { getDeliveryPriceList } from "@/features/orders/queries";
 import { LogoUploader } from "@/features/shops/components/shop-actions";
 import { EditShopForm } from "@/features/shops/components/shop-forms";
 import { ShopLocationForm } from "@/features/shops/components/shop-location-form";
 import { getLocations, getShop, getShopLocation, getShopLogoUrl } from "@/features/shops/queries";
 import { Link } from "@/i18n/navigation";
 import { requireShopAccess } from "@/lib/permissions/viewer";
-import { getLocale } from "next-intl/server";
-import { formatPrice } from "@/lib/utils/price";
 
 export default async function ShopSettingsPage({
   params,
@@ -17,13 +14,10 @@ export default async function ShopSettingsPage({
   const { shopId } = await params;
   const { role } = await requireShopAccess(shopId);
 
-  const [shop, locations, prices, t, delivery, locale, place, where, shopT] = await Promise.all([
+  const [shop, locations, t, place, where, shopT] = await Promise.all([
     getShop(shopId),
     getLocations(),
-    getDeliveryPriceList(),
     getTranslations("seller"),
-    getTranslations("delivery"),
-    getLocale(),
     getShopLocation(shopId),
     getTranslations("shopLocation"),
     getTranslations("sellerShop"),
@@ -36,17 +30,9 @@ export default async function ShopSettingsPage({
   const logoUrl = await getShopLogoUrl(shop.logo_path);
   const editable = role !== "staff" && shop.status !== "suspended";
 
-  // La page publique et le compte personnel : ce qui sortait de l'en-tête vit ici, dans « Boutique ».
+  // Le compte personnel ; la page publique se rejoint depuis l'accueil.
   const links = (
     <div className="seller-links">
-      {shop.status === "approved" ? (
-        <Link href={`/boutique/${shop.slug}`} className="seller-links__item">
-          <ExternalLink className="size-4" aria-hidden="true" />
-          {shopT("viewMyShop")}
-        </Link>
-      ) : (
-        <p className="text-sm text-muted-foreground">{shopT("viewMyShopPending")}</p>
-      )}
       <Link href="/compte" className="seller-links__item">
         <UserRound className="size-4" aria-hidden="true" />
         {shopT("myAccount")}
@@ -101,22 +87,6 @@ export default async function ShopSettingsPage({
             }}
           />
         </div>
-      </section>
-      {/* Les frais de livraison sont fixés par FRIPE : la boutique les voit, ne les règle plus. */}
-      <section className="mt-10 border-t pt-6">
-        <h3 className="font-display text-lg font-bold">{delivery("shopTitle")}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{delivery("shopLead")}</p>
-        <dl className="mt-3 grid grid-cols-2 gap-x-6 text-sm sm:grid-cols-3">
-          {prices.map((price) => {
-            const governorate = locations.find((location) => location.id === price.governorate_id);
-            return governorate ? (
-              <div key={price.governorate_id} className="flex justify-between gap-2 border-b py-1.5">
-                <dt className="truncate text-muted-foreground">{locale === "ar" ? governorate.nameAr : governorate.nameFr}</dt>
-                <dd className="shrink-0 font-medium">{formatPrice(price.fee_millimes, locale)}</dd>
-              </div>
-            ) : null;
-          })}
-        </dl>
       </section>
     </div>
   );

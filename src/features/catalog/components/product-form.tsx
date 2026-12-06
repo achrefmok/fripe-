@@ -1,16 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, ImageIcon, Sparkles } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { createProduct, getPriceHint, updateProduct, uploadProductImage } from "@/features/catalog/actions";
+import { createProduct, updateProduct, uploadProductImage } from "@/features/catalog/actions";
 import { CONDITIONS } from "@/features/catalog/constants";
 import {
   brandSuggestions,
@@ -24,9 +25,8 @@ import {
 import { productSchema } from "@/features/catalog/schemas";
 import { useFormAction } from "@/hooks/use-form-action";
 import { useRouter } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 import { compressImage } from "@/lib/utils/compress-image";
-import { formatPrice, millimesToInput } from "@/lib/utils/price";
+import { formatPrice } from "@/lib/utils/price";
 import { subcategoriesOf } from "../category-scope";
 import { type PickedPhoto, PhotoPicker } from "./photo-picker";
 
@@ -54,9 +54,6 @@ export type FormAttribute = {
   options: { value: string; fr: string; ar: string }[];
 };
 
-// Les trois états proposés d'emblée ; « Plus d'états » déplie les autres.
-const MAIN_CONDITIONS: readonly (typeof CONDITIONS)[number][] = ["new_with_tags", "very_good", "good"];
-
 const EMPTY: ProductValues = {
   title: "",
   categoryId: "",
@@ -71,59 +68,80 @@ const EMPTY: ProductValues = {
   attributes: {},
 };
 
-// Une rangée de puces : un choix en un geste, un second geste sur la même puce l'annule.
-function Chips({
+const OTHER = "__autre__";
+
+// Une liste déroulante, avec « Autre… » quand la valeur peut sortir de la liste (taille, couleur,
+// marque) : ce choix ouvre un champ libre juste dessous.
+function SelectField({
+  id,
   label,
-  options,
   value,
   onChange,
-  name,
+  options,
+  placeholder,
+  otherLabel,
+  optional,
+  error,
   latin = false,
 }: {
+  id: string;
   label: string;
-  name: string;
-  // Tailles et marques : toujours en caractères latins, isolées pour garder leur ordre en arabe (« Levi's », « 3XL »).
-  latin?: boolean;
-  options: { value: string; label: string; swatch?: string }[];
   value: string;
   onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  placeholder: string;
+  otherLabel?: string;
+  optional?: boolean;
+  error?: string;
+  // Tailles et marques : toujours en caractères latins, même en arabe.
+  latin?: boolean;
 }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="chips">
-      {options.map((option) => {
-        const checked = value.toLowerCase() === option.value.toLowerCase();
-        return (
-          <label key={option.value} className={cn("chip", checked && "is-checked")}>
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={checked}
-              onChange={() => onChange(option.value)}
-              onClick={() => {
-                if (checked) onChange("");
-              }}
-              className="sr-only"
-            />
-            {option.swatch ? <span className="chip__swatch" style={{ background: option.swatch }} aria-hidden="true" /> : null}
-            {latin ? <bdi dir="ltr">{option.label}</bdi> : option.label}
-            {checked ? <Check className="size-3.5" aria-hidden="true" /> : null}
-          </label>
-        );
-      })}
-    </div>
-  );
-}
+  const known = !value || options.some((option) => option.value.toLowerCase() === value.toLowerCase());
+  const [custom, setCustom] = useState(!known);
+  const showInput = Boolean(otherLabel) && (custom || !known);
+  const selected = showInput ? OTHER : (options.find((option) => option.value.toLowerCase() === value.toLowerCase())?.value ?? "");
 
-// Erreur d'un choix par puces (catégorie, état) : même texte que sous un champ.
-function ChoiceError({ error }: { error?: string }) {
-  const validation = useTranslations("validation");
-  const errors = useTranslations("errors");
-  if (!error) return null;
   return (
-    <p role="alert" className="text-sm font-medium text-destructive">
-      {validation.has(error) ? validation(error) : errors.has(error) ? errors(error) : errors("unexpected")}
-    </p>
+    <div className="grid gap-1.5">
+      <Field id={id} label={label} optional={optional} error={showInput ? undefined : error}>
+        <NativeSelect
+          id={id}
+          value={selected}
+          dir={latin ? "ltr" : undefined}
+          className={latin ? "text-start" : undefined}
+          aria-invalid={Boolean(error)}
+          onChange={(event) => {
+            const next = event.target.value;
+            if (next === OTHER) {
+              setCustom(true);
+              onChange("");
+            } else {
+              setCustom(false);
+              onChange(next);
+            }
+          }}
+        >
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+          {otherLabel ? <option value={OTHER}>{otherLabel}</option> : null}
+        </NativeSelect>
+      </Field>
+      {showInput ? (
+        <Input
+          id={`${id}-autre`}
+          aria-label={otherLabel}
+          value={value}
+          maxLength={60}
+          dir={latin ? "ltr" : undefined}
+          aria-invalid={Boolean(error)}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -188,20 +206,6 @@ export function ProductForm({
     ? attributes.filter((attribute) => attribute.categoryId === selected.id || attribute.categoryId === selected.parentId)
     : [];
 
-  // Prix habituel de la catégorie, tiré des pièces en ligne.
-  const [priceHint, setPriceHint] = useState<{ categoryId: string; data: { median: number; count: number } | null } | null>(null);
-  useEffect(() => {
-    if (!values.categoryId) return;
-    let current = true;
-    void getPriceHint(values.categoryId).then((result) => {
-      if (current) setPriceHint({ categoryId: values.categoryId, data: result.ok ? result.data : null });
-    });
-    return () => {
-      current = false;
-    };
-  }, [values.categoryId]);
-  const hint = priceHint?.categoryId === values.categoryId ? priceHint.data : null;
-
   const sizeOptions =
     kind === "clothing"
       ? [...LETTER_SIZES, ...NUMBER_SIZES]
@@ -210,26 +214,12 @@ export function ProductForm({
         : kind === "accessories"
           ? [ar ? ONE_SIZE.ar : ONE_SIZE.fr]
           : [];
-  const brands = brandSuggestions(kind, shopBrands).slice(0, 10);
+  const brands = brandSuggestions(kind, shopBrands);
   const conditionLabel = values.condition ? conditions(values.condition as (typeof CONDITIONS)[number]) : "";
-  const colorName = COLORS.find((color) => color.value === values.color);
-  const shownColor = colorName && ar ? colorName.ar : values.color;
-
-  const suggestedTitle = [selected ? name(selected) : "", values.brand, shownColor].filter(Boolean).join(" ").trim();
-  const suggestedDescription = () => {
-    const parts = [
-      selected ? p("descCategory", { category: name(selected), brand: values.brand || "none" }) : "",
-      values.size ? p(kind === "shoes" ? "descShoeSize" : "descSize", { size: values.size }) : "",
-      shownColor ? p("descColor", { color: shownColor }) : "",
-      ...relevant.flatMap((attribute) => {
-        const option = attribute.options.find((entry) => entry.value === values.attributes?.[attribute.key]);
-        return option ? [`${ar ? attribute.labelAr : attribute.labelFr} : ${ar ? option.ar : option.fr}.`] : [];
-      }),
-      conditionLabel ? p("descCondition", { condition: conditionLabel }) : "",
-      values.defects ? p("descDefects", { defects: values.defects }) : "",
-    ];
-    return parts.filter(Boolean).join(" ");
-  };
+  const sections = [
+    { key: "mode", label: nav("mode") },
+    { key: "marketplace", label: nav("marketplace") },
+  ].filter((section) => roots.some((category) => category.section === section.key));
 
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [uploading, setUploading] = useState<{ done: number; total: number } | null>(null);
@@ -270,27 +260,13 @@ export function ProductForm({
     },
   );
 
-  // Une fois le rayon choisi, les autres se replient : le formulaire reste court.
-  const [browsing, setBrowsing] = useState(false);
-  const showRoots = !root || browsing;
-
   const { errors } = form.formState;
-  const sections = [
-    { key: "mode", label: nav("mode") },
-    { key: "marketplace", label: nav("marketplace") },
-  ].filter((section) => roots.some((category) => category.section === section.key));
 
   // Création : les photos d'abord (obligatoires), puis l'essentiel. Édition : l'essentiel directement.
   const withPhotos = !productId;
   const step = (n: number) => (withPhotos ? n : n - 1);
   const [photoError, setPhotoError] = useState(false);
   const photosRef = useRef<HTMLDivElement>(null);
-
-  // Trois états couvrent presque tout ; les autres restent à un geste.
-  const otherConditions = CONDITIONS.filter((condition) => !MAIN_CONDITIONS.includes(condition));
-  const [showAllConditions, setShowAllConditions] = useState(false);
-  const shownConditions =
-    showAllConditions || otherConditions.includes(values.condition as (typeof CONDITIONS)[number]) ? CONDITIONS : MAIN_CONDITIONS;
 
   // « Plus de détails » : replié par défaut, ouvert d'office s'il contient une erreur ou des valeurs.
   const secondaryError = Boolean(errors.brand || errors.color || errors.description || errors.defects || errors.reference || errors.attributes);
@@ -332,116 +308,82 @@ export function ProductForm({
       ) : null}
 
       <Section step={step(2)} title={p("essentials")} hint={p("essentialsHint")}>
-      <fieldset className="grid gap-3">
-        <legend className="mb-1 text-[0.8rem] font-semibold">{t("formCategory")}</legend>
-        {showRoots ? sections.map((section) => (
-          <div key={section.key} className="grid gap-1.5">
-            <span className="text-xs font-semibold text-muted-foreground">{section.label}</span>
-            <Chips
-              label={`${t("formCategory")} · ${section.label}`}
-              name={`root-${section.key}`}
-              value={root?.id ?? ""}
-              onChange={(id) => {
-                set("categoryId", id);
-                set("size", "");
-                setBrowsing(false);
-              }}
-              options={roots.filter((category) => category.section === section.key).map((category) => ({ value: category.id, label: name(category) }))}
-            />
-          </div>
-        )) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="chip is-checked">
-              {name(root!)}
-              <Check className="size-3.5" aria-hidden="true" />
-            </span>
-            <button type="button" className="text-sm font-semibold underline underline-offset-4" onClick={() => setBrowsing(true)}>
-              {p("changeCategory")}
-            </button>
-          </div>
-        )}
-        {children.length ? (
-          <div className="grid gap-1.5">
-            <span className="text-xs font-semibold text-muted-foreground">{p("subcategory")}</span>
-            <Chips
-              label={p("subcategory")}
-              name="subcategory"
-              value={selected?.parentId ? selected.id : ""}
-              onChange={(id) => set("categoryId", id || root!.id)}
-              options={children.map((category) => ({ value: category.id, label: name(category) }))}
-            />
-          </div>
-        ) : null}
-        <ChoiceError error={errors.categoryId?.message} />
-      </fieldset>
+        <Field id="category" label={t("formCategory")} error={errors.categoryId?.message}>
+          <NativeSelect
+            id="category"
+            value={root?.id ?? ""}
+            aria-invalid={Boolean(errors.categoryId)}
+            onChange={(event) => {
+              set("categoryId", event.target.value);
+              set("size", "");
+            }}
+          >
+            <option value="">{p("choose")}</option>
+            {sections.map((section) => (
+              <optgroup key={section.key} label={section.label}>
+                {roots
+                  .filter((category) => category.section === section.key)
+                  .map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {name(category)}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </NativeSelect>
+        </Field>
 
-      <div className="grid gap-1.5">
+        {children.length ? (
+          <SelectField
+            id="subcategory"
+            label={p("subcategory")}
+            optional
+            value={selected?.parentId ? selected.id : ""}
+            onChange={(id) => set("categoryId", id || root!.id)}
+            placeholder={p("allOf", { category: name(root!) })}
+            options={children.map((category) => ({ value: category.id, label: name(category) }))}
+          />
+        ) : null}
+
         <Field id="title" label={p("name")} error={errors.title?.message}>
           <Input id="title" maxLength={120} aria-invalid={Boolean(errors.title)} {...form.register("title")} />
         </Field>
-        {suggestedTitle && suggestedTitle !== values.title ? (
-          <button type="button" className="suggestion" onClick={() => set("title", suggestedTitle)}>
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            {p("useTitle", { title: suggestedTitle })}
-          </button>
-        ) : null}
-      </div>
 
-      <div className="grid gap-1.5">
         <Field id="price" label={t("formPrice")} error={errors.price?.message}>
           <Input id="price" inputMode="decimal" aria-invalid={Boolean(errors.price)} {...form.register("price")} />
         </Field>
-        {hint ? (
-          <button type="button" className="suggestion" onClick={() => set("price", millimesToInput(hint.median))}>
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            {p("priceHint", { price: formatPrice(hint.median, locale), count: hint.count })}
-          </button>
-        ) : null}
-      </div>
 
-      {sizeOptions.length ? (
-        <div className="grid gap-1.5">
-          <span className="text-[0.8rem] font-semibold">{p(kind === "shoes" ? "shoeSizes" : "sizes")}</span>
-          <Chips
-            label={p(kind === "shoes" ? "shoeSizes" : "sizes")}
-            name="size-chips"
+        {sizeOptions.length ? (
+          <SelectField
+            key={`size-${kind}`}
+            id="size"
+            label={kind === "shoes" ? p("shoeSize") : t("formSize")}
+            optional
             latin
             value={values.size}
             onChange={(value) => set("size", value)}
+            placeholder={p("choose")}
+            otherLabel={p("sizeOther")}
+            error={errors.size?.message}
             options={sizeOptions.map((size) => ({ value: size, label: size }))}
           />
-          <Field id="size" label={kind === "shoes" ? p("shoeSize") : t("formSize")} optional error={errors.size?.message}>
-            <Input id="size" maxLength={20} placeholder={p("sizeOther")} {...form.register("size")} />
-          </Field>
-        </div>
-      ) : null}
+        ) : null}
 
-      <fieldset className="grid gap-1.5">
-        <legend className="mb-1 text-[0.8rem] font-semibold">{t("formCondition")}</legend>
-        <div role="radiogroup" aria-label={t("formCondition")} className="chips">
-          {shownConditions.map((condition) => (
-            <label key={condition} className={cn("chip", values.condition === condition && "is-checked")}>
-              <input type="radio" value={condition} className="sr-only" {...form.register("condition")} />
-              {conditions(condition)}
-            </label>
-          ))}
-          {shownConditions.length < CONDITIONS.length ? (
-            <button type="button" className="chip chip--ghost" onClick={() => setShowAllConditions(true)}>
-              {p("moreConditions")}
-            </button>
-          ) : null}
-        </div>
-        <ChoiceError error={errors.condition?.message} />
-      </fieldset>
+        <Field id="condition" label={t("formCondition")} error={errors.condition?.message}>
+          <NativeSelect id="condition" aria-invalid={Boolean(errors.condition)} {...form.register("condition")}>
+            <option value="">{p("choose")}</option>
+            {CONDITIONS.map((condition) => (
+              <option key={condition} value={condition}>
+                {conditions(condition)}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
 
-      <p className="text-xs text-muted-foreground">{p("uniquePiece")}</p>
+        <p className="text-xs text-muted-foreground">{p("uniquePiece")}</p>
       </Section>
 
-      <details
-        className="product-more"
-        open={moreOpen || secondaryError}
-        onToggle={(event) => setMoreOpen(event.currentTarget.open)}
-      >
+      <details className="product-more" open={moreOpen || secondaryError} onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
         <summary>
           <span className="grid gap-0.5">
             <span className="font-display text-lg font-bold">{p("moreDetails")}</span>
@@ -449,84 +391,64 @@ export function ProductForm({
           </span>
         </summary>
         <div className="grid gap-5 pt-4">
-      {kind !== "other" ? (
-        <div className="grid gap-1.5">
-          <span className="text-[0.8rem] font-semibold">{p("colors")}</span>
-          <Chips
-            label={p("colors")}
-            name="color-chips"
-            value={values.color}
-            onChange={(value) => set("color", value)}
-            options={COLORS.map((color) => ({ value: color.value, label: ar ? color.ar : color.value, swatch: color.swatch }))}
+          {kind !== "other" ? (
+            <SelectField
+              id="color"
+              label={t("formColor")}
+              optional
+              value={values.color}
+              onChange={(value) => set("color", value)}
+              placeholder={p("choose")}
+              otherLabel={p("colorOther")}
+              error={errors.color?.message}
+              options={COLORS.map((color) => ({ value: color.value, label: ar ? color.ar : color.value }))}
+            />
+          ) : null}
+
+          <SelectField
+            key={`brand-${kind}`}
+            id="brand"
+            label={t("formBrand")}
+            optional
+            latin
+            value={values.brand}
+            onChange={(value) => set("brand", value)}
+            placeholder={p("choose")}
+            otherLabel={p("brandOther")}
+            error={errors.brand?.message}
+            options={brands.map((brand) => ({ value: brand, label: brand }))}
           />
-          <Field id="color" label={t("formColor")} optional error={errors.color?.message}>
-            <Input id="color" maxLength={40} {...form.register("color")} />
-          </Field>
-        </div>
-      ) : null}
 
-      <div className="grid gap-1.5">
-        <Field id="brand" label={t("formBrand")} optional error={errors.brand?.message}>
-          <Input id="brand" maxLength={60} list="brand-suggestions" autoComplete="off" {...form.register("brand")} />
-        </Field>
-        {brands.length ? (
-          <>
-            <datalist id="brand-suggestions">
-              {brands.map((brand) => (
-                <option key={brand} value={brand} />
-              ))}
-            </datalist>
-            <Chips
-              label={p("brands")}
-              name="brand-chips"
-              latin
-              value={values.brand}
-              onChange={(value) => set("brand", value)}
-              options={brands.slice(0, 8).map((brand) => ({ value: brand, label: brand }))}
-            />
-          </>
-        ) : null}
-      </div>
-
-      {relevant.map((attribute) => (
-        <fieldset key={attribute.key} className="grid gap-1.5">
-          <legend className="mb-1 text-[0.8rem] font-semibold">
-            {ar ? attribute.labelAr : attribute.labelFr}
-            <span className="font-normal text-muted-foreground"> · {p("optional")}</span>
-          </legend>
-          {attribute.kind === "choice" ? (
-            <Chips
-              label={ar ? attribute.labelAr : attribute.labelFr}
-              name={`attr-${attribute.key}`}
-              value={values.attributes?.[attribute.key] ?? ""}
-              onChange={(value) => form.setValue(`attributes.${attribute.key}`, value, { shouldDirty: true })}
-              options={attribute.options.map((option) => ({ value: option.value, label: ar ? option.ar : option.fr }))}
-            />
-          ) : (
-            <Input aria-label={ar ? attribute.labelAr : attribute.labelFr} maxLength={60} {...form.register(`attributes.${attribute.key}`)} />
+          {relevant.map((attribute) =>
+            attribute.kind === "choice" ? (
+              <SelectField
+                key={attribute.key}
+                id={`attr-${attribute.key}`}
+                label={ar ? attribute.labelAr : attribute.labelFr}
+                optional
+                value={values.attributes?.[attribute.key] ?? ""}
+                onChange={(value) => form.setValue(`attributes.${attribute.key}`, value, { shouldDirty: true })}
+                placeholder={p("choose")}
+                options={attribute.options.map((option) => ({ value: option.value, label: ar ? option.ar : option.fr }))}
+              />
+            ) : (
+              <Field key={attribute.key} id={`attr-${attribute.key}`} label={ar ? attribute.labelAr : attribute.labelFr} optional>
+                <Input id={`attr-${attribute.key}`} maxLength={60} {...form.register(`attributes.${attribute.key}`)} />
+              </Field>
+            ),
           )}
-        </fieldset>
-      ))}
 
-      <div className="grid gap-1.5">
-        <Field id="description" label={t("formDescription")} optional error={errors.description?.message}>
-          <Textarea id="description" rows={4} maxLength={2000} {...form.register("description")} />
-        </Field>
-        {selected ? (
-          <button type="button" className="suggestion" onClick={() => set("description", suggestedDescription())}>
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            {p("writeDescription")}
-          </button>
-        ) : null}
-      </div>
+          <Field id="description" label={t("formDescription")} optional error={errors.description?.message}>
+            <Textarea id="description" rows={4} maxLength={2000} {...form.register("description")} />
+          </Field>
 
-      <Field id="defects" label={t("formDefects")} hint={t("formDefectsHint")} optional error={errors.defects?.message}>
-        <Textarea id="defects" rows={2} maxLength={500} {...form.register("defects")} />
-      </Field>
+          <Field id="defects" label={t("formDefects")} hint={t("formDefectsHint")} optional error={errors.defects?.message}>
+            <Textarea id="defects" rows={2} maxLength={500} {...form.register("defects")} />
+          </Field>
 
-      <Field id="reference" label={t("formReference")} hint={t("formReferenceHint")} optional error={errors.reference?.message}>
-        <Input id="reference" dir="ltr" className="text-start" {...form.register("reference")} />
-      </Field>
+          <Field id="reference" label={t("formReference")} hint={t("formReferenceHint")} optional error={errors.reference?.message}>
+            <Input id="reference" dir="ltr" className="text-start" {...form.register("reference")} />
+          </Field>
         </div>
       </details>
 

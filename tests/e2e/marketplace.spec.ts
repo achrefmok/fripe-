@@ -24,19 +24,18 @@ test("vendeur : création, photos, modification et publication d'un produit", as
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "manquant" })).toBeVisible();
 
-  // Le formulaire se remplit surtout au doigt : rayon, catégorie, état, taille, couleur.
-  await page.getByRole("radiogroup", { name: "Catégorie · Mode" }).getByText("Bas", { exact: true }).click();
-  await page.getByRole("radiogroup", { name: "Précise" }).getByText("Jeans", { exact: true }).click();
-  await page.getByRole("radiogroup", { name: "État" }).getByText("Très bon état").click();
+  // Le formulaire se remplit par listes déroulantes : rayon, catégorie, état, taille, couleur, marque.
+  await page.getByLabel("Catégorie").selectOption({ label: "Bas" });
+  await page.getByLabel("Précise").selectOption({ label: "Jeans" });
+  await page.getByLabel("État").selectOption({ label: "Très bon état" });
   await page.getByLabel("Prix (DT)").fill("35,500");
-  await page.getByRole("radiogroup", { name: "Tailles" }).getByText("M", { exact: true }).click();
-  await expect(page.locator("#size")).toHaveValue("M");
+  await page.getByLabel("Taille").selectOption("M");
   await page.getByText("Plus de détails", { exact: true }).click();
-  await page.getByRole("radiogroup", { name: "Couleurs" }).getByText("Bleu", { exact: true }).click();
-  await page.getByRole("radiogroup", { name: "Coupe" }).getByText("Droite", { exact: true }).click();
-  await page.locator("#brand").fill("Levis");
-  await page.getByRole("button", { name: "Rédiger la description à partir de mes choix" }).click();
-  await expect(page.getByLabel("Description")).toHaveValue(/Jeans de marque Levis. Taille M. Couleur : Bleu. Coupe : Droite./);
+  await page.getByLabel("Couleur").selectOption({ label: "Bleu" });
+  await page.getByLabel("Coupe").selectOption({ label: "Droite" });
+  await page.getByLabel("Marque").selectOption({ label: "Autre marque…" });
+  await page.getByRole("textbox", { name: "Autre marque…" }).fill("Levis");
+  await page.getByLabel("Description").fill("Jean droit bleu, taille M.");
   await page.getByLabel("Défauts à signaler").fill("Petit accroc à la manche");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Modifications enregistrées").first()).toBeVisible();
@@ -128,56 +127,6 @@ test("catalogue : la pagination se fait côté serveur", async ({ page }) => {
   await page.getByRole("link", { name: "Suivant" }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.locator("article")).toHaveCount(2);
-});
-
-test("collection : création, ajout de pièces, affichage public", async ({ page }) => {
-  const shop = await createApprovedShop();
-  const product = await seedProduct(shop.id);
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/collections`);
-
-  await page.getByLabel("Nom de la collection").fill("Jeans vintage");
-  await page.getByRole("button", { name: "Créer la collection" }).click();
-  await expect(page).toHaveURL(/collections\/[0-9a-f-]{36}$/);
-
-  await page.getByRole("checkbox", { name: new RegExp(product.title!) }).check();
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Modifications enregistrées")).toBeVisible();
-
-  await page.context().clearCookies();
-  await page.goto(`/boutique/${shop.slug}`);
-  await page.getByRole("link", { name: "Jeans vintage" }).click();
-  await expect(page.getByRole("heading", { name: "Jeans vintage" })).toBeVisible();
-  await expect(page.getByRole("link", { name: new RegExp(product.title!) })).toBeVisible();
-});
-
-test("stock physique : déclaration indicative, non commandable", async ({ page }) => {
-  const shop = await createApprovedShop();
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/stock`);
-
-  await page.getByLabel("Catégorie").selectOption({ label: "Jeans" });
-  await page.getByLabel("Quantité approximative").fill("250");
-  await page.getByRole("button", { name: "Ajouter" }).click();
-  await expect(page.getByText("Stock ajouté")).toBeVisible();
-
-  await page.getByRole("textbox", { name: /Quantité approximative Jeans/ }).fill("240");
-  await page.getByRole("button", { name: "Mettre à jour" }).click();
-  await expect(page.getByText("Modifications enregistrées")).toBeVisible();
-
-  const { count } = await admin
-    .from("inventory_movements")
-    .select("id", { count: "exact", head: true })
-    .eq("shop_id", shop.id);
-  expect(count).toBe(2);
-
-  await page.context().clearCookies();
-  await page.goto(`/boutique/${shop.slug}`);
-  // Le stock en magasin a son propre onglet, à côté des pièces en ligne.
-  await page.getByRole("navigation", { name: "Rayons de la boutique" }).getByRole("link", { name: "En magasin" }).click();
-  await expect(page).toHaveURL(/onglet=magasin/);
-  await expect(page.getByText("environ 240 pièces")).toBeVisible();
-  await expect(page.getByText("Quantités indicatives")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Acheter|Réserver|panier/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Demander un article" })).toBeVisible();
 });
 
 test("demande d'article : le client décrit, le vendeur propose une pièce réelle", async ({ page }) => {
@@ -381,85 +330,6 @@ test("annulation : le client annule une commande en attente, la pièce revient",
   expect(await productStatus(product.id)).toBe("available");
 });
 
-test("publication rapide : CSV validé, modification groupée, publication avec refus motivés", async ({ page }) => {
-  const shop = await createApprovedShop();
-  const token = unique("csv");
-  const csv = [
-    "titre;categorie;prix;etat;marque;taille",
-    `Jean ${token};jeans;30;bon etat;Levis;M`,
-    `Veste ${token};Manteaux;45,5;très bon;Nike;L`,
-    "Sans prix;jeans;;bon etat;;",
-    "Mauvais;inconnue;10;;;",
-  ].join("\n");
-
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/publication-rapide`);
-  await page.getByLabel("Choisir un fichier").setInputFiles({
-    name: "stock.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from(csv),
-  });
-
-  await expect(page.getByText("2 lignes valides, 2 à corriger")).toBeVisible();
-  await expect(page.getByText(/Ligne 4/)).toBeVisible();
-  await expect(page.getByText(/Ligne 5/)).toContainText("Catégorie inconnue");
-
-  await page.getByRole("button", { name: "Créer les brouillons" }).click();
-  await expect(page).toHaveURL(/onglet=draft/);
-  await expect(page.locator("li", { hasText: "P-" })).toHaveCount(2);
-
-  await page.getByLabel("Tout sélectionner").check();
-  await page.getByLabel("Prix (DT)").first().fill("25");
-  await page.getByLabel("État", { exact: true }).selectOption({ label: "Comme neuf" });
-  await page.getByRole("button", { name: "Appliquer à la sélection" }).click();
-  await expect(page.getByText("Sélection mise à jour")).toBeVisible();
-
-  const { data: drafts } = await admin
-    .from("products")
-    .select("id, price_millimes, condition, publication_status")
-    .eq("shop_id", shop.id);
-
-  expect(drafts?.every((draft) => draft.price_millimes === 25000 && draft.condition === "like_new")).toBe(true);
-
-  await page.getByRole("button", { name: "Publier", exact: true }).click();
-  await expect(page.getByText("Photo manquante")).toHaveCount(2);
-
-  await admin.from("product_images").insert(
-    drafts!.map((draft) => ({ product_id: draft.id, path: `${shop.id}/${draft.id}/x.png` })),
-  );
-
-  await page.getByRole("button", { name: "Publier", exact: true }).click();
-  await expect(page.getByText("2 pièces publiées")).toBeVisible();
-
-  const { count } = await admin
-    .from("products")
-    .select("id", { count: "exact", head: true })
-    .eq("shop_id", shop.id)
-    .eq("publication_status", "published");
-
-  expect(count).toBe(2);
-});
-
-test("publication rapide : une photo devient un brouillon", async ({ page }) => {
-  const shop = await createApprovedShop();
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/publication-rapide`);
-
-  await page.getByLabel("Choisir les photos").setInputFiles([
-    { name: "1.png", mimeType: "image/png", buffer: PNG },
-    { name: "2.png", mimeType: "image/png", buffer: PNG },
-    { name: "3.png", mimeType: "image/png", buffer: PNG },
-  ]);
-
-  await expect(page).toHaveURL(/onglet=draft/);
-
-  const { data } = await admin
-    .from("products")
-    .select("id, product_images (id)")
-    .eq("shop_id", shop.id);
-
-  expect(data).toHaveLength(3);
-  expect(data?.every((product) => product.product_images.length === 1)).toBe(true);
-});
-
 test("isolation : un autre vendeur ne voit ni produits ni commandes", async ({ page }) => {
   const victim = await createApprovedShop();
   const intruder = await createApprovedShop();
@@ -467,7 +337,7 @@ test("isolation : un autre vendeur ne voit ni produits ni commandes", async ({ p
 
   await signIn(page, intruder.owner.email);
 
-  for (const path of ["", "/produits", `/produits/${product.id}`, "/commandes", "/stock", "/demandes", "/reglages"]) {
+  for (const path of ["", "/produits", `/produits/${product.id}`, "/commandes", "/demandes", "/reglages"]) {
     await page.goto(`/vendeur/boutique/${victim.id}${path}`);
     await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
   }
@@ -566,7 +436,4 @@ test("interface arabe : espace vendeur en RTL", async ({ page }) => {
 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByLabel("اسم المنتج")).toBeVisible();
-
-  await page.goto(`/ar/vendeur/boutique/${shop.id}/stock`);
-  await expect(page.getByRole("heading", { name: "المخزون في المحل" })).toBeVisible();
 });

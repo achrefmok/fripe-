@@ -1,5 +1,5 @@
 import "server-only";
-import { getCategories, getHomeFeed, listHomeArrivals, type ProductCardData } from "@/features/catalog/queries";
+import { getCategories, getHomeFeed, type ProductCardData } from "@/features/catalog/queries";
 import { getDailyPicks, getDressingOverview, type DressingItem } from "@/features/dressing/queries";
 import { getLatestListings, type MarketItem } from "@/features/marketplace/queries";
 import { getWalkPage } from "@/features/walk/queries";
@@ -99,7 +99,7 @@ export type PreviewUniverse = {
 
 export type PreviewCollection = { key: "new" | "loved" | "daily" | "deals" | "brands" | "objects"; pieces: Piece[] };
 
-const EMPTY_FEED = { arrivals: [], recent: [], popular: [], categories: [], shops: [], collections: [] } satisfies Awaited<
+const EMPTY_FEED = { arrivals: [], recent: [], popular: [], categories: [], shops: [] } satisfies Awaited<
   ReturnType<typeof getHomeFeed>
 >;
 const EMPTY_OVERVIEW = { dressings: [], brands: [], sizes: [], latest: [], deals: [], branded: [] } satisfies Awaited<
@@ -145,7 +145,7 @@ async function universeCovers(rootOf: Map<string, string>) {
 // Tout ce que l'accueil d'essai montre vient de la base. Chaque source a son repli : si l'une ne
 // répond pas, sa section disparaît et le reste de la page s'affiche.
 export async function getPreviewData(locale: string) {
-  const [feed, overview, picks, objects, walk, categories, arrivals] = await Promise.all([
+  const [feed, overview, picks, objects, walk, categories] = await Promise.all([
     getHomeFeed().catch((error) => {
       console.error("Accueil d'essai : flux indisponible", error);
       return EMPTY_FEED;
@@ -155,11 +155,6 @@ export async function getPreviewData(locale: string) {
     getLatestListings("marketplace", 8).catch(() => []),
     getWalkPage(null).catch(() => ({ items: [], nextCursor: null })),
     getCategories("all").catch(() => []),
-    // Les arrivages validés par l'administration, repris de l'ancien accueil.
-    listHomeArrivals(8).catch((error) => {
-      console.error("Accueil : arrivages indisponibles", error);
-      return [];
-    }),
   ]);
 
   const roots = new Map(categories.filter((category) => !category.parentId).map((category) => [category.slug, category]));
@@ -235,7 +230,6 @@ export async function getPreviewData(locale: string) {
       previews: [...new Set(dressing.previews)],
     })),
     latest,
-    arrivals,
     // Les boutiques les plus fournies, chacune avec son logo et ses trois dernières pièces.
     shops: feed.shops.map((shop) => ({
       id: shop.id,
