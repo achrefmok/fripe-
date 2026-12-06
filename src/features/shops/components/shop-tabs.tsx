@@ -1,6 +1,6 @@
 "use client";
 
-import { Clapperboard, Home, Package, Radio, ReceiptText, Settings, type LucideIcon } from "lucide-react";
+import { ChartColumn, Clapperboard, Package, Radio, ReceiptText, Settings, type LucideIcon } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,7 @@ type PrimaryKey = "home" | "articles" | "orders" | "videos" | "live" | "shop";
 // vidéos, le Live (seulement pour une boutique autorisée) et la boutique. Sur téléphone, elles forment
 // la barre du bas ; sur grand écran, une rangée en haut. Chacune ouvre au plus une rangée de sous-pages.
 const PRIMARY: { key: PrimaryKey; icon: LucideIcon; paths: string[] }[] = [
-  { key: "home", icon: Home, paths: [""] },
+  { key: "home", icon: ChartColumn, paths: [""] },
   { key: "articles", icon: Package, paths: ["/produits"] },
   { key: "orders", icon: ReceiptText, paths: ["/commandes", "/demandes"] },
   { key: "videos", icon: Clapperboard, paths: ["/videos"] },

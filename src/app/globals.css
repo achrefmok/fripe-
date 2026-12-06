@@ -7590,6 +7590,70 @@
     gap: 26px;
   }
 
+  /* « Voir ma boutique » en tête de l'accueil vendeur. */
+  .seller-showcase {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: linear-gradient(120deg, var(--surface), var(--cream));
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .seller-showcase:hover {
+    border-color: var(--foreground);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+  }
+
+  .seller-showcase__icon {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .seller-showcase__title {
+    display: block;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .seller-showcase__url {
+    display: block;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .seller-showcase__cta {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 30rem) {
+    .seller-showcase__url {
+      display: none;
+    }
+  }
+
   .seller-note {
     padding: 14px 16px;
     border-radius: 18px;

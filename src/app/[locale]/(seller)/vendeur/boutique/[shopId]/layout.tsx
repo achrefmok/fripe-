@@ -1,4 +1,4 @@
-import { MessageCircle, Plus } from "lucide-react";
+import { MessageCircle, PackagePlus } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { StatusTag } from "@/components/layout/status-tag";
@@ -58,8 +58,8 @@ export default async function SellerShopLayout({
         </Link>
         <Button asChild className="seller-head__add">
           <Link href={`${base}/produits/nouveau`}>
-            <Plus aria-hidden="true" />
-            <span>{t("addShort")}</span>
+            <PackagePlus aria-hidden="true" />
+            <span>{t("addArticle")}</span>
           </Link>
         </Button>
       </header>

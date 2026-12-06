@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -216,6 +216,27 @@ export function ProductForm({
           : [];
   const brands = brandSuggestions(kind, shopBrands);
   const conditionLabel = values.condition ? conditions(values.condition as (typeof CONDITIONS)[number]) : "";
+  // Une description rédigée à partir des choix du formulaire : phrases complètes, prête à publier ou à retoucher.
+  const suggestedDescription = () => {
+    const color = COLORS.find((entry) => entry.value === values.color);
+    const shownColor = color ? (ar ? color.ar : color.value.toLowerCase()) : values.color;
+    const details = relevant.flatMap((attribute) => {
+      const value = values.attributes?.[attribute.key];
+      const option = attribute.options.find((entry) => entry.value === value);
+      const shown = option ? (ar ? option.ar : option.fr) : value;
+      return shown ? [`${ar ? attribute.labelAr : attribute.labelFr} : ${shown}`] : [];
+    });
+    return [
+      p("descIntro", { item: selected ? name(selected) : "", brand: values.brand || "none", color: shownColor || "none" }),
+      values.size ? p(kind === "shoes" ? "descShoeSize" : "descSize", { size: values.size }) : "",
+      details.length ? p("descDetails", { details: details.join(ar ? "، " : ", ") }) : "",
+      conditionLabel ? p("descCondition", { condition: conditionLabel }) : "",
+      values.defects ? p("descDefects", { defects: values.defects.trim().replace(/[.!]*$/, "") }) : "",
+      p("descOutro"),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  };
   const sections = [
     { key: "mode", label: nav("mode") },
     { key: "marketplace", label: nav("marketplace") },
@@ -269,9 +290,9 @@ export function ProductForm({
   const photosRef = useRef<HTMLDivElement>(null);
 
   // « Plus de détails » : replié par défaut, ouvert d'office s'il contient une erreur ou des valeurs.
-  const secondaryError = Boolean(errors.brand || errors.color || errors.description || errors.defects || errors.reference || errors.attributes);
+  const secondaryError = Boolean(errors.color || errors.defects || errors.reference || errors.attributes);
   const [moreOpen, setMoreOpen] = useState(
-    Boolean(defaults.brand || defaults.color || defaults.description || defaults.defects || Object.keys(defaults.attributes ?? {}).length),
+    Boolean(defaults.color || defaults.defects || Object.keys(defaults.attributes ?? {}).length),
   );
 
   const cover = photos[0]?.url;
@@ -380,6 +401,32 @@ export function ProductForm({
           </NativeSelect>
         </Field>
 
+        <SelectField
+          key={`brand-${kind}`}
+          id="brand"
+          label={t("formBrand")}
+          optional
+          latin
+          value={values.brand}
+          onChange={(value) => set("brand", value)}
+          placeholder={p("choose")}
+          otherLabel={p("brandOther")}
+          error={errors.brand?.message}
+          options={brands.map((brand) => ({ value: brand, label: brand }))}
+        />
+
+        <div className="grid gap-1.5">
+          <Field id="description" label={t("formDescription")} optional error={errors.description?.message}>
+            <Textarea id="description" rows={5} maxLength={2000} {...form.register("description")} />
+          </Field>
+          {selected ? (
+            <button type="button" className="suggestion" onClick={() => set("description", suggestedDescription())}>
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              {p("writeDescription")}
+            </button>
+          ) : null}
+        </div>
+
         <p className="text-xs text-muted-foreground">{p("uniquePiece")}</p>
       </Section>
 
@@ -405,20 +452,6 @@ export function ProductForm({
             />
           ) : null}
 
-          <SelectField
-            key={`brand-${kind}`}
-            id="brand"
-            label={t("formBrand")}
-            optional
-            latin
-            value={values.brand}
-            onChange={(value) => set("brand", value)}
-            placeholder={p("choose")}
-            otherLabel={p("brandOther")}
-            error={errors.brand?.message}
-            options={brands.map((brand) => ({ value: brand, label: brand }))}
-          />
-
           {relevant.map((attribute) =>
             attribute.kind === "choice" ? (
               <SelectField
@@ -437,10 +470,6 @@ export function ProductForm({
               </Field>
             ),
           )}
-
-          <Field id="description" label={t("formDescription")} optional error={errors.description?.message}>
-            <Textarea id="description" rows={4} maxLength={2000} {...form.register("description")} />
-          </Field>
 
           <Field id="defects" label={t("formDefects")} hint={t("formDefectsHint")} optional error={errors.defects?.message}>
             <Textarea id="defects" rows={2} maxLength={500} {...form.register("defects")} />

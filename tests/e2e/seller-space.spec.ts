@@ -9,21 +9,22 @@ test("espace vendeur : barre du bas, accueil essentiel, boutique et compte", asy
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}`);
 
   // Cinq destinations, sans LIVE pour une boutique non autorisée.
-  for (const name of ["Accueil", "Articles", "Commandes", "Vidéos", "Paramètres"]) {
+  for (const name of ["Stats", "Articles", "Commandes", "Vidéos", "Paramètres"]) {
     await expect(sections(page).getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(sections(page).getByRole("link", { name: "LIVE" })).toHaveCount(0);
-  await expect(sections(page).getByRole("link", { name: "Accueil", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(sections(page).getByRole("link", { name: "Stats", exact: true })).toHaveAttribute("aria-current", "page");
 
   // La barre est en bas de l'écran sur téléphone.
   const bar = await sections(page).boundingBox();
   const viewport = page.viewportSize()!;
   expect(bar!.y + bar!.height).toBeGreaterThan(viewport.height - 40);
 
-  // Accueil : deux gestes principaux, pas de LIVE, et les messages à portée de main.
-  await expect(page.getByRole("link", { name: /Ajouter un article/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Créer une vidéo/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Lancer un LIVE/ })).toHaveCount(0);
+  // Stats : des chiffres simples ; « Ajouter un article » est dans l'en-tête, plus de raccourcis ici.
+  await expect(page.getByRole("link", { name: "Ajouter un article" })).toHaveAttribute("href", /\/produits\/nouveau$/);
+  await expect(page.getByRole("link", { name: /Créer une vidéo|Lancer un LIVE/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ventes et commandes" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Disponibles/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Messages", exact: true })).toHaveAttribute("href", /\/messages$/);
   // « Voir ma boutique » est sur l'accueil.
   await expect(page.getByRole("link", { name: "Voir ma boutique" })).toHaveAttribute("href", new RegExp(`/boutique/${shop.slug}$`));
@@ -54,8 +55,8 @@ test("ajout d'article : photos obligatoires, listes déroulantes, aperçu", asyn
   // Page de travail : la barre du bas s'efface.
   await expect(sections(page)).toBeHidden();
 
-  // Aucune recommandation : ni titre proposé, ni prix habituel, ni description rédigée.
-  await expect(page.getByRole("button", { name: /Titre proposé|Prix habituel|Rédiger la description/ })).toHaveCount(0);
+  // Ni titre proposé ni prix habituel.
+  await expect(page.getByRole("button", { name: /Titre proposé|Prix habituel/ })).toHaveCount(0);
 
   // Chaussures : la liste des tailles devient celle des pointures.
   await page.getByLabel("Catégorie").selectOption({ label: "Chaussures" });
@@ -71,9 +72,13 @@ test("ajout d'article : photos obligatoires, listes déroulantes, aperçu", asyn
   await expect(page.getByLabel("État").locator("option")).toHaveCount(7);
   await page.getByLabel("État").selectOption({ label: "Très bon état" });
 
-  // Détails repliés ; une marque hors liste passe par « Autre marque… ».
-  await page.getByText("Plus de détails", { exact: true }).click();
+  // Marque et description sont dans l'essentiel ; la description se rédige à partir des choix.
+  await expect(page.getByLabel("Marque").locator("option", { hasText: "New Balance" })).toHaveCount(1);
   await page.getByLabel("Marque").selectOption({ label: "Nike" });
+  await page.getByRole("button", { name: "Proposer une description à partir de mes choix" }).click();
+  await expect(page.getByLabel("Description")).toHaveValue(
+    "Baskets de la marque Nike. Disponible en pointure 42. État : Très bon état, vérifié avec soin avant la mise en vente. Pièce unique de seconde main : une fois partie, elle ne reviendra pas !",
+  );
 
   // L'aperçu suit la saisie.
   const preview = page.getByRole("region", { name: "Aperçu" });
@@ -113,8 +118,8 @@ test("commandes : une carte par commande, et l'action suivante dessus", async ({
 
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}`);
 
-  // L'accueil signale la commande à confirmer, et le compteur s'affiche sur « Commandes ».
-  await expect(page.getByRole("link", { name: /1 commande à confirmer/ })).toBeVisible();
+  // Les stats comptent la commande à confirmer, et le compteur s'affiche sur « Commandes ».
+  await expect(page.getByRole("link", { name: /Commandes à confirmer\s*1/ })).toBeVisible();
 
   await sections(page).getByRole("link", { name: /Commandes/ }).click();
   const card = page.getByRole("article").filter({ hasText: "Salma Client" });
@@ -164,8 +169,7 @@ test("LIVE : refusé sans autorisation, même par l'API ; ouvert puis retiré pa
 
   // La boutique voit le LIVE et en crée un.
   await page.goto(`/vendeur/boutique/${shop.id}`);
-  await expect(sections(page).getByRole("link", { name: "LIVE" })).toBeVisible();
-  await page.getByRole("link", { name: /Lancer un LIVE/ }).click();
+  await sections(page).getByRole("link", { name: "LIVE" }).click();
   await expect(page).toHaveURL(/\/lives$/);
   await page.getByLabel("Titre").fill("Arrivage du samedi");
   await page.getByText("Pull du Live", { exact: true }).click();
@@ -193,7 +197,7 @@ test("arabe : navigation vendeur de droite à gauche et formulaire d'article", a
   await signIn(page, shop.owner.email, `/ar/vendeur/boutique/${shop.id}`);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const nav = page.getByRole("navigation", { name: "أقسام المحل" });
-  for (const name of ["الرئيسية", "المنتجات", "الطلبات", "الفيديوهات", "الإعدادات"]) {
+  for (const name of ["الإحصائيات", "المنتجات", "الطلبات", "الفيديوهات", "الإعدادات"]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("link", { name: /إضافة منتج/ }).first()).toBeVisible();

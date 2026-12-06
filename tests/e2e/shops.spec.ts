@@ -98,7 +98,7 @@ test("un vendeur, une boutique : l'espace vendeur mène droit à elle", async ({
   await expect(page.getByRole("link", { name: "Nouvelle boutique" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Créer ma boutique" })).toHaveCount(0);
   // Sur téléphone, la barre de la boutique remplace la rangée « Espace vendeur ».
-  await expect(page.getByRole("navigation", { name: "Sections de la boutique" }).getByRole("link", { name: "Accueil", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Sections de la boutique" }).getByRole("link", { name: "Stats", exact: true })).toBeVisible();
 
   // La page de création renvoie à la boutique existante.
   await page.goto("/vendeur/creer-boutique");
