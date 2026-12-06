@@ -44,9 +44,9 @@ export default async function ShopOverviewPage({
     { label: t("statActive"), value: stats.active_orders, href: `${base}/commandes` },
   ];
   const articles = [
-    { label: t("statAvailable"), value: stats.available, href: `${base}/produits?onglet=published` },
+    { label: t("statAvailable"), value: stats.available, href: `${base}/produits` },
     { label: t("statReserved"), value: stats.reserved, href: `${base}/commandes?statut=pending` },
-    { label: t("statDrafts"), value: stats.drafts, href: `${base}/produits?onglet=draft` },
+    { label: t("statDrafts"), value: stats.drafts, href: `${base}/produits` },
     { label: t("statRequests"), value: stats.open_requests, href: `${base}/demandes` },
   ];
 

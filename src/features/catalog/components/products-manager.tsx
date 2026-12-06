@@ -1,23 +1,15 @@
 "use client";
 
+import { Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
-import {
-  bulkUpdateProducts,
-  saveDraftRow,
-  setProductAvailability,
-  setProductsPublication,
-} from "@/features/catalog/actions";
-import { CONDITIONS } from "@/features/catalog/constants";
+import { setProductAvailability, setProductsPublication } from "@/features/catalog/actions";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { ActionResult } from "@/lib/utils/action-result";
-import { formatPrice, millimesToInput } from "@/lib/utils/price";
+import { formatPrice } from "@/lib/utils/price";
 import { productImageUrl } from "@/lib/utils/storage";
 
 type ProductRow = {
@@ -25,295 +17,149 @@ type ProductRow = {
   title: string | null;
   reference: string;
   price_millimes: number | null;
-  size: string | null;
   status: "available" | "reserved" | "sold";
+  publication_status: "draft" | "published" | "archived";
   moderated_at: string | null;
   product_images: { path: string }[];
 };
 
-function DraftFields({ shopId, product }: { shopId: string; product: ProductRow }) {
-  const t = useTranslations("sellerShop");
-  const validation = useTranslations("validation");
-  const [title, setTitle] = useState(product.title ?? "");
-  const [price, setPrice] = useState(millimesToInput(product.price_millimes));
-  const [error, setError] = useState<string | null>(null);
-
-  async function save() {
-    const result = await saveDraftRow(shopId, product.id, { title, price });
-    const message = result.ok ? null : (Object.values(result.fields ?? {})[0] ?? result.error);
-    setError(message);
-  }
-
-  return (
-    <div className="grid flex-1 grid-cols-[1fr_5.5rem] gap-3">
-      <Input
-        aria-label={`${t("formTitle")} ${product.reference}`}
-        value={title}
-        className="h-10"
-        placeholder={t("untitled")}
-        onChange={(event) => setTitle(event.target.value)}
-        onBlur={save}
-      />
-      <Input
-        aria-label={`${t("formPrice")} ${product.reference}`}
-        value={price}
-        inputMode="decimal"
-        className="h-10"
-        placeholder={t("formPrice")}
-        onChange={(event) => setPrice(event.target.value)}
-        onBlur={save}
-      />
-      {error ? (
-        <p role="alert" className="col-span-2 text-[0.8rem] font-medium text-destructive">
-          {validation.has(error) ? validation(error) : error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
+// Une liste simple : « Mes articles » pour modifier ou supprimer, « Historique » pour les pièces vendues
+// ou supprimées. Supprimer archive l'article (les commandes passées gardent leur trace) ; on peut le remettre.
 export function ProductsManager({
   shopId,
   tab,
   products,
-  categories,
 }: {
   shopId: string;
-  tab: "draft" | "published" | "archived";
+  tab: "mine" | "history";
   products: ProductRow[];
-  categories: { id: string; name: string }[];
 }) {
   const t = useTranslations("sellerShop");
   const status = useTranslations("product");
-  const conditions = useTranslations("conditions");
   const locale = useLocale();
   const router = useRouter();
-
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [problems, setProblems] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [bulk, setBulk] = useState({ price: "", categoryId: "", condition: "" });
   const [pending, startTransition] = useTransition();
-
-  const ids = [...selected];
-
-  function toggle(id: string) {
-    const next = new Set(selected);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelected(next);
-  }
 
   function run(action: () => Promise<ActionResult<unknown>>, message?: string) {
     setError(null);
-
     startTransition(async () => {
       const result = await action();
-
       if (!result.ok) {
         setError(Object.values(result.fields ?? {})[0] ?? result.error);
         return;
       }
-
       if (message) toast.success(message);
       router.refresh();
     });
   }
 
-  function publication(target: "published" | "draft" | "archived") {
-    setError(null);
-
-    startTransition(async () => {
-      const result = await setProductsPublication(shopId, ids, target);
-
-      if (!result.ok) {
-        setError(result.error);
-        return;
+  function publication(product: ProductRow, target: "draft" | "archived", message: string) {
+    run(async () => {
+      const result = await setProductsPublication(shopId, [product.id], target);
+      if (result.ok && result.data.problems.length) {
+        return { ok: false as const, error: `problems.${result.data.problems[0].problem}` };
       }
-
-      const refused = Object.fromEntries(
-        result.data.problems.map(({ id, problem }) => [id, problem]),
-      );
-      const done = ids.length - result.data.problems.length;
-
-      setProblems(refused);
-      setSelected(new Set(Object.keys(refused)));
-
-      if (result.data.problems.length) {
-        toast.warning(t("skipped", { count: result.data.problems.length }));
-      } else if (target === "published") {
-        toast.success(t("published", { count: done }));
-      } else {
-        toast.success(t("done"));
-      }
-
-      router.refresh();
-    });
+      return result;
+    }, message);
   }
 
   if (!products.length) {
-    return <p className="border-y py-8 text-muted-foreground">{t("emptyProducts")}</p>;
+    return (
+      <p className="seller-empty">
+        {tab === "mine" ? t("emptyMine") : t("emptyHistory")}
+      </p>
+    );
+  }
+
+  function label(product: ProductRow) {
+    if (product.publication_status === "archived") return t("statusDeleted");
+    if (product.status !== "available") return status(product.status);
+    return product.publication_status === "draft" ? t("statusDraft") : t("statusOnline");
   }
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 border-b pb-2">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            className="size-4 accent-[var(--harissa)]"
-            checked={selected.size === products.length}
-            onChange={(event) =>
-              setSelected(new Set(event.target.checked ? products.map((row) => row.id) : []))
-            }
-          />
-          {t("selectAll")}
-        </label>
-        {selected.size ? (
-          <span className="text-sm text-muted-foreground">{t("selected", { count: selected.size })}</span>
-        ) : null}
-      </div>
-
-      {selected.size ? (
-        <section className="sticky top-14 z-20 grid gap-3 border-b bg-background py-3">
-          <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-4">
-            <div>
-              <label htmlFor="bulk-price" className="text-[0.8rem] font-semibold">{t("applyPrice")}</label>
-              <Input
-                id="bulk-price"
-                inputMode="decimal"
-                className="h-10"
-                value={bulk.price}
-                onChange={(event) => setBulk({ ...bulk, price: event.target.value })}
-              />
-            </div>
-            <div>
-              <label htmlFor="bulk-category" className="text-[0.8rem] font-semibold">{t("applyCategory")}</label>
-              <NativeSelect
-                id="bulk-category"
-                className="h-10"
-                value={bulk.categoryId}
-                onChange={(event) => setBulk({ ...bulk, categoryId: event.target.value })}
-              >
-                <option value="">{t("keep")}</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>{category.name}</option>
-                ))}
-              </NativeSelect>
-            </div>
-            <div>
-              <label htmlFor="bulk-condition" className="text-[0.8rem] font-semibold">{t("applyCondition")}</label>
-              <NativeSelect
-                id="bulk-condition"
-                className="h-10"
-                value={bulk.condition}
-                onChange={(event) => setBulk({ ...bulk, condition: event.target.value })}
-              >
-                <option value="">{t("keep")}</option>
-                {CONDITIONS.map((condition) => (
-                  <option key={condition} value={condition}>{conditions(condition)}</option>
-                ))}
-              </NativeSelect>
-            </div>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={pending}
-              onClick={() => run(() => bulkUpdateProducts(shopId, ids, bulk), t("applied"))}
-            >
-              {t("apply")}
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {tab !== "published" ? (
-              <Button size="sm" disabled={pending} onClick={() => publication("published")}>
-                {t("publish")}
-              </Button>
-            ) : null}
-            {tab === "published" ? (
-              <Button size="sm" variant="outline" disabled={pending} onClick={() => publication("draft")}>
-                {t("unpublish")}
-              </Button>
-            ) : null}
-            {tab !== "archived" ? (
-              <Button size="sm" variant="outline" disabled={pending} onClick={() => publication("archived")}>
-                {t("archive")}
-              </Button>
-            ) : null}
-          </div>
-          <FormError error={error} />
-        </section>
+      <FormError error={error?.startsWith("problems.") ? null : error} />
+      {error?.startsWith("problems.") ? (
+        <p role="alert" className="text-sm font-medium text-destructive">{t(error as "problems.missing_title")}</p>
       ) : null}
-
-      <ul className="divide-y border-b">
+      <ul className="product-rows">
         {products.map((product) => {
           const image = product.product_images[0];
-          const problem = problems[product.id];
+          const title = product.title ?? t("untitled");
+          const edit = `/vendeur/boutique/${shopId}/produits/${product.id}`;
 
           return (
-            <li key={product.id} className="flex items-center gap-3 py-3">
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 accent-[var(--harissa)]"
-                aria-label={t("selectRow", { title: product.title ?? product.reference })}
-                checked={selected.has(product.id)}
-                onChange={() => toggle(product.id)}
-              />
-              <div className="relative size-14 shrink-0 overflow-hidden bg-secondary">
-                {image ? (
-                  <Image src={productImageUrl(image.path)} alt="" fill sizes="56px" className="object-cover" />
-                ) : null}
+            <li key={product.id} className="product-row">
+              <Link href={edit} className="product-row__photo" tabIndex={-1} aria-hidden="true">
+                {image ? <Image src={productImageUrl(image.path)} alt="" fill sizes="64px" className="object-cover" /> : null}
+              </Link>
+
+              <div className="product-row__body">
+                <p className="truncate font-semibold">{title}</p>
+                <p className="text-sm text-muted-foreground">
+                  {product.price_millimes ? formatPrice(product.price_millimes, locale) : "—"}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span className="product-row__tag" data-state={product.publication_status === "archived" ? "archived" : product.status === "available" ? product.publication_status : product.status}>
+                    {label(product)}
+                  </span>
+                  {product.moderated_at ? <span className="text-xs text-destructive">{t("moderated")}</span> : null}
+                  <span className="truncate text-xs text-muted-foreground" dir="ltr">{product.reference}</span>
+                </div>
               </div>
 
-              <div className="min-w-0 flex-1">
-                {tab === "draft" ? (
-                  <DraftFields shopId={shopId} product={product} />
-                ) : (
+              <div className="product-row__actions">
+                {tab === "mine" ? (
                   <>
-                    <p className="truncate font-semibold">{product.title ?? t("untitled")}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {product.price_millimes ? formatPrice(product.price_millimes, locale) : "—"}
-                      {" · "}
-                      {status(product.status)}
-                      {product.moderated_at ? ` · ${t("moderated")}` : ""}
-                    </p>
+                    <Link href={edit} className="product-row__btn">
+                      <Pencil className="size-4" aria-hidden="true" />
+                      {t("edit")}
+                    </Link>
+                    {product.publication_status === "published" && product.status === "available" ? (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        className="product-row__btn"
+                        onClick={() => run(() => setProductAvailability(shopId, product.id, "sold"))}
+                      >
+                        {t("markSold")}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={pending || product.status === "reserved"}
+                      className="product-row__btn product-row__btn--danger"
+                      aria-label={`${t("delete")} ${title}`}
+                      onClick={() => {
+                        if (window.confirm(t("deleteConfirm", { title }))) publication(product, "archived", t("deleted"));
+                      }}
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                      {t("delete")}
+                    </button>
                   </>
-                )}
-                <p className="truncate text-xs text-muted-foreground" dir="ltr">{product.reference}</p>
-                {problem ? (
-                  <p role="alert" className="text-[0.8rem] font-medium text-destructive">
-                    {t(`problems.${problem}`)}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex shrink-0 flex-col items-end gap-1 text-sm font-medium">
-                <Link
-                  href={`/vendeur/boutique/${shopId}/produits/${product.id}`}
-                  className="underline underline-offset-4"
-                >
-                  {t("edit")}
-                </Link>
-                {tab === "published" && product.status === "available" ? (
+                ) : product.publication_status === "archived" ? (
                   <button
                     type="button"
                     disabled={pending}
-                    className="underline underline-offset-4"
-                    onClick={() => run(() => setProductAvailability(shopId, product.id, "sold"))}
+                    className="product-row__btn"
+                    onClick={() => publication(product, "draft", t("restored"))}
                   >
-                    {t("markSold")}
+                    <RotateCcw className="size-4" aria-hidden="true" />
+                    {t("restore")}
                   </button>
-                ) : null}
-                {tab === "published" && product.status === "sold" ? (
+                ) : (
                   <button
                     type="button"
                     disabled={pending}
-                    className="underline underline-offset-4"
+                    className="product-row__btn"
                     onClick={() => run(() => setProductAvailability(shopId, product.id, "available"))}
                   >
                     {t("markAvailable")}
                   </button>
-                ) : null}
+                )}
               </div>
             </li>
           );

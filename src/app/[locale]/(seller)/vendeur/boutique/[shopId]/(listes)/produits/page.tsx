@@ -1,20 +1,19 @@
 import { Plus } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/features/admin/components/pagination";
 import { ProductsManager } from "@/features/catalog/components/products-manager";
 import { CATALOG_PAGE_SIZE } from "@/features/catalog/constants";
-import { getCategories, listShopProducts } from "@/features/catalog/queries";
+import { listShopProducts } from "@/features/catalog/queries";
 import { getShop } from "@/features/shops/queries";
 import { Link } from "@/i18n/navigation";
 import { requireShopAccess } from "@/lib/permissions/viewer";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  ["draft", "tabDrafts"],
-  ["published", "tabPublished"],
-  ["archived", "tabArchived"],
+  ["mine", "tabMine"],
+  ["history", "tabHistory"],
 ] as const;
 
 export default async function ShopProductsPage({
@@ -25,16 +24,14 @@ export default async function ShopProductsPage({
   await requireShopAccess(shopId);
 
   const { onglet, q, page } = await searchParams;
-  const tab = TABS.find(([value]) => value === onglet)?.[0] ?? "draft";
+  const tab = TABS.find(([value]) => value === onglet)?.[0] ?? "mine";
   const search = typeof q === "string" ? q.slice(0, 80) : "";
   const currentPage = Math.max(Number(page) || 1, 1);
 
-  const [{ products, total }, categories, shop, t, locale] = await Promise.all([
+  const [{ products, total }, shop, t] = await Promise.all([
     listShopProducts(shopId, tab, search, currentPage),
-    getCategories("all"),
     getShop(shopId),
     getTranslations("sellerShop"),
-    getLocale(),
   ]);
 
   const base = `/vendeur/boutique/${shopId}/produits`;
@@ -85,10 +82,6 @@ export default async function ShopProductsPage({
           shopId={shopId}
           tab={tab}
           products={products}
-          categories={categories.map((category) => ({
-            id: category.id,
-            name: locale === "ar" ? category.nameAr : category.nameFr,
-          }))}
         />
       </div>
 

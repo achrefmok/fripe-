@@ -475,10 +475,13 @@ export async function listShopGovernorates() {
   return [...seen.values()].sort((a, b) => a.name_fr.localeCompare(b.name_fr, "fr"));
 }
 
+const HISTORY = "or(publication_status.eq.archived,status.eq.sold)";
+
 // Espace vendeur : client de session, donc limité par RLS aux boutiques du vendeur.
+// « Mes articles » : brouillons et pièces en vente. « Historique » : pièces vendues ou supprimées (archivées).
 export async function listShopProducts(
   shopId: string,
-  publication: "draft" | "published" | "archived",
+  view: "mine" | "history",
   search: string,
   page: number,
 ) {
@@ -492,7 +495,6 @@ export async function listShopProducts(
       { count: "exact" },
     )
     .eq("shop_id", shopId)
-    .eq("publication_status", publication)
     .order("position", { referencedTable: "product_images" })
     .limit(1, { referencedTable: "product_images" })
     .order("created_at", { ascending: false })
@@ -514,7 +516,14 @@ export async function listShopProducts(
       ? `id.in.(${matches.map((match) => match.product_id).join(",")})`
       : null;
 
-    query = query.or(ids ? `and(${text}),${ids}` : `and(${text})`);
+    const matching = ids ? `or(and(${text}),${ids})` : `and(${text})`;
+    query = query.or(view === "history" ? `and(${HISTORY},${matching})` : matching);
+  } else if (view === "history") {
+    query = query.or(HISTORY.slice(3, -1));
+  }
+
+  if (view === "mine") {
+    query = query.in("publication_status", ["draft", "published"]).neq("status", "sold");
   }
 
   const { data, count, error } = await query;

@@ -7590,6 +7590,109 @@
     gap: 26px;
   }
 
+  /* Articles du vendeur : une ligne par pièce, deux gestes (modifier, supprimer). */
+  .product-rows {
+    display: grid;
+    gap: 10px;
+  }
+
+  .product-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+
+  /* Largeur nulle au départ : un long titre se tronque au lieu d'élargir toute la page. */
+  .product-row__body {
+    width: 0;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .product-row__photo {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--secondary);
+  }
+
+  .product-row__tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--cream);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .product-row__tag[data-state="published"] {
+    background: color-mix(in oklab, var(--primary) 14%, transparent);
+  }
+
+  .product-row__tag[data-state="sold"],
+  .product-row__tag[data-state="archived"] {
+    background: var(--secondary);
+    color: var(--muted-foreground);
+  }
+
+  /* Téléphone : les boutons passent sous la pièce, sur toute la largeur. */
+  .product-row__actions {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .product-row__actions > * {
+    flex: 1 1 auto;
+  }
+
+  @media (min-width: 40rem) {
+    .product-row {
+      flex-wrap: nowrap;
+    }
+
+    .product-row__actions {
+      width: auto;
+      flex-shrink: 0;
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .product-row__btn {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .product-row__btn:hover {
+    border-color: var(--foreground);
+  }
+
+  .product-row__btn:disabled {
+    opacity: 0.5;
+  }
+
+  .product-row__btn--danger {
+    color: var(--destructive);
+  }
+
   /* « Voir ma boutique » en tête de l'accueil vendeur. */
   .seller-showcase {
     display: flex;

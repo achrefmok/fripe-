@@ -172,55 +172,63 @@ test("vendeur : réservation libérée, vente en magasin, remise en rayon", asyn
   await expect(page.getByText(reserved.title!)).toHaveCount(0);
   expect(await productStatus(reserved.id)).toBe("available");
 
-  await page.goto(`/vendeur/boutique/${shop.id}/produits?onglet=published`);
+  await page.goto(`/vendeur/boutique/${shop.id}/produits`);
   const row = page.getByRole("listitem").filter({ hasText: instore.title! });
   await row.getByRole("button", { name: "Vendue en magasin" }).click();
-  await expect(row.getByRole("button", { name: "Remettre en rayon" })).toBeVisible();
+  await expect(row).toHaveCount(0);
   expect(await productStatus(instore.id)).toBe("sold");
 
+  // Vendue, la pièce passe dans l'historique, d'où on peut la remettre en vente.
+  await page.goto(`/vendeur/boutique/${shop.id}/produits?onglet=history`);
   await row.getByRole("button", { name: "Remettre en rayon" }).click();
-  await expect(row.getByRole("button", { name: "Vendue en magasin" })).toBeVisible();
+  await expect(row).toHaveCount(0);
   expect(await productStatus(instore.id)).toBe("available");
 });
 
-test("vendeur : édition en ligne des brouillons, suppression de photo, archivage", async ({ page }) => {
+test("vendeur : mes articles, suppression vers l'historique, restauration et photo", async ({ page }) => {
   const shop = await createApprovedShop();
   const { data: draft } = await admin
     .from("products")
-    .insert({ shop_id: shop.id, reference: "BROUILLON-1" })
+    .insert({ shop_id: shop.id, reference: "BROUILLON-1", title: "Brouillon à supprimer" })
     .select("id")
     .single();
+  const online = await seedProduct(shop.id, { title: `En vente ${unique("v")}` });
 
-  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/produits?onglet=draft`);
-  await page.getByLabel("Titre BROUILLON-1").fill("Titre en ligne");
-  await page.getByLabel("Prix (DT) BROUILLON-1").fill("gratuit");
-  await page.getByLabel("Titre BROUILLON-1").click();
-  await expect(page.getByText("Indique un prix en dinars")).toBeVisible();
+  // Deux onglets seulement ; brouillons et pièces en ligne sont ensemble.
+  await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/produits`);
+  for (const name of ["Brouillons", "En ligne", "Archivés"]) {
+    await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
+  await expect(page.getByRole("link", { name: "Historique", exact: true })).toBeVisible();
+  const draftRow = page.getByRole("listitem").filter({ hasText: "Brouillon à supprimer" });
+  await expect(draftRow).toContainText("Brouillon");
+  await expect(page.getByRole("listitem").filter({ hasText: online.title! })).toContainText("En ligne");
 
-  await page.getByLabel("Prix (DT) BROUILLON-1").fill("12,5");
-  await page.getByLabel("Titre BROUILLON-1").click();
-  await expect(page.getByText("Indique un prix en dinars")).toHaveCount(0);
-
-  await expect
-    .poll(async () => (await admin.from("products").select("title, price_millimes").eq("id", draft!.id).single()).data)
-    .toEqual({ title: "Titre en ligne", price_millimes: 12500 });
-
-  await page.goto(`/vendeur/boutique/${shop.id}/produits/${draft!.id}`, { waitUntil: "networkidle" });
-  await page.locator('input[type="file"]').setInputFiles({ name: "a.png", mimeType: "image/png", buffer: PNG });
+  // Modifier ouvre la fiche, où l'on peut aussi gérer les photos.
+  await draftRow.getByRole("link", { name: "Modifier" }).click();
+  await expect(page).toHaveURL(new RegExp(`/produits/${draft!.id}$`));
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[type="file"]:not([capture])').first().setInputFiles({ name: "a.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByRole("button", { name: "Supprimer la photo" })).toHaveCount(1);
   await page.getByRole("button", { name: "Supprimer la photo" }).click();
   await expect(page.getByRole("button", { name: "Supprimer la photo" })).toHaveCount(0);
 
-  const { count } = await admin
-    .from("product_images")
-    .select("id", { count: "exact", head: true })
-    .eq("product_id", draft!.id);
-  expect(count).toBe(0);
+  // Supprimer : confirmation, puis la pièce passe dans l'historique (archivée, pas effacée).
+  await page.goto(`/vendeur/boutique/${shop.id}/produits`);
+  page.once("dialog", (dialog) => dialog.accept());
+  await draftRow.getByRole("button", { name: /Supprimer/ }).click();
+  await expect(draftRow).toHaveCount(0);
+  await expect
+    .poll(async () => (await admin.from("products").select("publication_status").eq("id", draft!.id).single()).data?.publication_status)
+    .toBe("archived");
 
-  await page.goto(`/vendeur/boutique/${shop.id}/produits?onglet=draft`);
-  await page.getByLabel("Tout sélectionner").check();
-  await page.getByRole("button", { name: "Archiver" }).click();
-  await expect(page.getByText("Aucun produit ici.")).toBeVisible();
+  await page.getByRole("link", { name: "Historique", exact: true }).click();
+  await expect(draftRow).toContainText("Supprimé");
+  await draftRow.getByRole("button", { name: "Remettre dans mes articles" }).click();
+  await expect(draftRow).toHaveCount(0);
+  await expect
+    .poll(async () => (await admin.from("products").select("publication_status").eq("id", draft!.id).single()).data?.publication_status)
+    .toBe("draft");
 });
 
 test("responsive : aucune page ne déborde en largeur sur téléphone", async ({ page }) => {
