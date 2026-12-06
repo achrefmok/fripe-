@@ -5,7 +5,6 @@ import { BrandLink } from "./brand";
 import { HeaderNav } from "./header-nav";
 import { InstallButton } from "./install-button";
 import { LocaleSwitch, ThemeToggle } from "./header-controls";
-import { PartnerCredit } from "./partner-credit";
 import { UniverseNav } from "./universe-nav";
 
 // Friptex Luxe : un bandeau de verre, la marque, les rubriques soulignées d'or, puis les gestes rapides.
@@ -18,7 +17,6 @@ export function SiteHeader() {
       <header className="luxe-header">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-[18px] py-2.5">
           <BrandLink />
-          <PartnerCredit />
           <HeaderNav
             label={t("mainLabel")}
             links={[
