@@ -7693,6 +7693,40 @@
     color: var(--destructive);
   }
 
+  /* Page Compte : des sections nettes, et deux grands boutons pour publier. */
+  .account-section {
+    display: grid;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .account-publish {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .account-publish__item {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    transition: border-color 0.2s ease;
+  }
+
+  .account-publish__item:hover {
+    border-color: var(--foreground);
+  }
+
+  @media (max-width: 22rem) {
+    .account-publish {
+      grid-template-columns: 1fr;
+    }
+  }
+
   /* Connexion : « ou » entre Google et le formulaire e-mail. */
   .auth-or {
     display: flex;
