@@ -170,6 +170,8 @@
     "city": "Ville",
     "addressLine": "Rue, numéro, immeuble",
     "choose": "Choisir",
+    "or": "ou avec ton e-mail",
+    "google": "Continuer avec Google",
     "methodLabel": "Façon de se connecter",
     "methodPassword": "Mot de passe",
     "methodCode": "Code par e-mail",
@@ -229,6 +231,7 @@
     "positionOutsideTunisia": "Cette position n’est pas en Tunisie : latitude et longitude sont peut-être inversées."
   },
   "errors": {
+    "googleUnavailable": "La connexion avec Google n'a pas abouti. Réessaie ou connecte-toi avec ton e-mail.",
     "invalidInput": "Vérifie les champs signalés.",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "emailNotConfirmed": "Confirme d'abord ton adresse e-mail avec le lien reçu.",

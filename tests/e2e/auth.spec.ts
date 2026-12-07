@@ -2,8 +2,6 @@ import { expect, test } from "@playwright/test";
 import {
   admin,
   createConfirmedUser,
-  latestMailCode,
-  mailCount,
   latestMailLink,
   PASSWORD,
   signIn,
@@ -176,64 +174,27 @@ test("inscription en arabe : langue du profil et retour sur l'interface arabe", 
   expect(data?.[0]?.locale).toBe("ar");
 });
 
-test.describe("connexion par code reçu par e-mail", () => {
-  test("sans compte : le code ouvre un compte, sans inscription ni mot de passe", async ({ page }) => {
-    const email = uniqueEmail("code");
-    await page.goto("/inscription");
-    await page.getByRole("link", { name: "Connecte-toi avec un code reçu par e-mail" }).click();
-    await expect(page.getByRole("button", { name: "Code par e-mail" })).toHaveAttribute("aria-pressed", "true");
-
-    await page.getByLabel("Adresse e-mail").fill(email);
-    await page.getByRole("button", { name: "Recevoir mon code" }).click();
-    await expect(page.getByRole("status").filter({ hasText: `Code envoyé à ${email}` })).toBeVisible();
-
-    const code = await latestMailCode(email);
-    await page.getByLabel("Code à 6 chiffres").fill(code);
-    await page.getByRole("button", { name: "Me connecter" }).click();
-    await expect(page).toHaveURL(/\/compte$/);
-    await expect(page.getByRole("heading", { name: "Salut Membre" })).toBeVisible();
-
-    const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
-    expect(data.users.filter((user) => user.email === email)).toHaveLength(1);
-  });
-
-  test("compte existant : un mauvais code est refusé, le bon connecte et respecte la destination", async ({ page }) => {
-    const { email } = await createConfirmedUser("codeok", "Rym Code");
+test.describe("connexion avec Google", () => {
+  test("le code par e-mail laisse place à « Continuer avec Google »", async ({ page }) => {
     await page.goto("/connexion?next=/compte/favoris");
-    await page.getByRole("button", { name: "Code par e-mail" }).click();
-    await page.getByLabel("Adresse e-mail").fill(email);
-    await page.getByRole("button", { name: "Recevoir mon code" }).click();
-    const code = await latestMailCode(email);
+    await expect(page.getByRole("button", { name: "Code par e-mail" })).toHaveCount(0);
+    await expect(page.getByLabel("Code à 6 chiffres")).toHaveCount(0);
+    await expect(page.getByLabel("Mot de passe")).toBeVisible();
 
-    await page.getByLabel("Code à 6 chiffres").fill(code === "000000" ? "111111" : "000000");
-    await page.getByRole("button", { name: "Me connecter" }).click();
-    await expect(page.getByText("Code incorrect ou expiré. Vérifie-le ou demande-en un nouveau.")).toBeVisible();
-
-    await page.getByLabel("Code à 6 chiffres").fill("12");
-    await page.getByRole("button", { name: "Me connecter" }).click();
-    await expect(page.getByText("Le code contient 6 chiffres.")).toBeVisible();
-
-    // Trop tôt, le renvoi est refusé avec un message clair ; un peu plus tard, il part.
-    await page.getByRole("button", { name: "Renvoyer un code" }).click();
-    await expect(page.getByText("Un code vient de partir. Attends une minute avant d'en demander un autre.").or(page.getByText("Nouveau code envoyé."))).toBeVisible();
-    await page.waitForTimeout(2_000);
-    const before = await mailCount(email);
-    await page.getByRole("button", { name: "Renvoyer un code" }).click();
-    await expect(page.getByText("Nouveau code envoyé.")).toBeVisible();
-    const fresh = await latestMailCode(email, before);
-    await page.getByLabel("Code à 6 chiffres").fill(fresh);
-    await page.getByRole("button", { name: "Me connecter" }).click();
-    await expect(page).toHaveURL(/\/favoris$/);
+    // Le bouton part vers Google via Supabase, avec le retour prévu sur /auth/callback.
+    const authorize = page.waitForRequest((request) => request.url().includes("/auth/v1/authorize"));
+    await page.getByRole("button", { name: "Continuer avec Google" }).click();
+    const url = new URL((await authorize).url());
+    expect(url.searchParams.get("provider")).toBe("google");
+    expect(url.searchParams.get("redirect_to")).toContain("/auth/callback?next=%2Fcompte%2Ffavoris");
   });
 
-  test("en arabe : le choix et l'envoi du code", async ({ page }) => {
-    const email = uniqueEmail("codear");
-    await page.goto("/ar/connexion?methode=code");
-    await page.getByLabel("البريد الإلكتروني").fill(email);
-    await page.getByRole("button", { name: "استلام الرمز" }).click();
-    const code = await latestMailCode(email);
-    await page.getByLabel("الرمز المكوّن من 6 أرقام").fill(code);
-    await page.getByRole("button", { name: "الدخول", exact: true }).click();
-    await expect(page).toHaveURL(/\/ar\/compte$/);
+  test("un retour de Google en échec ramène à la connexion avec un message", async ({ page }) => {
+    await page.goto("/auth/callback?next=/compte");
+    await expect(page).toHaveURL(/\/connexion\?erreur=google$/);
+    await expect(page.getByText("La connexion avec Google n'a pas abouti.", { exact: false })).toBeVisible();
+
+    await page.goto("/ar/connexion");
+    await expect(page.getByRole("button", { name: "المتابعة باستخدام Google" })).toBeVisible();
   });
 });

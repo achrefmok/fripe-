@@ -11,7 +11,7 @@ export async function generateMetadata() {
 }
 
 export default async function SignInPage({ searchParams }: PageProps<"/[locale]/connexion">) {
-  const { next, methode } = await searchParams;
+  const { next, erreur } = await searchParams;
   const destination = safeInternalPath(next);
 
   if (await getViewer()) {
@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
 
   return (
     <AuthCard title={t("signInTitle")} lead={t("signInLead")}>
-      <SignInForm next={destination} initialMethod={methode === "code" ? "code" : "password"} />
+      <SignInForm next={destination} googleError={erreur === "google"} />
     </AuthCard>
   );
 }

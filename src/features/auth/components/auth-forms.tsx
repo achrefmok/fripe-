@@ -4,140 +4,77 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
-  requestEmailCode,
   requestPasswordReset,
   signIn,
+  signInWithGoogle,
   signUp,
   updatePassword,
-  verifyEmailCode,
 } from "@/features/auth/actions";
 import {
-  emailCodeSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   signInSchema,
   signUpSchema,
-  verifyEmailCodeSchema,
 } from "@/features/auth/schemas";
 import { AddressFields } from "@/features/auth/components/address-fields";
 import type { LocationOption } from "@/features/shops/queries";
 import { useFormAction } from "@/hooks/use-form-action";
 import { Link } from "@/i18n/navigation";
 
-export function SignInForm({ next, initialMethod = "password" }: { next?: string; initialMethod?: "password" | "code" }) {
+export function SignInForm({ next, googleError = false }: { next?: string; googleError?: boolean }) {
   const t = useTranslations("auth");
-  const [method, setMethod] = useState(initialMethod);
 
   return (
     <div className="grid gap-5">
-      <div role="group" aria-label={t("methodLabel")} className="grid grid-cols-2 rounded-full bg-cream p-1">
-        {(["password", "code"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={method === value}
-            onClick={() => setMethod(value)}
-            className={
-              method === value
-                ? "min-h-11 rounded-full bg-foreground px-3 text-sm font-semibold text-background"
-                : "min-h-11 rounded-full px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
-            }
-          >
-            {t(value === "password" ? "methodPassword" : "methodCode")}
-          </button>
-        ))}
-      </div>
-      {method === "password" ? <PasswordSignInForm next={next} /> : <EmailCodeSignInForm next={next} />}
+      <GoogleButton next={next} initialError={googleError ? "googleUnavailable" : null} />
+      <p className="auth-or">{t("or")}</p>
+      <PasswordSignInForm next={next} />
     </div>
   );
 }
 
-// Connexion sans mot de passe ni inscription : l'adresse, puis le code à 6 chiffres reçu.
-function EmailCodeSignInForm({ next }: { next?: string }) {
-  const t = useTranslations("auth");
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const emailForm = useForm({ resolver: zodResolver(emailCodeSchema), defaultValues: { email: "" } });
-  const codeForm = useForm({ resolver: zodResolver(verifyEmailCodeSchema), defaultValues: { email: "", code: "" } });
-
-  const request = useFormAction(emailForm, requestEmailCode, () => {
-    const email = emailForm.getValues("email").trim().toLowerCase();
-    codeForm.reset({ email, code: "" });
-    setSentTo(email);
-  });
-  const verify = useFormAction(codeForm, (values) => verifyEmailCode(values, next));
-  const [resending, startResend] = useTransition();
-  const [resendError, setResendError] = useState<string | null>(null);
-
-  // Le renvoi part de l'adresse déjà validée : un code à moitié saisi ne le bloque pas.
-  const resend = () => {
-    if (!sentTo) return;
-    setResendError(null);
-    startResend(async () => {
-      const result = await requestEmailCode({ email: sentTo });
-      if (result.ok) toast.success(t("codeResent"));
-      else setResendError(result.error);
-    });
-  };
-
-  if (!sentTo) {
-    const { errors } = emailForm.formState;
-    return (
-      <form onSubmit={request.submit} noValidate className="grid gap-5">
-        <p className="text-sm text-muted-foreground">{t("codeLead")}</p>
-        <Field id="code-email" label={t("email")} error={errors.email?.message}>
-          <Input
-            id="code-email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            aria-invalid={Boolean(errors.email)}
-            {...emailForm.register("email")}
-          />
-        </Field>
-        <FormError error={request.error} />
-        <Button type="submit" size="lg" disabled={request.pending} className="w-full">
-          {t("codeSend")}
-        </Button>
-      </form>
-    );
-  }
-
-  const { errors } = codeForm.formState;
+function GoogleMark() {
   return (
-    <form onSubmit={verify.submit} noValidate className="grid gap-5">
-      <p role="status" className="bg-secondary px-3 py-2 text-sm">
-        {t("codeSentTo", { email: sentTo })}
-      </p>
-      <Field id="code" label={t("code")} error={errors.code?.message}>
-        <Input
-          id="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          dir="ltr"
-          className="text-center font-mono text-xl tracking-[0.5em]"
-          aria-invalid={Boolean(errors.code)}
-          {...codeForm.register("code")}
-        />
-      </Field>
-      <FormError error={resendError ?? verify.error} />
-      <Button type="submit" size="lg" disabled={verify.pending} className="w-full">
-        {t("codeSubmit")}
+    <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+// « Continuer avec Google » : ouvre le choix du compte Google, revient connecté.
+export function GoogleButton({ next, initialError = null }: { next?: string; initialError?: string | null }) {
+  const t = useTranslations("auth");
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(initialError);
+
+  return (
+    <div className="grid gap-2">
+      <Button
+        type="button"
+        size="lg"
+        variant="outline"
+        disabled={pending}
+        className="w-full gap-3 bg-background"
+        onClick={() => {
+          setError(null);
+          startTransition(async () => {
+            const result = await signInWithGoogle(next);
+            if (result && !result.ok) setError(result.error);
+          });
+        }}
+      >
+        <GoogleMark />
+        {t("google")}
       </Button>
-      <div className="flex flex-wrap justify-between gap-3 text-sm">
-        <button type="button" onClick={resend} disabled={resending} className="font-medium underline underline-offset-4">
-          {t("codeResend")}
-        </button>
-        <button type="button" onClick={() => setSentTo(null)} className="font-medium underline underline-offset-4">
-          {t("codeChangeEmail")}
-        </button>
-      </div>
-    </form>
+      <FormError error={error} />
+    </div>
   );
 }
 
@@ -268,12 +205,6 @@ export function SignUpForm({ locations }: { locations: LocationOption[] }) {
         {t("hasAccount")}{" "}
         <Link href="/connexion" className="font-semibold text-foreground underline underline-offset-4">
           {t("signIn")}
-        </Link>
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {t("noAccountCode")}{" "}
-        <Link href={{ pathname: "/connexion", query: { methode: "code" } }} className="font-semibold text-foreground underline underline-offset-4">
-          {t("noAccountCodeLink")}
         </Link>
       </p>
     </form>

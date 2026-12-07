@@ -3,6 +3,7 @@
 import type { AuthError } from "@supabase/supabase-js";
 import { getLocale } from "next-intl/server";
 import { revalidatePath } from "next/cache";
+import { redirect as redirectTo } from "next/navigation";
 import { getPathname, redirect } from "@/i18n/navigation";
 import { getSiteUrl } from "@/lib/env";
 import { processAccountDeletions, processStoragePurge } from "@/lib/maintenance";
@@ -112,6 +113,27 @@ export async function signIn(input: unknown, next: unknown): Promise<ActionResul
   if (!signedIn.user) return failure("unexpected");
 
   return completeSignIn(supabase, signedIn.user.id, next);
+}
+
+// Connexion avec un compte Google : Supabase renvoie l'adresse de Google, puis Google revient sur
+// /auth/callback. Sans compte FRIPE pour cette adresse, il est créé à la première connexion.
+export async function signInWithGoogle(next: unknown): Promise<ActionResult> {
+  const locale = await getLocale();
+  const callback = new URL("/auth/callback", getSiteUrl());
+  callback.searchParams.set("next", getPathname({ href: safeInternalPath(next), locale }));
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
+  });
+
+  if (error || !data.url) {
+    console.error("Connexion Google", { code: error?.code, status: error?.status });
+    return failure("googleUnavailable");
+  }
+
+  redirectTo(data.url);
 }
 
 // Envoie un code de connexion. Sans compte pour cette adresse, il est créé à la première connexion :

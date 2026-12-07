@@ -7693,6 +7693,23 @@
     color: var(--destructive);
   }
 
+  /* Connexion : « ou » entre Google et le formulaire e-mail. */
+  .auth-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+
+  .auth-or::before,
+  .auth-or::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: var(--border);
+  }
+
   /* « Voir ma boutique » en tête de l'accueil vendeur. */
   .seller-showcase {
     display: flex;
