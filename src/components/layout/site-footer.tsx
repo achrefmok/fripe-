@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { FooterLanguage } from "./footer-language";
 
 const EXPLORE_LINKS = [
   ["/catalogue", "mode"],
@@ -25,7 +24,7 @@ const LEGAL_LINKS = [
   ["/support", "support"],
 ] as const;
 
-// Le pied de page : la marque, les rubriques, l'aide et, dans sa propre section, le choix de la langue.
+// Le pied de page : la marque, les rubriques et l'aide. Le site parle derja : pas de choix de langue.
 export function SiteFooter() {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
@@ -59,8 +58,6 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-
-        <FooterLanguage title={t("language")} hint={t("languageHint")} />
       </div>
     </footer>
   );

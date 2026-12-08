@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { BrandLink } from "@/components/layout/brand";
-import { LocaleSwitch, ThemeToggle } from "@/components/layout/header-controls";
+import { ThemeToggle } from "@/components/layout/header-controls";
 import cover from "../../../../public/visuals/connexion-poncho.jpg";
 
 // Friptex Luxe : à gauche, la nuit, une pièce et l'étiquette Friptex qui se balance ;
@@ -14,7 +14,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <header className="luxe-header">
         <div className="mx-auto flex max-w-[1200px] items-center gap-1 px-[18px] py-2.5">
           <BrandLink className="me-auto" />
-          <LocaleSwitch compact />
           <ThemeToggle />
         </div>
       </header>

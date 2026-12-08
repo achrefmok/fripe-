@@ -23,6 +23,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const invalid = destination.startsWith("/ar") ? "/ar/lien-invalide" : "/lien-invalide";
+  const invalid = destination.startsWith("/fr") ? "/fr/lien-invalide" : "/lien-invalide";
   return NextResponse.redirect(new URL(invalid, getSiteUrl()));
 }

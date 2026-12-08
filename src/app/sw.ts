@@ -38,9 +38,9 @@ const serwist = new Serwist({
   fallbacks: {
     entries: [
       {
-        url: "/ar/hors-ligne",
+        url: "/fr/hors-ligne",
         matcher: ({ request }) =>
-          request.destination === "document" && new URL(request.url).pathname.startsWith("/ar"),
+          request.destination === "document" && new URL(request.url).pathname.startsWith("/fr"),
       },
       {
         url: "/hors-ligne",

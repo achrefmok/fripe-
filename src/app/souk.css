@@ -1,0 +1,251 @@
+/*
+ * Habillage « Rue de la Fripe » pour tout le site : les couleurs, les polices et le décor du souk
+ * de la page Découvrir. Chargé après globals.css : il remplace les jetons sans toucher aux composants.
+ */
+
+:root {
+  --paper: #f3e7d3;
+  --ink: #2e1c10;
+  --harissa: #9c3b25;
+  --harissa-ink: #f3e7d3;
+  --thread: #2e1c10;
+  --kraft: #d9bf94;
+  --gold: #d39b3f;
+  --goldink: #8a5a24;
+  --cream: #e6d2b2;
+  --surface: #fbf4e6;
+  --glass: rgb(46 28 16 / 0.97);
+  --night: #2e1c10;
+  --night-ink: #f3e7d3;
+  --souk-blue: #2f4a66;
+  --souk-olive: #6b6a3a;
+  --souk-awning: #b8743a;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--harissa);
+  --primary-foreground: #f3e7d3;
+  --secondary: var(--cream);
+  --secondary-foreground: var(--ink);
+  --muted: #efe0c6;
+  --muted-foreground: #6a4a32;
+  --accent: var(--cream);
+  --accent-foreground: var(--ink);
+  --destructive: #a8321c;
+  --border: rgb(46 28 16 / 0.16);
+  --input: rgb(46 28 16 / 0.45);
+  --ring: var(--gold);
+}
+
+/* Le soir au souk : bois sombre et lumière des ampoules. */
+.dark {
+  --paper: #f3e7d3;
+  --ink: #24160c;
+  --harissa: #e07a55;
+  --harissa-ink: #24160c;
+  --thread: #f3e7d3;
+  --kraft: #d9bf94;
+  --gold: #e8b25a;
+  --goldink: #ffd98a;
+  --cream: #3a2414;
+  --surface: #2e1c10;
+  --glass: rgb(36 22 12 / 0.97);
+  --night: #1b1009;
+  --night-ink: #f3e7d3;
+
+  --background: #24160c;
+  --foreground: #f3e7d3;
+  --card: var(--surface);
+  --card-foreground: #f3e7d3;
+  --popover: var(--surface);
+  --popover-foreground: #f3e7d3;
+  --primary: #e8b25a;
+  --primary-foreground: #24160c;
+  --secondary: var(--cream);
+  --secondary-foreground: #f3e7d3;
+  --muted: #3a2414;
+  --muted-foreground: #d9bf94;
+  --accent: var(--cream);
+  --accent-foreground: #f3e7d3;
+  --destructive: #ff8a6a;
+  --border: rgb(243 231 211 / 0.16);
+  --input: rgb(243 231 211 / 0.45);
+}
+
+/* Polices du souk : Amiri pour lire, Lalezar pour les titres, Aref Ruqaa pour les mots écrits à la main. */
+html,
+html[dir="rtl"] {
+  --font-body: var(--font-souk-body);
+  --font-title: var(--font-souk-title);
+}
+
+body {
+  background:
+    radial-gradient(circle, rgb(156 59 37 / 0.07) 2px, transparent 2.6px) 0 0 / 68px 68px,
+    radial-gradient(circle, rgb(211 155 63 / 0.13) 1.5px, transparent 2px) 34px 34px / 68px 68px,
+    var(--background);
+}
+
+.dark body {
+  background:
+    radial-gradient(circle, rgb(232 178 90 / 0.06) 2px, transparent 2.6px) 0 0 / 68px 68px,
+    var(--background);
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-souk-title), serif;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+.font-script {
+  font-family: var(--font-souk-script), serif;
+}
+
+/* En-tête : la planche de bois sombre de l'étal, puis l'auvent rayé à festons. */
+.luxe-header {
+  border-bottom: 0;
+  color: #f3e7d3;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 7px),
+    #2e1c10;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.luxe-header .luxe-icon-button,
+.luxe-header .luxe-nav__link {
+  color: #f3e7d3;
+}
+
+.luxe-header .luxe-nav__link:hover,
+.luxe-header .luxe-nav__link[aria-current="page"] {
+  color: #d39b3f;
+  border-bottom-color: #d39b3f;
+}
+
+.luxe-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 12px;
+  background:
+    radial-gradient(circle at 20px 0, #b8743a 19px, transparent 20px) 0 0 / 80px 12px repeat-x,
+    radial-gradient(circle at 20px 0, #f3e7d3 19px, transparent 20px) 40px 0 / 80px 12px repeat-x;
+  filter: drop-shadow(0 3px 2px rgb(46 28 16 / 0.18));
+  pointer-events: none;
+}
+
+.dark .luxe-header::after {
+  background:
+    radial-gradient(circle at 20px 0, #b8743a 19px, transparent 20px) 0 0 / 80px 12px repeat-x,
+    radial-gradient(circle at 20px 0, #5e3a20 19px, transparent 20px) 40px 0 / 80px 12px repeat-x;
+}
+
+/* Le logo bordeaux devient crème sur le bois de l'en-tête. */
+.luxe-header img[alt="Friptex"] {
+  filter: brightness(0) invert(0.93) sepia(0.25);
+}
+
+.luxe-universes {
+  padding-top: 20px;
+}
+
+.zellige {
+  height: 30px;
+  margin-top: 8px;
+  opacity: 1;
+  background:
+    linear-gradient(var(--background) 0 4px, transparent 4px 26px, var(--background) 26px),
+    linear-gradient(135deg, #d39b3f 25%, transparent 25%) -12px 4px / 24px 22px repeat-x,
+    linear-gradient(225deg, #d39b3f 25%, transparent 25%) -12px 4px / 24px 22px repeat-x,
+    linear-gradient(315deg, #d39b3f 25%, transparent 25%) 0 4px / 24px 22px repeat-x,
+    linear-gradient(45deg, #d39b3f 25%, transparent 25%) 0 4px / 24px 22px repeat-x,
+    #9c3b25;
+}
+
+/* Pied de page : le souk la nuit. */
+.lx-footer {
+  position: relative;
+  border-top: 0;
+  color: #f3e7d3;
+  background:
+    radial-gradient(circle, rgb(232 178 90 / 0.07) 2px, transparent 2.6px) 0 0 / 68px 68px,
+    linear-gradient(180deg, #3a2414, #24160c);
+}
+
+.lx-footer::before {
+  content: "";
+  display: block;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #9c3b25 0 40px, #f3e7d3 40px 80px);
+}
+
+.lx-footer .text-muted-foreground,
+.lx-footer__link {
+  color: #ecdcc4;
+}
+
+.lx-footer__link:hover {
+  color: #d39b3f;
+}
+
+.lx-footer__title {
+  color: #d39b3f;
+  font-family: var(--font-souk-script), serif;
+  font-size: 18px !important;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+/* Boutons et cartes : coins d'étal (peu arrondis) et ombre « posée sur la table ». */
+[data-slot="button"] {
+  border-radius: 4px;
+}
+
+[data-slot="button"][data-variant="default"],
+[data-slot="button"]:not([data-variant]) {
+  box-shadow: 0 4px 0 #5e2414;
+}
+
+.dark [data-slot="button"][data-variant="default"],
+.dark [data-slot="button"]:not([data-variant]) {
+  box-shadow: 0 4px 0 #8a5a24;
+}
+
+[data-slot="card"] {
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(46 28 16 / 0.08), 0 14px 30px -22px rgb(46 28 16 / 0.45);
+}
+
+::selection {
+  background: rgb(211 155 63 / 0.4);
+}
+
+/* Sans la colonne de langue, le pied de page tient en trois colonnes. */
+@media (min-width: 48rem) {
+  .lx-footer__inner {
+    grid-template-columns: 1.2fr 1fr 1fr;
+  }
+}
+
+/* Les boutons de l'en-tête restent lisibles sur le bois sombre. */
+.luxe-header .luxe-install,
+.luxe-header [data-slot="button"] {
+  color: #f3e7d3;
+  box-shadow: none;
+}
+
+.luxe-header .luxe-install:hover,
+.luxe-header .luxe-icon-button:hover,
+.luxe-header [data-slot="button"]:hover {
+  color: #f3e7d3;
+  background: rgb(243 231 211 / 0.12);
+}

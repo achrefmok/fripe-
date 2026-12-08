@@ -48,3 +48,47 @@ html:has(.fx-root) {
     scroll-behavior: auto;
   }
 }
+
+/* Mobile d'abord : les styles en ligne du design visent l'écran large, on les resserre ici. */
+@media (max-width: 640px) {
+  /* En-tête sur une ligne : logo et bouton ; le menu et le slogan prennent trop de place. */
+  .fx-header-bar { padding: 10px 16px !important; flex-wrap: nowrap !important; justify-content: space-between; }
+  .fx-header-bar > a span:first-child { font-size: 28px !important; }
+  .fx-tagline, .fx-nav { display: none !important; }
+  .fx-header > div[aria-hidden] { height: 8px !important; background-size: 80px 8px !important; }
+
+  /* Décor de l'étal : réduit en entier au lieu d'être coupé sur les côtés. */
+  .fx-scene { zoom: 0.68; flex-basis: 100% !important; }
+
+  /* Histoire : la pile de photos reste en haut de l'écran pendant que les textes défilent dessous. */
+  .fx-story-photos {
+    order: -1;
+    top: 62px !important;
+    height: 38vh !important;
+    z-index: 2;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    background: #efe0c6;
+    border-bottom: 2px dashed rgba(46, 28, 16, 0.25);
+    box-shadow: 0 10px 14px -10px rgba(46, 28, 16, 0.25);
+  }
+  .fx-story-photos figure { left: 22% !important; width: 56% !important; padding: 8px 8px 38px !important; }
+  .fx-story-photos figure img { aspect-ratio: 1 / 1 !important; }
+  .fx-story-photos figcaption { font-size: 18px !important; bottom: 8px !important; }
+  .fx-step { min-height: 52vh !important; }
+  .fx-step p { font-size: 26px !important; }
+
+  .fx-quiz-mascot { zoom: 0.62; }
+  .fx-tour-photo { width: min(70%, 230px) !important; }
+  .fx-tour-photo-wrap { min-height: 0 !important; padding-top: 10px; }
+
+  /* Étals : les numéros suffisent, le nom de l'étal actif est écrit dans la carte. */
+  .fx-stop-label { display: none !important; }
+
+  /* La mascotte flottante cachait le texte en permanence. */
+  .fx-dock { display: none !important; }
+
+  .fx-door { zoom: 0.8; }
+  .fx-footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 24px !important; }
+  .fx-footer-cols > div:first-child { grid-column: 1 / -1; }
+}

@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { BrandLink } from "./brand";
 import { HeaderNav } from "./header-nav";
 import { InstallButton } from "./install-button";
-import { LocaleSwitch, ThemeToggle } from "./header-controls";
+import { ThemeToggle } from "./header-controls";
 import { UniverseNav } from "./universe-nav";
 
 // Friptex Luxe : un bandeau de verre, la marque, les rubriques soulignées d'or, puis les gestes rapides.
@@ -32,7 +32,6 @@ export function SiteHeader() {
           <span className="ms-auto flex items-center gap-0.5 max-[359px]:gap-0">
             <InstallButton />
             <ThemeToggle />
-            <LocaleSwitch compact />
             <Link href="/compte/favoris" aria-label={t("favorites")} className="luxe-icon-button">
               <Heart className="size-[19px]" strokeWidth={1.6} />
             </Link>

@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
   const destination = nextPath(searchParams.get("next"));
-  const prefix = destination.startsWith("/ar") ? "/ar" : "";
+  const prefix = destination.startsWith("/fr") ? "/fr" : "";
 
   if (code) {
     const supabase = await createClient();

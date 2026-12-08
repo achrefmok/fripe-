@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/decouvri
   return {
     title: { absolute: t("metaTitle") },
     description: t("metaDescription"),
-    alternates: { languages: { fr: "/decouvrir", ar: "/ar/decouvrir" } },
+    alternates: { languages: { ar: "/decouvrir", fr: "/fr/decouvrir" } },
     openGraph: { title: t("metaTitle"), description: t("metaDescription"), type: "website" },
   };
 }

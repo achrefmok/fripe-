@@ -17,13 +17,13 @@ function firstOpening(request: NextRequest) {
   return !BOTS.test(request.headers.get("user-agent") ?? "");
 }
 
-// Quand on ouvre le site par l'accueil (/ ou /ar), la première page de la session est Découvrir.
+// Quand on ouvre le site par l'accueil (/ ou /fr), la première page de la session est Découvrir.
 // Ensuite, « Entrer dans la friperie » et le logo ramènent à l'accueil habituel.
 export function introRedirect(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if ((pathname !== "/" && pathname !== "/ar") || !firstOpening(request)) return null;
+  if ((pathname !== "/" && pathname !== "/fr") || !firstOpening(request)) return null;
   const url = request.nextUrl.clone();
-  url.pathname = pathname === "/ar" ? "/ar/decouvrir" : "/decouvrir";
+  url.pathname = pathname === "/fr" ? "/fr/decouvrir" : "/decouvrir";
   const response = NextResponse.redirect(url, 307);
   response.cookies.set(INTRO_COOKIE, "1", COOKIE_OPTIONS);
   return response;

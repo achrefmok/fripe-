@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { BrandLink } from "./brand";
-import { LocaleSwitch, ThemeToggle } from "./header-controls";
+import { ThemeToggle } from "./header-controls";
 import { SignOutButton } from "./sign-out-button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -106,7 +106,6 @@ export function AppShell({
           <div className="flex h-14 items-center gap-1 px-4 md:px-6">
             <BrandLink className="me-auto md:hidden" />
             <div className="ms-auto flex items-center gap-1">
-              <LocaleSwitch />
               <ThemeToggle />
             </div>
           </div>

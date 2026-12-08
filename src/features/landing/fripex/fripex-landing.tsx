@@ -340,14 +340,14 @@ export function FripexLanding() {
     <div className={`fx-root ${lalezar.variable} ${ruqaa.variable} ${amiri.variable}`}>
 <div dir="rtl" lang="ar" style={{ minHeight: "100vh", overflowX: "clip", background: "radial-gradient(circle,rgba(156,59,37,.09) 2.2px,transparent 2.8px) 0 0/68px 68px,radial-gradient(circle,rgba(211,155,63,.16) 1.6px,transparent 2.2px) 34px 34px/68px 68px,repeating-linear-gradient(45deg,transparent 0 22.5px,rgba(122,74,42,.055) 22.5px 24px,transparent 24px 48.08px),repeating-linear-gradient(-45deg,transparent 0 22.5px,rgba(122,74,42,.055) 22.5px 24px,transparent 24px 48.08px),repeating-linear-gradient(180deg,transparent 0 300px,rgba(156,59,37,.09) 300px 304px,transparent 304px 310px,rgba(211,155,63,.16) 310px 316px,transparent 316px 322px,rgba(156,59,37,.09) 322px 326px,transparent 326px 640px),radial-gradient(rgba(46,28,16,.04) 1px,transparent 1px) 0 0/6px 6px,linear-gradient(180deg,#f3e7d3 0,#efe0c6 30%,#ead8bc 62%,#e6d2b2 100%)" }}>
 
-<header style={{ position: "sticky", top: "0", zIndex: "60" }}>
+<header className="fx-header" style={{ position: "sticky", top: "0", zIndex: "60" }}>
   <div style={{ background: "repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 7px),#2e1c10", color: "#f3e7d3" }}>
-    <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "12px clamp(16px,4vw,48px)", display: "flex", alignItems: "center", gap: "clamp(12px,3vw,36px)", flexWrap: "wrap" }}>
+    <div className="fx-header-bar" style={{ maxWidth: "1280px", margin: "0 auto", padding: "12px clamp(16px,4vw,48px)", display: "flex", alignItems: "center", gap: "clamp(12px,3vw,36px)", flexWrap: "wrap" }}>
       <a href="#top" style={{ display: "flex", alignItems: "center", gap: "12px", color: "#f3e7d3" }}>
         <span style={{ fontFamily: "var(--fx-lalezar),serif", fontSize: "34px", lineHeight: "1", letterSpacing: ".04em", direction: "ltr", color: "#f3e7d3" }}>FRIPTE<span style={{ color: "#d39b3f" }}>X</span></span>
-        <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "16px", color: "#d39b3f", borderInlineStart: "1px solid #6a4a32", paddingInlineStart: "12px", whiteSpace: "nowrap" }}>سوق الفريب، كل نهار</span>
+        <span className="fx-tagline" style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "16px", color: "#d39b3f", borderInlineStart: "1px solid #6a4a32", paddingInlineStart: "12px", whiteSpace: "nowrap" }}>سوق الفريب، كل نهار</span>
       </a>
-      <nav style={{ display: "flex", gap: "clamp(14px,2.4vw,30px)", alignItems: "center", flex: "1 1 auto", flexWrap: "wrap", fontSize: "17px", fontWeight: "700" }}>
+      <nav className="fx-nav" style={{ display: "flex", gap: "clamp(14px,2.4vw,30px)", alignItems: "center", flex: "1 1 auto", flexWrap: "wrap", fontSize: "17px", fontWeight: "700" }}>
         <a href="#story" style={{ color: "#f3e7d3", whiteSpace: "nowrap" }}>الحكاية</a>
         <a href="#tour" style={{ color: "#f3e7d3", whiteSpace: "nowrap" }}>الدورة</a>
         <a href="#about" style={{ color: "#f3e7d3", whiteSpace: "nowrap" }}>اعرفنا أكثر</a>
@@ -377,7 +377,7 @@ export function FripexLanding() {
       <Link href="/" style={{ color: "#2e1c10", borderBottom: "2px solid #b8743a", padding: "6px 2px", fontWeight: "700", fontSize: "18px" }}>ولا ادخل طول</Link>
     </div>
   </div>
-  <div onMouseMove={v.tilt} onMouseLeave={v.untilt} style={{ flex: "1 1 460px", minWidth: "0", position: "relative", height: "clamp(520px,52vw,640px)", perspective: "1300px", perspectiveOrigin: "50% 30%", direction: "ltr" }}>
+  <div className="fx-scene" onMouseMove={v.tilt} onMouseLeave={v.untilt} style={{ flex: "1 1 460px", minWidth: "0", position: "relative", height: "clamp(520px,52vw,640px)", perspective: "1300px", perspectiveOrigin: "50% 30%", direction: "ltr" }}>
     <div style={{ position: "absolute", inset: "0", transformStyle: "preserve-3d", transition: "transform .5s cubic-bezier(.2,.8,.2,1)", transform: `rotateX(${v.rx}deg) rotateY(${v.ry}deg)` }}>
       <div aria-hidden="true" style={{ position: "absolute", top: "70px", left: "-10%", right: "-10%", height: "120px", transform: "translateZ(-320px)", opacity: ".5", filter: "blur(1.2px)" }}><div style={{ position: "absolute", left: "4%", top: "0", width: "30%", height: "100%" }}><div style={{ height: "34%", background: "#7a9aa6", clipPath: "polygon(4% 0,96% 0,100% 100%,0 100%)" }}></div><div style={{ display: "flex", justifyContent: "center", gap: "3px", marginTop: "4px" }}><span style={{ width: "9px", height: "18px", background: "#9c3b25", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "24px", background: "#36506b", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "30px", background: "#d39b3f", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "18px", background: "#efe3cc", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "24px", background: "#6b6a3a", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "30px", background: "#5e3a20", borderRadius: "2px" }}></span></div><div style={{ position: "absolute", bottom: "0", left: "6%", width: "3px", height: "66%", background: "#6a4a32" }}></div><div style={{ position: "absolute", bottom: "0", right: "6%", width: "3px", height: "66%", background: "#6a4a32" }}></div></div><div style={{ position: "absolute", left: "36%", top: "0", width: "30%", height: "100%" }}><div style={{ height: "34%", background: "#c9a676", clipPath: "polygon(4% 0,96% 0,100% 100%,0 100%)" }}></div><div style={{ display: "flex", justifyContent: "center", gap: "3px", marginTop: "4px" }}><span style={{ width: "9px", height: "18px", background: "#9c3b25", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "24px", background: "#36506b", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "30px", background: "#d39b3f", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "18px", background: "#efe3cc", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "24px", background: "#6b6a3a", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "30px", background: "#5e3a20", borderRadius: "2px" }}></span></div><div style={{ position: "absolute", bottom: "0", left: "6%", width: "3px", height: "66%", background: "#6a4a32" }}></div><div style={{ position: "absolute", bottom: "0", right: "6%", width: "3px", height: "66%", background: "#6a4a32" }}></div></div><div style={{ position: "absolute", left: "68%", top: "0", width: "30%", height: "100%" }}><div style={{ height: "34%", background: "#6b8f7a", clipPath: "polygon(4% 0,96% 0,100% 100%,0 100%)" }}></div><div style={{ display: "flex", justifyContent: "center", gap: "3px", marginTop: "4px" }}><span style={{ width: "9px", height: "18px", background: "#9c3b25", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "24px", background: "#36506b", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "30px", background: "#d39b3f", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "18px", background: "#efe3cc", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "24px", background: "#6b6a3a", borderRadius: "2px" }}></span><span style={{ width: "9px", height: "30px", background: "#5e3a20", borderRadius: "2px" }}></span></div><div style={{ position: "absolute", bottom: "0", left: "6%", width: "3px", height: "66%", background: "#6a4a32" }}></div><div style={{ position: "absolute", bottom: "0", right: "6%", width: "3px", height: "66%", background: "#6a4a32" }}></div></div></div>
       <div aria-hidden="true" style={{ position: "absolute", top: "40px", left: "-20%", right: "-20%", height: "260px", transform: "translateZ(-200px)", background: "radial-gradient(ellipse at 50% 60%,rgba(255,226,170,.6),rgba(243,231,211,0) 70%)" }}></div>
@@ -431,43 +431,43 @@ export function FripexLanding() {
   <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", background: "#2f4a66", color: "#f3e7d3", borderRadius: "7px", padding: "7px 18px 6px", boxShadow: "inset 0 0 0 3px #2f4a66,inset 0 0 0 5px #f3e7d3,0 4px 0 rgba(46,28,16,.25)", marginBottom: "8px" }}><span style={{ fontWeight: "700", fontSize: "18px", lineHeight: "1.2" }}>نهج الحكاية</span><span style={{ fontSize: "10px", letterSpacing: ".14em", direction: "ltr" }}>RUE DE L&apos;HISTOIRE</span></div>
   <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(24px,5vw,72px)", alignItems: "flex-start" }}>
     <div style={{ flex: "1 1 380px", minWidth: "0", display: "flex", flexDirection: "column" }}>
-      <div data-step="0" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s0}` }}>
+      <div className="fx-step" data-step="0" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s0}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>أوّلا…</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>عسلامة عسلامة! نعرف اللي <span style={{ color: "#9c3b25", fontWeight: "700" }}>Friptex</span> حاجة جديدة بالنسبة ليك، أما نوعدك باش تكونلك من <span style={{ color: "#9c3b25", fontStyle: "italic" }}>أحسن التجارب.</span></p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>(وعد Friptex… وFriptex كلمتو وحدة.)</span>
       </div>
-      <div data-step="1" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s1}` }}>
+      <div className="fx-step" data-step="1" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s1}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>بون…</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>الكل عنّا حاجات <span style={{ color: "#9c3b25", fontStyle: "italic" }}>ما عادش نستعملو فيها</span>، ولا ما عادش نلبسو فيها…</p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>ما تكذبش، حتى إنت. حلّ الدولاب وشوف.</span>
       </div>
-      <div data-step="2" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s2}` }}>
+      <div className="fx-step" data-step="2" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s2}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>وديما…</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>تلقاها <span style={{ color: "#9c3b25", fontStyle: "italic" }}>تتعاود تتعايش في الدولاب</span>… هاك الجاكيتة اللي شريتها «للمناسبات»، والمناسبة ما جاتش.</p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>الدولاب يشكي. سمعناه، والجيران زادة.</span>
       </div>
-      <div data-step="3" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s3}` }}>
+      <div className="fx-step" data-step="3" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s3}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>وزيد…</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>السبّاط اللي يوجعك أما <span style={{ color: "#9c3b25", fontStyle: "italic" }}>خسارة تفرّط فيه</span>، والصاك اللي هزّيتو مرّة وحدة في عرس بنت خالتك.</p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>نعرفو، نعرفو. ما نحكموش عليك.</span>
       </div>
-      <div data-step="4" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s4}` }}>
+      <div className="fx-step" data-step="4" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s4}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>إيّا، سؤال:</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>علاش ما <span style={{ color: "#9c3b25", fontStyle: "italic" }}>تربحش منها فلوس</span>، وفي نفس الوقت تعمل حاجة باهية؟</p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>فلوس + خير = Friptex. حساب بسيط، ما يستحقّش كالكولاتريس.</span>
       </div>
-      <div data-step="5" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s5}` }}>
+      <div className="fx-step" data-step="5" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s5}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>لا لا…</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>موش كان تنفع غيرك. نقصد زادة تكون <span style={{ color: "#9c3b25", fontStyle: "italic" }}>مساهم في إعادة الاستعمال</span>، وتعطي <span style={{ color: "#9c3b25", fontStyle: "italic" }}>حياة جديدة</span> للحاجات.</p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>البيسكلات هذي كانت مركونة في الكاراج. توّا تدوّر في الواحة.</span>
       </div>
-      <div data-step="6" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s6}` }}>
+      <div className="fx-step" data-step="6" style={{ minHeight: "72vh", display: "flex", flexDirection: "column", justifyContent: "center", gap: "16px", transition: "opacity .5s", opacity: `${v.so.s6}` }}>
         <span style={{ fontFamily: "var(--fx-ruqaa),serif", fontSize: "32px", color: "#9c3b25" }}>والخلاصة…</span>
         <p style={{ margin: "0", fontSize: "clamp(30px,3.4vw,44px)", lineHeight: "1.55", textWrap: "pretty" }}>الحاجة الباهية <span style={{ color: "#9c3b25", fontStyle: "italic" }}>ما تموتش</span>، تبدّل كان مولاها. وفي Friptex، كل قطعة عندها حكاية… وإنت <span style={{ color: "#9c3b25", fontStyle: "italic" }}>الفصل الجاي</span> متاعها.</p>
         <span style={{ fontSize: "18px", color: "#6a4a32" }}>كمّل امشي، عندي سؤال صغير ليك…</span>
       </div>
     </div>
-    <div style={{ flex: "1 1 380px", minWidth: "0", position: "sticky", top: "110px", height: "clamp(320px,62vh,600px)" }}>
+    <div className="fx-story-photos" style={{ flex: "1 1 380px", minWidth: "0", position: "sticky", top: "110px", height: "clamp(320px,62vh,600px)" }}>
       {v.storyImgs.map((p, pI) => (
 <Fragment key={pI}>
         <figure style={{ position: "absolute", margin: "0", top: "6%", left: "16%", width: "64%", background: "#fbf4e6", padding: "12px 12px 54px", boxShadow: "0 18px 36px rgba(46,28,16,.24)", transition: "transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s", opacity: `${p.op}`, transform: `${p.tf}`, zIndex: `${p.z}` }}>
@@ -507,7 +507,7 @@ export function FripexLanding() {
         <button onClick={v.answerNo} onMouseEnter={v.dodgeNo} style={{ background: "transparent", color: "#e6d2b2", border: "1.5px dashed #b8743a", padding: "12px 20px", font: "400 18px var(--fx-amiri),serif", cursor: "pointer", borderRadius: "3px", transition: "transform .35s cubic-bezier(.3,1.6,.5,1)", transform: `translate(${v.noX}px,${v.noY}px)` }}>لا</button>
       </div>
     </div>
-    <div style={{ flex: "0 1 340px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+    <div className="fx-quiz-mascot" style={{ flex: "0 1 340px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
       <div style={{ background: "#f3e7d3", color: "#2e1c10", borderRadius: "20px", padding: "16px 20px", fontSize: "22px", lineHeight: "1.45", maxWidth: "300px", textAlign: "center", boxShadow: "4px 4px 0 #d39b3f" }}>{v.quizLine}</div>
       {v.fxQuiz}
     </div>
@@ -530,15 +530,15 @@ export function FripexLanding() {
 <Fragment key={sI}>
         <button onClick={s.go} style={{ border: "0", background: "transparent", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", padding: "0", fontFamily: "var(--fx-amiri),serif", color: "#2e1c10", minHeight: "44px" }}>
           <span style={{ width: "40px", height: "40px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", font: "400 18px var(--fx-lalezar),serif", transition: "all .3s", background: `${s.bg}`, color: `${s.fg}`, border: "2px solid #2e1c10" }}>{s.n}</span>
-          <span style={{ fontSize: "15px", fontWeight: "700", textAlign: "center", lineHeight: "1.3", opacity: `${s.op}` }}>{s.short}</span>
+          <span className="fx-stop-label" style={{ fontSize: "15px", fontWeight: "700", textAlign: "center", lineHeight: "1.3", opacity: `${s.op}` }}>{s.short}</span>
         </button>
       </Fragment>
 ))}
     </div>
   </div>
   <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(20px,4vw,48px)", alignItems: "stretch", background: "repeating-linear-gradient(0deg,rgba(46,28,16,.03) 0 2px,transparent 2px 6px),#e8d3ae", padding: "clamp(20px,3vw,36px)", borderRadius: "4px", boxShadow: "inset 0 0 0 8px #e8d3ae,inset 0 0 0 9.5px rgba(46,28,16,.35),0 20px 40px -20px rgba(46,28,16,.35)" }}>
-    <div style={{ flex: "1 1 300px", minWidth: "0", position: "relative", display: "flex", justifyContent: "center", alignItems: "center", minHeight: "340px" }}>
-      <div style={{ width: "min(100%,320px)", background: "#fbf4e6", padding: "10px 10px 42px", boxShadow: "0 12px 26px rgba(46,28,16,.22)", transform: "rotate(-3deg)", position: "relative" }}>
+    <div style={{ flex: "1 1 300px", minWidth: "0", position: "relative", display: "flex", justifyContent: "center", alignItems: "center", minHeight: "340px" }} className="fx-tour-photo-wrap">
+      <div className="fx-tour-photo" style={{ width: "min(100%,320px)", background: "#fbf4e6", padding: "10px 10px 42px", boxShadow: "0 12px 26px rgba(46,28,16,.22)", transform: "rotate(-3deg)", position: "relative" }}>
         <div style={{ position: "relative" }}><img src={v.tourCur.img} alt={v.tourCur.title} style={{ display: "block", width: "100%", aspectRatio: "4/5", objectFit: "cover", filter: "sepia(.3) saturate(.85)" }} /><div style={{ position: "absolute", inset: "0", background: "radial-gradient(rgba(46,28,16,.16) 1px,transparent 1.3px) 0 0/4px 4px", mixBlendMode: "multiply" }}></div></div>
         <div style={{ position: "absolute", bottom: "10px", insetInline: "12px", fontFamily: "var(--fx-ruqaa),serif", fontSize: "20px" }}>{v.tourCur.kicker}</div>
         <div style={{ position: "absolute", top: "16px", insetInlineStart: "-16px", background: "#9c3b25", color: "#f3e7d3", font: "700 15px var(--fx-amiri),serif", padding: "6px 14px", transform: "rotate(-6deg)" }}>النصبة {v.tourCur.n}</div>
@@ -690,7 +690,7 @@ export function FripexLanding() {
       </div>
     </div>
     <div style={{ flex: "0 1 380px", display: "flex", justifyContent: "center" }}>
-      <div style={{ position: "relative", width: "300px", height: "410px", perspective: "1200px" }}>
+      <div className="fx-door" style={{ position: "relative", width: "300px", height: "410px", perspective: "1200px" }}>
         <div style={{ position: "absolute", inset: "-14px -14px 0", border: "10px solid #8a5530", borderBottom: "0", borderRadius: "164px 164px 0 0", boxShadow: "inset 0 0 0 2px #2e1c10,0 0 0 2px #2e1c10" }}></div>
         <div style={{ position: "absolute", inset: "0", background: "radial-gradient(ellipse at 50% 75%,#ffd98a,#c9782f 60%,#7a3f1c 100%)", borderRadius: "150px 150px 0 0", overflow: "hidden" }}>
           <div style={{ position: "absolute", top: "36%", insetInline: "16%", height: "3px", background: "#2e1c10" }}></div>
@@ -718,7 +718,7 @@ export function FripexLanding() {
         <span style={{ fontSize: "13px", opacity: ".85" }}>الرقم يتحطّ قبل الإطلاق</span>
       </div>
     </div>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: "32px" }}>
+    <div className="fx-footer-cols" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: "32px" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         <span style={{ fontFamily: "var(--fx-lalezar),serif", fontSize: "44px", lineHeight: "1", direction: "ltr", textAlign: "right" }}>FRIPTE<span style={{ color: "#d39b3f" }}>X</span></span>
         <span style={{ fontSize: "19px" }}>كل قطعة عندها حكاية جديدة.</span>
@@ -733,7 +733,7 @@ export function FripexLanding() {
   <div aria-hidden="true" style={{ height: "34px", background: "linear-gradient(#24160c 0 4px,transparent 4px 30px,#24160c 30px),linear-gradient(135deg,#d39b3f 25%,transparent 25%) -13px 4px/26px 26px repeat-x,linear-gradient(225deg,#d39b3f 25%,transparent 25%) -13px 4px/26px 26px repeat-x,linear-gradient(315deg,#d39b3f 25%,transparent 25%) 0 4px/26px 26px repeat-x,linear-gradient(45deg,#d39b3f 25%,transparent 25%) 0 4px/26px 26px repeat-x,#9c3b25" }}></div>
 </div>
 
-<div style={{ position: "fixed", left: "18px", bottom: "14px", zIndex: "70", display: "flex", alignItems: "flex-end", transition: "opacity .4s,transform .4s", opacity: `${v.dockOp}`, transform: `translateY(${v.dockY}px)`, pointerEvents: v.dockPe }}>
+<div className="fx-dock" style={{ position: "fixed", left: "18px", bottom: "14px", zIndex: "70", display: "flex", alignItems: "flex-end", transition: "opacity .4s,transform .4s", opacity: `${v.dockOp}`, transform: `translateY(${v.dockY}px)`, pointerEvents: v.dockPe }}>
   <button onClick={v.pokeDock} aria-label="Friptex" style={{ border: "0", background: "transparent", padding: "0", cursor: "pointer" }}>{v.fxDock}</button>
   <div style={{ background: "#d9bf94", border: "1.5px solid #6a4a32", borderRadius: "4px", padding: "10px 16px", fontFamily: "var(--fx-ruqaa),serif", fontSize: "18px", lineHeight: "1.4", maxWidth: "220px", marginBottom: "70px", marginLeft: "-6px", boxShadow: "0 6px 12px rgba(46,28,16,.2)", position: "relative", color: "#2e1c10" }}>{v.dockLine}<button onClick={v.hideDock} aria-label="سكّر" style={{ position: "absolute", top: "-11px", right: "-11px", width: "24px", height: "24px", borderRadius: "50%", border: "1.5px solid #2e1c10", background: "#f3e7d3", cursor: "pointer", fontSize: "13px", lineHeight: "1", padding: "0", color: "#2e1c10" }}>×</button></div>
 </div>
