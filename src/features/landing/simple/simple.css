@@ -1,0 +1,528 @@
+/* Page Découvrir, version claire : mêmes couleurs que le souk Friptex, sans décor ni animation. */
+.sl-root {
+  --sl-paper: #f3e7d3;
+  --sl-card: #fbf4e8;
+  --sl-ink: #2e1c10;
+  --sl-muted: #6a4a32;
+  --sl-red: #9c3b25;
+  --sl-gold: #d39b3f;
+  /* polices attendues par l'étal, la دورة et la mascotte */
+  --fx-lalezar: var(--font-souk-title);
+  --fx-amiri: var(--font-souk-body);
+  --fx-ruqaa: var(--font-souk-script);
+  overflow-x: clip;
+  background:
+    radial-gradient(circle, rgba(156, 59, 37, 0.09) 2.2px, transparent 2.8px) 0 0 / 68px 68px,
+    radial-gradient(circle, rgba(211, 155, 63, 0.16) 1.6px, transparent 2.2px) 34px 34px / 68px 68px,
+    repeating-linear-gradient(45deg, transparent 0 22.5px, rgba(122, 74, 42, 0.055) 22.5px 24px, transparent 24px 48.08px),
+    repeating-linear-gradient(-45deg, transparent 0 22.5px, rgba(122, 74, 42, 0.055) 22.5px 24px, transparent 24px 48.08px),
+    repeating-linear-gradient(180deg, transparent 0 300px, rgba(156, 59, 37, 0.08) 300px 304px, transparent 304px 310px, rgba(211, 155, 63, 0.15) 310px 316px, transparent 316px 322px, rgba(156, 59, 37, 0.08) 322px 326px, transparent 326px 640px),
+    radial-gradient(rgba(46, 28, 16, 0.04) 1px, transparent 1px) 0 0 / 6px 6px,
+    linear-gradient(180deg, #f3e7d3 0, #efe0c6 30%, #ead8bc 62%, #e6d2b2 100%);
+  color: var(--sl-ink);
+  font-family: var(--font-souk-body), serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.sl-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sl-root :focus-visible {
+  outline: 3px solid var(--sl-gold);
+  outline-offset: 3px;
+}
+
+.sl-root h1,
+.sl-root h2,
+.sl-root h3 {
+  font-family: var(--font-souk-title), serif;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.sl-root h2 {
+  font-size: clamp(28px, 5vw, 40px);
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.sl-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+
+/* En-tête */
+.sl-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 7px), var(--sl-ink);
+  color: var(--sl-paper);
+}
+
+.sl-header::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 22px;
+  background:
+    radial-gradient(circle at 20px 8px, #b8743a 19px, transparent 20px) 0 0 / 80px 22px repeat-x,
+    radial-gradient(circle at 20px 8px, #f3e7d3 19px, transparent 20px) 40px 0 / 80px 22px repeat-x,
+    repeating-linear-gradient(90deg, #b8743a 0 40px, #f3e7d3 40px 80px) 0 0 / 100% 8px no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(46, 28, 16, 0.18));
+  pointer-events: none;
+}
+
+.sl-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.sl-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.sl-logo {
+  font-family: var(--font-souk-title), serif;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.sl-logo span {
+  color: var(--sl-gold);
+}
+
+.sl-link {
+  font-weight: 700;
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+
+/* Boutons */
+.sl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 6px;
+  background: var(--sl-red);
+  color: #fff !important;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(46, 28, 16, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sl-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(46, 28, 16, 0.35);
+}
+
+.sl-btn-gold {
+  background: var(--sl-gold);
+  color: var(--sl-ink) !important;
+}
+
+.sl-btn-big {
+  min-height: 56px;
+  padding: 12px 32px;
+  font-size: 21px;
+}
+
+/* Accroche */
+.sl-hero {
+  padding: clamp(40px, 8vw, 88px) 0;
+}
+
+.sl-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.sl-kicker {
+  font-family: var(--font-souk-script), serif;
+  color: var(--sl-red);
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.sl-hero h1 {
+  font-size: clamp(40px, 7vw, 68px);
+}
+
+.sl-hero h1 em {
+  font-style: normal;
+  color: var(--sl-red);
+}
+
+.sl-lead {
+  font-size: 21px;
+  color: var(--sl-muted);
+  max-width: 34ch;
+  margin: 20px 0 28px;
+}
+
+.sl-hero-cta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+/* Sections */
+.sl-section {
+  padding: clamp(48px, 8vw, 80px) 0;
+}
+
+/* Bande « kilim » : papier clair rayé, bordé de frises en zigzag */
+.sl-section-alt {
+  position: relative;
+  background:
+    repeating-linear-gradient(0deg, rgba(46, 28, 16, 0.03) 0 2px, transparent 2px 6px),
+    rgba(251, 244, 232, 0.82);
+}
+
+.sl-section-alt::before,
+.sl-section-alt::after,
+.sl-frieze {
+  content: "";
+  display: block;
+  height: 26px;
+  background:
+    linear-gradient(#4a2c18 0 4px, transparent 4px 22px, #4a2c18 22px),
+    linear-gradient(135deg, #d39b3f 25%, transparent 25%) -11px 4px / 22px 18px repeat-x,
+    linear-gradient(225deg, #d39b3f 25%, transparent 25%) -11px 4px / 22px 18px repeat-x,
+    linear-gradient(315deg, #d39b3f 25%, transparent 25%) 0 4px / 22px 18px repeat-x,
+    linear-gradient(45deg, #d39b3f 25%, transparent 25%) 0 4px / 22px 18px repeat-x,
+    #9c3b25;
+}
+
+.sl-section-alt::before,
+.sl-section-alt::after {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.sl-section-alt::before {
+  top: 0;
+}
+
+.sl-section-alt::after {
+  bottom: 0;
+}
+
+/* Petit ornement sous chaque titre de section */
+.sl-section h2::after,
+.sl-final h2::after {
+  content: "✦ ✦ ✦";
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+  letter-spacing: 0.5em;
+  color: var(--sl-red);
+  opacity: 0.7;
+}
+
+.sl-final h2::after {
+  color: var(--sl-gold);
+}
+
+/* Acheter / vendre */
+.sl-doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.sl-door {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+  background: var(--sl-card);
+  border: 2px solid var(--sl-ink);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--sl-ink);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.sl-door:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--sl-ink);
+}
+
+.sl-door img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.sl-door h3 {
+  font-size: 30px;
+}
+
+.sl-door p {
+  margin: 6px 0 10px;
+  color: var(--sl-muted);
+}
+
+.sl-door-cta {
+  font-weight: 700;
+  color: var(--sl-red);
+}
+
+/* Étapes */
+.sl-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  text-align: center;
+}
+
+.sl-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--sl-gold);
+  font-family: var(--font-souk-title), serif;
+  font-size: 28px;
+}
+
+.sl-steps h3 {
+  font-size: 24px;
+}
+
+.sl-steps p {
+  margin: 6px 0 0;
+  color: var(--sl-muted);
+}
+
+/* Les coins du souk */
+.sl-places {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.sl-place {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sl-place img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.sl-place:hover img {
+  transform: scale(1.04);
+}
+
+.sl-place-text {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 16px 14px;
+  background: linear-gradient(transparent, rgba(46, 28, 16, 0.85));
+  color: var(--sl-paper);
+}
+
+.sl-place-text strong {
+  font-family: var(--font-souk-title), serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+/* Friptex qui suit la visite */
+.sl-dock {
+  position: fixed;
+  left: 14px;
+  bottom: 10px;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.sl-dock-mascot {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sl-dock-bubble {
+  position: relative;
+  max-width: 220px;
+  margin: 0 0 70px -6px;
+  padding: 10px 16px;
+  background: #d9bf94;
+  border: 1.5px solid var(--sl-muted);
+  border-radius: 6px;
+  box-shadow: 0 6px 12px rgba(46, 28, 16, 0.2);
+  font-family: var(--font-souk-script), serif;
+  font-size: 17px;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+
+.sl-dock-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1.5px solid var(--sl-ink);
+  border-radius: 50%;
+  background: var(--sl-paper);
+  color: var(--sl-ink);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Fin */
+.sl-final {
+  padding: clamp(56px, 9vw, 96px) 0;
+  background:
+    radial-gradient(circle, rgba(211, 155, 63, 0.35) 1.6px, transparent 2.2px) 0 0 / 36px 36px,
+    repeating-linear-gradient(45deg, transparent 0 16px, rgba(0, 0, 0, 0.06) 16px 18px),
+    repeating-linear-gradient(-45deg, transparent 0 16px, rgba(0, 0, 0, 0.06) 16px 18px),
+    var(--sl-red);
+  color: var(--sl-paper);
+  text-align: center;
+}
+
+.sl-final h2 {
+  margin-bottom: 24px;
+}
+
+.sl-footer {
+  background: var(--sl-ink);
+  color: var(--sl-paper);
+  padding: 24px 0;
+}
+
+.sl-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sl-footer nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+
+.sl-footer nav a:hover {
+  color: var(--sl-gold);
+}
+
+/* Mobile d'abord : une colonne, les actions principales en haut */
+@media (max-width: 760px) {
+  .sl-root {
+    font-size: 17px;
+  }
+
+  .sl-hero-grid,
+  .sl-doors,
+  .sl-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .sl-hero-grid {
+    gap: 28px;
+  }
+
+  .sl-hero {
+    padding-top: 28px;
+  }
+
+  .sl-hero-grid > .fx-scene {
+    order: -1;
+    margin-inline: -16px;
+  }
+
+  .sl-dock {
+    zoom: 0.8;
+    left: 6px;
+  }
+
+  .sl-dock-bubble {
+    max-width: 170px;
+    font-size: 15px;
+  }
+
+  .sl-hero-cta .sl-btn {
+    width: 100%;
+  }
+
+  .sl-header .sl-link {
+    display: none;
+  }
+
+  .sl-door {
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+  }
+
+  .sl-door img {
+    width: 96px;
+    height: 96px;
+  }
+
+  .sl-door h3 {
+    font-size: 24px;
+  }
+
+  .sl-places {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sl-steps {
+    gap: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-btn,
+  .sl-door,
+  .sl-place img {
+    transition: none;
+  }
+}
