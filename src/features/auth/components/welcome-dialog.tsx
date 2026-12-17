@@ -9,9 +9,15 @@ import { fx } from "@/features/landing/fripex/mascot";
 import { Link, usePathname } from "@/i18n/navigation";
 import "@/features/landing/fripex/fripex.css";
 
-// Cookie de session : la fenêtre s'ouvre une fois par visite, tous onglets confondus.
-// Les scripts de test (scripts/rapport, playwright.config.ts) le posent eux-mêmes pour ne pas la voir.
-const WELCOME_COOKIE = "fripe_bienvenue";
+// La fenêtre revient à chaque ouverture du site (chaque nouvel onglet ou lancement de l'application),
+// une seule fois par ouverture : la marque vit dans le sessionStorage de l'onglet.
+const SEEN_KEY = "fripe_bienvenue";
+
+// Une fois connecté sur cet appareil, on a un compte : la fenêtre ne revient plus, même déconnecté.
+const ACCOUNT_KEY = "fripe_compte";
+
+// Les scripts de test (scripts/rapport, playwright.config.ts) posent ce cookie pour ne pas la voir.
+const TEST_COOKIE = "fripe_bienvenue=";
 
 // Cookie de session Supabase (parfois découpé en .0, .1…), sans le vérificateur PKCE de Google.
 const SIGNED_IN = /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.\d+)?=/;
@@ -33,8 +39,16 @@ export function WelcomeDialog() {
   useEffect(() => {
     if (quiet || BOTS.test(navigator.userAgent)) return;
     const timer = setTimeout(() => {
-      if (SIGNED_IN.test(document.cookie) || document.cookie.includes(`${WELCOME_COOKIE}=`)) return;
-      document.cookie = `${WELCOME_COOKIE}=1; path=/; samesite=lax`;
+      try {
+        if (SIGNED_IN.test(document.cookie)) {
+          localStorage.setItem(ACCOUNT_KEY, "1");
+          return;
+        }
+        if (document.cookie.includes(TEST_COOKIE) || localStorage.getItem(ACCOUNT_KEY) || sessionStorage.getItem(SEEN_KEY)) return;
+        sessionStorage.setItem(SEEN_KEY, "1");
+      } catch {
+        // Stockage refusé (navigation privée stricte) : la fenêtre s'affiche quand même.
+      }
       setOpen(true);
     }, 600);
     return () => clearTimeout(timer);
