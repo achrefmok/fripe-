@@ -23,6 +23,16 @@ export function BrandLink({ className, onHarissa = false }: { className?: string
     >
       <Image src={logo} alt="Friptex" priority className={cn("h-11 w-auto object-contain md:h-[52px]", !onHarissa && "dark:hidden")} />
       {onHarissa ? null : <Image src={logoDark} alt="Friptex" priority className="hidden h-11 w-auto object-contain md:h-[52px] dark:block" />}
+      {/* Signature de l'agence, en latin dans les deux langues comme la marque. */}
+      <span
+        dir="ltr"
+        className={cn(
+          "ms-1.5 self-end pb-1 text-[10px] font-medium leading-none tracking-wide whitespace-nowrap md:text-[11px]",
+          onHarissa ? "text-ink/70" : "text-muted-foreground",
+        )}
+      >
+        by Technow
+      </span>
     </Link>
   );
 }
