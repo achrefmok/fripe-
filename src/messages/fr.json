@@ -185,7 +185,10 @@
     "codeChangeEmail": "Changer d'adresse",
     "noAccountCode": "Pas envie de créer un compte ?",
     "noAccountCodeLink": "Connecte-toi avec un code reçu par e-mail",
-    "panelTitle": "Chaque pièce a déjà une <em>histoire.</em>"
+    "panelTitle": "Chaque pièce a déjà une <em>histoire.</em>",
+    "welcomeTitle": "Bienvenue chez Friptex",
+    "welcomeLead": "Crée un compte pour garder tes coups de cœur, acheter et vendre. Ou regarde tranquillement.",
+    "welcomeSkip": "Continuer sans compte"
   },
   "validation": {
     "defectsRequired": "Décris les défauts, ou coche « Aucun défaut à signaler ».",

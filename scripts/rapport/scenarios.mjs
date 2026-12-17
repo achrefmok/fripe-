@@ -236,7 +236,7 @@ export async function runScenarios({ site, shots, revive, log = console.log }) {
       const context = await browser.newContext({ ...run.context, locale: run.locale === "ar" ? "ar-TN" : "fr-FR" });
       await context.route(/contentsquare\.(net|com)/, (route) => route.abort());
       // Le cookie « déjà vu » de la page Découvrir : sans lui, « / » y redirige (src/features/landing/intro.ts).
-      await context.addCookies([{ name: "fripe_decouvert", value: "1", url: site }]);
+      await context.addCookies([{ name: "fripe_decouvert", value: "1", url: site }, { name: "fripe_bienvenue", value: "1", url: site }]);
       if (scenario.auth) await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`, url: site }]);
       const page = await context.newPage();
       const errors = [];

@@ -4,6 +4,7 @@ import { use } from "react";
 import { MobileTabbar } from "@/components/layout/mobile-tabbar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { WelcomeDialog } from "@/features/auth/components/welcome-dialog";
 
 export default function PublicLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = use(params);
@@ -24,6 +25,7 @@ export default function PublicLayout({ children, params }: LayoutProps<"/[locale
       </main>
       <SiteFooter />
       <MobileTabbar />
+      <WelcomeDialog />
     </>
   );
 }

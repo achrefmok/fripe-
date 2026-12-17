@@ -65,7 +65,7 @@ export async function crawl({ site, mock, filter, shots, revive, log = console.l
       const cookies = entry.auth ? [{ ...cookie, url: site }] : [];
       await context.clearCookies();
       // Le cookie « déjà vu » de la page Découvrir : sans lui, « / » y redirige (src/features/landing/intro.ts).
-      await context.addCookies([...cookies, { name: "fripe_decouvert", value: "1", url: site }]);
+      await context.addCookies([...cookies, { name: "fripe_decouvert", value: "1", url: site }, { name: "fripe_bienvenue", value: "1", url: site }]);
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message.split("\n")[0]));

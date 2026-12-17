@@ -185,7 +185,10 @@
     "codeChangeEmail": "بدّل الإيميل",
     "noAccountCode": "ما تحبّش تعمل حساب؟",
     "noAccountCodeLink": "ادخل بكود يوصلك في الإيميل",
-    "panelTitle": "كل قطعة عندها <em>حكاية.</em>"
+    "panelTitle": "كل قطعة عندها <em>حكاية.</em>",
+    "welcomeTitle": "مرحبا بيك في Friptex",
+    "welcomeLead": "اعمل حساب باش تحفظ القطع اللي تعجبك، تشري وتبيع. ولا تفرّج على راحتك.",
+    "welcomeSkip": "كمّل بلا حساب"
   },
   "validation": {
     "defectsRequired": "اوصف العيوب، ولا اختار «ما فما حتى عيب».",

@@ -1,5 +1,6 @@
 import { MobileTabbar } from "@/components/layout/mobile-tabbar";
 import { SiteHeader } from "@/components/layout/site-header";
+import { WelcomeDialog } from "@/features/auth/components/welcome-dialog";
 
 // Pas de pied de page : le fil occupe toute la hauteur entre l'en-tête et la barre d'onglets.
 export default function WalkLayout({ children }: { children: React.ReactNode }) {
@@ -10,6 +11,7 @@ export default function WalkLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <MobileTabbar />
+      <WelcomeDialog />
     </div>
   );
 }

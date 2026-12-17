@@ -21,8 +21,12 @@ export default defineConfig({
     trace: "retain-on-failure",
     locale: "fr-FR",
     // Le cookie de la page Découvrir (src/features/landing/intro.ts) : sans lui, « / » y redirige.
+    // Et celui de la fenêtre de bienvenue (welcome-dialog.tsx), qui couvrirait la page.
     storageState: {
-      cookies: [{ name: "fripe_decouvert", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" }],
+      cookies: [
+        { name: "fripe_decouvert", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
+        { name: "fripe_bienvenue", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
+      ],
       origins: [],
     },
   },
