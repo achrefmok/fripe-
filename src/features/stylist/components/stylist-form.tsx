@@ -152,7 +152,7 @@ export function StylistForm({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <fieldset>
-          <legend className="text-[0.8rem] font-semibold">{t("colors")}</legend>
+          <legend className="text-[13px] font-semibold">{t("colors")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {COLORS.map((color) => (
               <label key={color} className="lx-swatch">

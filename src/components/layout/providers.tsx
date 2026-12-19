@@ -12,7 +12,7 @@ export function Providers({ dir, children }: { dir: "ltr" | "rtl"; children: Rea
 
   return (
     <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV !== "production"}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
         <Direction.Provider dir={dir}>
           {children}
           <Toaster position="top-center" dir={dir} containerAriaLabel={t("notifications")} />

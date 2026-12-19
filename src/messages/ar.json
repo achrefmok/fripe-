@@ -45,7 +45,8 @@
     "favorites": "اللي عجبوني",
     "lives": "Live",
     "aiStylist": "الستايليست الذكي",
-    "outfitBuilder": "ركّب لوكك"
+    "outfitBuilder": "ركّب لوكك",
+    "video": "فيديو"
   },
   "footer": {
     "legal": "المعلومات القانونية",
@@ -586,7 +587,7 @@
     "title": "الكوفة متاعي",
     "emptyTitle": "الكوفة متاعك فارغة",
     "emptyBody": "القطع ما فماش منها: زيد اللي يعجبك قبل ما يمشي.",
-    "browse": "قلّب في الكاتالوغ",
+    "browse": "كمّل التسوّق",
     "remove": "نحّي",
     "unavailable": "ما عادش موجودة",
     "reservedByYou": "محجوزة ليك",
@@ -596,7 +597,12 @@
     "titleRich": "<em>الكوفة</em> متاعك",
     "summary": "الخلاصة",
     "payment": "الخلاص",
-    "paymentOnDelivery": "كيف تستلم"
+    "paymentOnDelivery": "كيف تستلم",
+    "delivery": "التوصيل",
+    "deliveryLater": "يتحسب في الكوموند",
+    "total": "المجموع",
+    "plusDelivery": "+ التوصيل",
+    "removeItem": "نحّي {title} من الكوفة"
   },
   "checkout": {
     "title": "الكوموند",
@@ -2421,8 +2427,8 @@
     "detectorScore": "الكاشف، النتيجة {score}"
   },
   "install": {
-    "button": "ركّب تطبيقة Friptex",
-    "short": "ركّب",
+    "button": "نزّل التطبيق",
+    "short": "نزّل التطبيق",
     "title": "ركّب Friptex",
     "lead": {
       "ios": "على iPhone وiPad، التركيب يتعمل من قائمة البارتاج في ثلاثة خطوات.",

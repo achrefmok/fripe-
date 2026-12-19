@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Jost, Lalezar } from "next/font/google";
+import { Aref_Ruqaa, Bodoni_Moda, Cairo, Lalezar } from "next/font/google";
 import { notFound } from "next/navigation";
 import { PageCurtain } from "@/components/layout/page-curtain";
 import { Providers } from "@/components/layout/providers";
@@ -9,9 +9,8 @@ import { directionOf, routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
 import { Contentsquare } from "./contentsquare";
 import "../globals.css";
-import "../souk.css";
 
-// Friptex Luxe : un didone à contraste pour les titres, une géométrique douce pour le texte.
+// Le mot-symbole latin « FRIPE » garde son didone.
 const display = Bodoni_Moda({
   subsets: ["latin"],
   variable: "--font-wordmark",
@@ -20,20 +19,8 @@ const display = Bodoni_Moda({
   display: "swap",
 });
 
-const body = Jost({
-  subsets: ["latin"],
-  variable: "--font-hanken",
-  display: "swap",
-});
-
-const arabic = Alexandria({
-  subsets: ["arabic"],
-  variable: "--font-arabic",
-  display: "swap",
-});
-
-// Rue de la Fripe : Amiri pour lire, Lalezar pour les titres, Aref Ruqaa pour l'écriture à la main.
-const soukBody = Amiri({ weight: ["400", "700"], subsets: ["arabic", "latin"], variable: "--font-souk-body", display: "swap" });
+// Cairo pour lire, Lalezar pour les titres seulement, Aref Ruqaa pour les mots écrits à la main.
+const body = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
 const soukTitle = Lalezar({ weight: "400", subsets: ["arabic", "latin"], variable: "--font-souk-title", display: "swap" });
 const soukScript = Aref_Ruqaa({ weight: ["400", "700"], subsets: ["arabic", "latin"], variable: "--font-souk-script", display: "swap" });
 
@@ -56,8 +43,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#2e1c10" },
-    { media: "(prefers-color-scheme: dark)", color: "#24160c" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf4ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#241610" },
   ],
   viewportFit: "cover",
   // Le clavier virtuel réduit la mise en page au lieu de recouvrir les champs (Android Chrome).
@@ -79,7 +66,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${display.variable} ${body.variable} ${arabic.variable} ${soukBody.variable} ${soukTitle.variable} ${soukScript.variable}`}
+      className={`${display.variable} ${body.variable} ${soukTitle.variable} ${soukScript.variable}`}
     >
       <body className="flex min-h-svh flex-col">
         <Contentsquare />

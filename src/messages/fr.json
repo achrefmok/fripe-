@@ -45,7 +45,8 @@
     "favorites": "Favoris",
     "lives": "Lives",
     "aiStylist": "AI Stylist",
-    "outfitBuilder": "Outfit Builder"
+    "outfitBuilder": "Outfit Builder",
+    "video": "Vidéo"
   },
   "footer": {
     "legal": "Mentions légales",
@@ -586,7 +587,7 @@
     "title": "Mon panier",
     "emptyTitle": "Ton panier est vide",
     "emptyBody": "Les pièces sont uniques : ajoute celles qui te plaisent avant qu'elles partent.",
-    "browse": "Parcourir le catalogue",
+    "browse": "Continuer mes achats",
     "remove": "Retirer",
     "unavailable": "Plus disponible",
     "reservedByYou": "Réservée pour toi",
@@ -596,7 +597,12 @@
     "titleRich": "Ton <em>panier</em>",
     "summary": "Récapitulatif",
     "payment": "Paiement",
-    "paymentOnDelivery": "À la livraison"
+    "paymentOnDelivery": "À la livraison",
+    "delivery": "Livraison",
+    "deliveryLater": "Calculée à la commande",
+    "total": "Total",
+    "plusDelivery": "+ livraison",
+    "removeItem": "Retirer {title} du panier"
   },
   "checkout": {
     "title": "Commande",
@@ -2421,8 +2427,8 @@
     "detectorScore": "détecteur, score {score}"
   },
   "install": {
-    "button": "Installer l'application FRIPE",
-    "short": "Installer",
+    "button": "Installer l'application",
+    "short": "Installer l'app",
     "title": "Installer FRIPE",
     "lead": {
       "ios": "Sur iPhone et iPad, l'installation se fait depuis le menu Partager, en trois gestes.",

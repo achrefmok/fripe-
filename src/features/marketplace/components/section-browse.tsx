@@ -12,8 +12,8 @@ import { subcategoriesOf } from "@/features/catalog/category-scope";
 // Chaque rubrique a sa matière, comme les univers de la mode : denim pour la Marketplace,
 // garance pour le Vide-Dressing.
 const THEMES: Record<ListingSection, CSSProperties> = {
-  marketplace: { "--s-surface": "oklch(0.3 0.05 250)", "--s-ink": "oklch(0.96 0.015 85)" } as CSSProperties,
-  vide_dressing: { "--s-surface": "oklch(0.36 0.09 22)", "--s-ink": "oklch(0.96 0.015 85)" } as CSSProperties,
+  marketplace: { "--s-accent": "var(--section-market)" } as CSSProperties,
+  vide_dressing: { "--s-accent": "var(--section-vd)" } as CSSProperties,
 };
 
 export async function SectionBrowse({

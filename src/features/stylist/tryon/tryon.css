@@ -88,7 +88,7 @@
   accent-color: var(--harissa);
 }
 .vt-warning {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
 
@@ -237,7 +237,7 @@
   min-height: 36px;
   padding-inline: 10px;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--foreground);
 }
@@ -260,7 +260,7 @@
 }
 .vt-hint {
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
 .vt-pieces {
@@ -304,7 +304,7 @@
 }
 .vt-piece__meta {
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted-foreground);
   text-overflow: ellipsis;
   white-space: nowrap;

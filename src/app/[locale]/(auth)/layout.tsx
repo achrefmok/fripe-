@@ -13,11 +13,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-svh flex-col">
       <header className="luxe-header">
         <div className="mx-auto flex max-w-[1200px] items-center gap-1 px-[18px] py-2.5">
-          <BrandLink className="me-auto" />
+          <BrandLink className="luxe-brand me-auto" />
           <ThemeToggle />
         </div>
       </header>
-      <div className="zellige" aria-hidden="true" />
       <main id="contenu" className="mx-auto flex w-full max-w-[1200px] flex-1 flex-wrap gap-[18px] px-[18px] pt-[18px] pb-12">
         <div className="lx-authpanel" aria-hidden="true">
           <Image src={cover} alt="" fill priority placeholder="blur" sizes="(min-width: 768px) 50vw, 100vw" className="lx-authpanel__photo" />

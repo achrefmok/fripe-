@@ -31,10 +31,12 @@ describe("barre des rubriques", () => {
 
     // L'accueil n'a plus sa propre navigation des rubriques.
     expect(read("src/app/[locale]/(public)/page.tsx")).not.toContain("lx-segment");
-    // L'en-tête garde ses autres rubriques ; Mode, Marketplace et Vide-Dressing vivent dans la barre.
+    // L'en-tête porte les rubriques principales ; la barre des rubriques ne s'affiche
+    // que sur les pages de rubrique (catalogue, marketplace, vide-dressing).
     const header = read("src/components/layout/site-header.tsx");
     expect(header).toContain("<UniverseNav />");
-    expect(header).not.toMatch(/href: "\/(catalogue|marketplace|vide-dressing)"/);
+    const universeNav = read("src/components/layout/universe-nav.tsx");
+    expect(universeNav).toContain('const SHOWN_ON = ["/catalogue", "/marketplace", "/vide-dressing"]');
   });
 });
 

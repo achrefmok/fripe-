@@ -69,7 +69,7 @@ export function ListingThread({
         {messages.map((message) => (
           <li key={message.id} className={cn("listing-bubble", message.mine && "listing-bubble--mine")}>
             <p className="break-words whitespace-pre-line">{message.body}</p>
-            <time className="mt-1 block text-[0.7rem] opacity-70" dateTime={message.created_at}>
+            <time className="mt-1 block text-[13px] opacity-70" dateTime={message.created_at}>
               {message.mine ? `${t("you")} · ` : ""}
               {formatDateTime(message.created_at, locale)}
             </time>

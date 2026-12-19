@@ -44,7 +44,7 @@ export function ReviewForm({ orderItemId, title }: { orderItemId: string; title:
       }}
     >
       <fieldset>
-        <legend className="text-[0.8rem] font-semibold">{t("rateItem", { title })}</legend>
+        <legend className="text-[13px] font-semibold">{t("rateItem", { title })}</legend>
         <div className="mt-1 flex gap-1">
           {[1, 2, 3, 4, 5].map((value) => (
             <label key={value} className="flex size-11 cursor-pointer items-center justify-center">
@@ -67,7 +67,7 @@ export function ReviewForm({ orderItemId, title }: { orderItemId: string; title:
           ))}
         </div>
         {missingRating ? (
-          <p role="alert" className="pt-1 text-[0.8rem] font-medium text-destructive">{t("ratingRequired")}</p>
+          <p role="alert" className="pt-1 text-[13px] font-medium text-destructive">{t("ratingRequired")}</p>
         ) : null}
       </fieldset>
       <Field id={`comment-${orderItemId}`} label={t("comment")} optional>

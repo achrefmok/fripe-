@@ -76,7 +76,7 @@ export function LogoUploader({
 
   return (
     <div className="grid gap-2">
-      <p className="text-[0.8rem] font-semibold">{t("logo")}</p>
+      <p className="text-[13px] font-semibold">{t("logo")}</p>
       <div className="flex items-center gap-4">
         <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden bg-secondary">
           {logoUrl ? (
@@ -109,7 +109,7 @@ export function LogoUploader({
             <ImageUp />
             {t("logoChoose")}
           </Button>
-          <p className="mt-1 text-[0.8rem] text-muted-foreground">{t("logoHint")}</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">{t("logoHint")}</p>
         </div>
       </div>
       <FormError error={error} />

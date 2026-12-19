@@ -72,7 +72,7 @@ export function CatalogFiltersForm({
         className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 md:grid-cols-4"
       >
         <div>
-          <Label htmlFor="categorie" className="text-[0.8rem] font-semibold">{t("category")}</Label>
+          <Label htmlFor="categorie" className="text-[13px] font-semibold">{t("category")}</Label>
           <NativeSelect id="categorie" name="categorie" defaultValue={filters.categorie}>
             <option value="">{t("all")}</option>
             {categories.map((category) => (
@@ -81,7 +81,7 @@ export function CatalogFiltersForm({
           </NativeSelect>
         </div>
         <div>
-          <Label htmlFor="pour" className="text-[0.8rem] font-semibold">{audience("label")}</Label>
+          <Label htmlFor="pour" className="text-[13px] font-semibold">{audience("label")}</Label>
           <NativeSelect id="pour" name="pour" defaultValue={filters.pour ?? ""}>
             <option value="">{audience("all")}</option>
             {AUDIENCES.map((value) => (
@@ -90,15 +90,15 @@ export function CatalogFiltersForm({
           </NativeSelect>
         </div>
         <div>
-          <Label htmlFor="taille" className="text-[0.8rem] font-semibold">{t("size")}</Label>
+          <Label htmlFor="taille" className="text-[13px] font-semibold">{t("size")}</Label>
           <Input id="taille" name="taille" defaultValue={filters.taille} maxLength={20} />
         </div>
         <div>
-          <Label htmlFor="marque" className="text-[0.8rem] font-semibold">{t("brand")}</Label>
+          <Label htmlFor="marque" className="text-[13px] font-semibold">{t("brand")}</Label>
           <Input id="marque" name="marque" defaultValue={filters.marque} maxLength={60} />
         </div>
         <div>
-          <Label htmlFor="etat" className="text-[0.8rem] font-semibold">{t("condition")}</Label>
+          <Label htmlFor="etat" className="text-[13px] font-semibold">{t("condition")}</Label>
           <NativeSelect id="etat" name="etat" defaultValue={filters.etat ?? ""}>
             <option value="">{t("all")}</option>
             {CONDITIONS.map((condition) => (
@@ -107,7 +107,7 @@ export function CatalogFiltersForm({
           </NativeSelect>
         </div>
         <div>
-          <Label htmlFor="gouvernorat" className="text-[0.8rem] font-semibold">{t("governorate")}</Label>
+          <Label htmlFor="gouvernorat" className="text-[13px] font-semibold">{t("governorate")}</Label>
           <NativeSelect id="gouvernorat" name="gouvernorat" defaultValue={filters.gouvernorat}>
             <option value="">{t("all")}</option>
             {governorates.map((governorate) => (
@@ -116,15 +116,15 @@ export function CatalogFiltersForm({
           </NativeSelect>
         </div>
         <div>
-          <Label htmlFor="prixMin" className="text-[0.8rem] font-semibold">{t("priceMin")}</Label>
+          <Label htmlFor="prixMin" className="text-[13px] font-semibold">{t("priceMin")}</Label>
           <Input id="prixMin" name="prixMin" inputMode="decimal" defaultValue={filters.prixMin} />
         </div>
         <div>
-          <Label htmlFor="prixMax" className="text-[0.8rem] font-semibold">{t("priceMax")}</Label>
+          <Label htmlFor="prixMax" className="text-[13px] font-semibold">{t("priceMax")}</Label>
           <Input id="prixMax" name="prixMax" inputMode="decimal" defaultValue={filters.prixMax} />
         </div>
         <div>
-          <Label htmlFor="tri" className="text-[0.8rem] font-semibold">{t("sort")}</Label>
+          <Label htmlFor="tri" className="text-[13px] font-semibold">{t("sort")}</Label>
           <NativeSelect id="tri" name="tri" defaultValue={filters.tri}>
             <option value="recent">{t("sortRecent")}</option>
             <option value="popular">{t("sortPopular")}</option>

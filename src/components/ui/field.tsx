@@ -40,7 +40,7 @@ export function Field({ id, label, hint, optional, error, children }: FieldProps
 
   return (
     <div className="grid gap-0.5">
-      <Label htmlFor={id} className="text-[0.8rem] font-semibold">
+      <Label htmlFor={id} className="text-[13px] font-semibold">
         {label}
         {optional ? (
           <span className="font-normal text-muted-foreground"> · {common("optional")}</span>
@@ -48,11 +48,11 @@ export function Field({ id, label, hint, optional, error, children }: FieldProps
       </Label>
       {control}
       {message ? (
-        <p id={`${id}-error`} role="alert" className="pt-1 text-[0.8rem] font-medium text-destructive">
+        <p id={`${id}-error`} role="alert" className="pt-1 text-[13px] font-medium text-destructive">
           {message}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="pt-1 text-[0.8rem] text-muted-foreground">
+        <p id={`${id}-hint`} className="pt-1 text-[13px] text-muted-foreground">
           {hint}
         </p>
       ) : null}

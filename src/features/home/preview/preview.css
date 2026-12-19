@@ -37,7 +37,7 @@ html[dir="rtl"] .hp em {
 }
 .hp-btn--gold {
   background: var(--gold);
-  color: oklch(0.17 0.008 60);
+  color: var(--primary-foreground);
 }
 .hp-btn--ghost {
   border: 1px solid color-mix(in oklch, var(--night-ink) 30%, transparent);
@@ -78,7 +78,7 @@ html[dir="rtl"] .hp em {
   }
 }
 .hp-hero__kicker {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--gold);
@@ -318,7 +318,7 @@ html[dir="rtl"] .hp-head__title {
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
   background: var(--cream);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--foreground);
   transition: background-color 0.2s ease;
 }
@@ -443,7 +443,7 @@ html[dir="rtl"] .hp-head__title {
   font-weight: 500;
 }
 .hp-reel__price {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--gold);
 }
 
@@ -579,7 +579,7 @@ html[dir="rtl"] .hp-head__title {
   border-radius: 50%;
   background: var(--cream);
   color: var(--foreground);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .hp-door .hp-btn {

@@ -79,7 +79,7 @@ export function LiveRoom({ initialLive, initialComments, signedIn }: { initialLi
           </div>
 
           {diag ? (
-            <pre dir="ltr" className="absolute inset-x-2 bottom-2 z-30 max-h-[45%] overflow-auto rounded-md bg-black/80 p-2 text-[10px] leading-snug text-white">
+            <pre dir="ltr" className="absolute inset-x-2 bottom-2 z-30 max-h-[45%] overflow-auto rounded-md bg-black/80 p-2 text-[13px] leading-snug text-white">
               {`état : ${state}\n${trace.join("\n")}`}
             </pre>
           ) : null}

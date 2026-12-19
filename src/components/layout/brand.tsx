@@ -27,7 +27,7 @@ export function BrandLink({ className, onHarissa = false }: { className?: string
       <span
         dir="ltr"
         className={cn(
-          "ms-1.5 self-end pb-1 text-[10px] font-medium leading-none tracking-wide whitespace-nowrap md:text-[11px]",
+          "ms-1.5 self-end pb-1 text-[13px] font-medium leading-none tracking-wide whitespace-nowrap md:text-[13px]",
           onHarissa ? "text-ink/70" : "text-muted-foreground",
         )}
       >

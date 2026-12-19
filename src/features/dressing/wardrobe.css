@@ -241,7 +241,7 @@ html[dir="rtl"] .vw[data-depth="3d"] .vw-door--end {
   border-radius: 999px;
   background: var(--vd-paper);
   color: var(--vd-paper-ink);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .vw-empty {
@@ -281,7 +281,7 @@ html[dir="rtl"] .vw[data-depth="3d"] .vw-door--end {
   justify-content: space-between;
 }
 .vw-panel__kicker {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -329,7 +329,7 @@ html[dir="rtl"] .vw-panel__kicker {
 }
 .vw-panel__reserved {
   margin-top: 4px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--harissa);
 }
@@ -411,7 +411,7 @@ html[dir="rtl"] .vw-panel__kicker {
   color: var(--background);
 }
 .vw-tab__count {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   opacity: 0.7;
 }
 

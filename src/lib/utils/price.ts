@@ -17,8 +17,11 @@ export function millimesToInput(millimes: number | null | undefined) {
   return fraction ? `${whole},${String(fraction).padStart(3, "0").replace(/0+$/, "")}` : String(whole);
 }
 
+// Un prix entier s'affiche sans décimales (« 3 د.ت »). Chiffres occidentaux et milliers séparés
+// par une espace dans les deux langues : en ar-TN, « 1.234 » se lirait comme 1,234 dinar.
 export function formatPrice(millimes: number, locale: string) {
-  const amount = new Intl.NumberFormat(locale === "ar" ? "ar-TN" : "fr-TN", {
+  const amount = new Intl.NumberFormat("fr-TN", {
+    numberingSystem: "latn",
     minimumFractionDigits: millimes % 1000 ? 3 : 0,
     maximumFractionDigits: 3,
   }).format(millimes / 1000);

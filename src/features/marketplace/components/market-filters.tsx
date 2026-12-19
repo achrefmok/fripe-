@@ -99,7 +99,7 @@ export function MarketFiltersBar({
             <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-x-4 gap-y-4 overflow-y-auto px-4 pb-4 md:grid-cols-3 md:px-6">
               {subcategories.length ? (
                 <div className="col-span-2 md:col-span-3">
-                  <Label htmlFor="f-categorie" className="text-[0.8rem] font-semibold">{t("category")}</Label>
+                  <Label htmlFor="f-categorie" className="text-[13px] font-semibold">{t("category")}</Label>
                   <NativeSelect id="f-categorie" name="categorie" defaultValue={filters.categorie}>
                     {subcategories.map((category) => (
                       <option key={category.value} value={category.value}>{label(category)}</option>
@@ -112,7 +112,7 @@ export function MarketFiltersBar({
 
               {attributes.map((attribute) => (
                 <div key={attribute.key}>
-                  <Label htmlFor={`f-a-${attribute.key}`} className="text-[0.8rem] font-semibold">
+                  <Label htmlFor={`f-a-${attribute.key}`} className="text-[13px] font-semibold">
                     {locale === "ar" ? attribute.labelAr : attribute.labelFr}
                   </Label>
                   {attribute.kind === "choice" ? (
@@ -130,7 +130,7 @@ export function MarketFiltersBar({
 
               {section === "vide_dressing" ? (
                 <fieldset className="col-span-2 md:col-span-3">
-                  <legend className="text-[0.8rem] font-semibold">{audience("label")}</legend>
+                  <legend className="text-[13px] font-semibold">{audience("label")}</legend>
                   <div className="mt-1 flex flex-wrap gap-2">
                     {(["", ...AUDIENCES] as const).map((value) => (
                       <label key={value || "tous"} className="market-chip">
@@ -145,7 +145,7 @@ export function MarketFiltersBar({
               ) : null}
 
               <div>
-                <Label htmlFor="f-etat" className="text-[0.8rem] font-semibold">{t("condition")}</Label>
+                <Label htmlFor="f-etat" className="text-[13px] font-semibold">{t("condition")}</Label>
                 <NativeSelect id="f-etat" name="etat" defaultValue={filters.etat ?? ""}>
                   <option value="">{t("all")}</option>
                   {CONDITIONS.map((condition) => (
@@ -155,7 +155,7 @@ export function MarketFiltersBar({
               </div>
 
               <div>
-                <Label htmlFor="f-gouvernorat" className="text-[0.8rem] font-semibold">{t("governorate")}</Label>
+                <Label htmlFor="f-gouvernorat" className="text-[13px] font-semibold">{t("governorate")}</Label>
                 <NativeSelect id="f-gouvernorat" name="gouvernorat" defaultValue={filters.gouvernorat}>
                   <option value="">{t("all")}</option>
                   {governorates.map((governorate) => (
@@ -165,17 +165,17 @@ export function MarketFiltersBar({
               </div>
 
               <div>
-                <Label htmlFor="f-prixMin" className="text-[0.8rem] font-semibold">{t("priceMin")}</Label>
+                <Label htmlFor="f-prixMin" className="text-[13px] font-semibold">{t("priceMin")}</Label>
                 <Input id="f-prixMin" name="prixMin" inputMode="decimal" defaultValue={filters.prixMin} />
               </div>
               <div>
-                <Label htmlFor="f-prixMax" className="text-[0.8rem] font-semibold">{t("priceMax")}</Label>
+                <Label htmlFor="f-prixMax" className="text-[13px] font-semibold">{t("priceMax")}</Label>
                 <Input id="f-prixMax" name="prixMax" inputMode="decimal" defaultValue={filters.prixMax} />
               </div>
 
               {section === "marketplace" ? (
                 <fieldset className="col-span-2 md:col-span-1">
-                  <legend className="text-[0.8rem] font-semibold">{t("seller")}</legend>
+                  <legend className="text-[13px] font-semibold">{t("seller")}</legend>
                   <div className="mt-1 flex gap-2">
                     {[
                       ["", t("sellerAll")],
@@ -192,7 +192,7 @@ export function MarketFiltersBar({
               ) : null}
 
               <div className={section === "marketplace" ? "col-span-2 md:col-span-2" : "col-span-2 md:col-span-1"}>
-                <Label htmlFor="f-tri" className="text-[0.8rem] font-semibold">{t("sort")}</Label>
+                <Label htmlFor="f-tri" className="text-[13px] font-semibold">{t("sort")}</Label>
                 <NativeSelect id="f-tri" name="tri" defaultValue={filters.tri}>
                   <option value="recent">{t("sortRecent")}</option>
                   <option value="price_asc">{t("sortPriceAsc")}</option>

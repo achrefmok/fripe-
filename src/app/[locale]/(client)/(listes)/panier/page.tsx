@@ -33,19 +33,34 @@ export default async function CartPage() {
           <div className="mt-4">
             <CartList items={items} />
           </div>
-          {/* Le récapitulatif à l'encre : le total en or, le paiement à la livraison. */}
-          <aside className="lx-summary mt-5">
-            <span className="font-display text-2xl">{t("summary")}</span>
-            <span className="flex justify-between border-t border-current/30 pt-3 text-sm opacity-85">
-              <span>{t("payment")}</span>
-              <span>{t("paymentOnDelivery")}</span>
-            </span>
-            <span className="flex items-baseline justify-between">
-              <span className="text-sm">{t("subtotal")}</span>
-              <span className="font-display text-[30px] text-gold">{formatPrice(subtotal, locale)}</span>
-            </span>
+          {/* Le récapitulatif : sous-total, livraison calculée à la commande, total, puis un seul bouton plein. */}
+          <aside className="lx-summary mt-5" aria-labelledby="cart-summary">
+            <h2 id="cart-summary" className="font-display text-2xl">{t("summary")}</h2>
+            <dl className="grid gap-2.5 border-t pt-3 text-[15px]">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">{t("subtotal")}</dt>
+                <dd className="font-semibold">{formatPrice(subtotal, locale)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">{t("delivery")}</dt>
+                <dd>{t("deliveryLater")}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">{t("payment")}</dt>
+                <dd>{t("paymentOnDelivery")}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-t pt-3">
+                <dt className="font-semibold">{t("total")}</dt>
+                <dd className="text-end">
+                  <span className="font-display text-[30px] leading-none">{formatPrice(subtotal, locale)}</span>{" "}
+                  <span className="text-sm text-muted-foreground">{t("plusDelivery")}</span>
+                </dd>
+              </div>
+            </dl>
             {purchasable.length ? (
-              <Link href="/commande" className="lx-summary__go">{t("checkout")}</Link>
+              <Button asChild size="lg" className="w-full">
+                <Link href="/commande">{t("checkout")}</Link>
+              </Button>
             ) : null}
           </aside>
         </>

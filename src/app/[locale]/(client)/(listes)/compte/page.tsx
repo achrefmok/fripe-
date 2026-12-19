@@ -100,10 +100,10 @@ export default async function AccountPage() {
 
         {viewer.shopCount ? (
           <Link href="/vendeur" className="lx-sellercard mt-4">
-            <span className="luxe-kicker text-gold">{t("sellerKicker")}</span>
+            <span className="luxe-kicker">{t("sellerKicker")}</span>
             <span className="font-display text-[28px] leading-tight">{t("sellLink")}</span>
             <span className="text-sm opacity-80">{t("sellHint", { count: viewer.shopCount })}</span>
-            <span className="mt-3 font-semibold text-gold">{t("open")} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span></span>
+            <span className="mt-3 font-semibold underline underline-offset-4">{t("open")} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span></span>
           </Link>
         ) : (
           rows([{ href: "/vendeur", label: t("openShop"), hint: market("sellShopBody") }])

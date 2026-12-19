@@ -83,7 +83,7 @@ export function VideoUploader({ shopId, label }: { shopId: string; label?: strin
         </Button>
         {step ? <span role="status" className="text-sm text-muted-foreground">{step}</span> : null}
       </div>
-      <p className="text-[0.8rem] text-muted-foreground">{t("limits")}</p>
+      <p className="text-[13px] text-muted-foreground">{t("limits")}</p>
       <FormError error={error} />
     </div>
   );

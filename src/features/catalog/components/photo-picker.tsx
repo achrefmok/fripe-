@@ -68,7 +68,7 @@ export function PhotoPicker({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.url} alt="" className="size-full object-cover" />
               {index === 0 ? (
-                <span className="absolute inset-s-1.5 top-1.5 rounded-full bg-foreground px-2 py-0.5 text-[0.65rem] font-semibold text-background">
+                <span className="absolute inset-s-1.5 top-1.5 rounded-full bg-foreground px-2 py-0.5 text-[13px] font-semibold text-background">
                   {p("cover")}
                 </span>
               ) : null}
@@ -145,7 +145,7 @@ export function PhotoPicker({
           {p("fromGallery")}
         </Button>
       </div>
-      <p className="text-[0.8rem] text-muted-foreground">
+      <p className="text-[13px] text-muted-foreground">
         {p("photosCount", { count: photos.length, max: MAX_PRODUCT_PHOTOS })} · {p("photosOrder")}
       </p>
     </div>

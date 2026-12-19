@@ -197,7 +197,7 @@ export function AlertForm({
         />
       </Field>
       <fieldset>
-        <legend className="text-[0.8rem] font-semibold">{t("alertCategories")}</legend>
+        <legend className="text-[13px] font-semibold">{t("alertCategories")}</legend>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           {categories.map((category) => (
             <label key={category.id} className="flex items-center gap-2 text-sm">
@@ -214,7 +214,7 @@ export function AlertForm({
       </fieldset>
       {followedShops.length ? (
         <fieldset>
-          <legend className="text-[0.8rem] font-semibold">{t("alertShops")}</legend>
+          <legend className="text-[13px] font-semibold">{t("alertShops")}</legend>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
             {followedShops.map((shop) => (
               <label key={shop.id} className="flex items-center gap-2 text-sm">

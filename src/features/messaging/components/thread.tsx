@@ -151,7 +151,7 @@ export function Thread({
               </Link>
             ) : null}
             <p className="whitespace-pre-line [overflow-wrap:anywhere]">{message.body}</p>
-            <p className="mt-0.5 text-[0.7rem] opacity-70">{formatDateTime(message.created_at, locale)}</p>
+            <p className="mt-0.5 text-[13px] opacity-70">{formatDateTime(message.created_at, locale)}</p>
           </li>
         ))}
       </ol>

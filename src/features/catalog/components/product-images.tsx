@@ -57,7 +57,7 @@ export function ProductImages({
 
   return (
     <div className="grid gap-2">
-      <p className="text-[0.8rem] font-semibold">{t("photos")}</p>
+      <p className="text-[13px] font-semibold">{t("photos")}</p>
       <ul className="flex flex-wrap gap-2">
         {images.map((image) => (
           <li key={image.id} className="relative size-24 overflow-hidden bg-secondary">
@@ -114,7 +114,7 @@ export function ProductImages({
           </span>
         ) : null}
       </div>
-      <p className="text-[0.8rem] text-muted-foreground">{t("photosHint")}</p>
+      <p className="text-[13px] text-muted-foreground">{t("photosHint")}</p>
       <FormError error={error} />
     </div>
   );

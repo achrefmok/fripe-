@@ -102,7 +102,7 @@ export function LiveForm({ shopId, live, candidates }: { shopId: string; live?: 
       )}
 
       <fieldset className="min-w-0">
-        <legend className="text-[0.8rem] font-semibold">{t("fieldProducts")}</legend>
+        <legend className="text-[13px] font-semibold">{t("fieldProducts")}</legend>
         <p className="mt-0.5 text-xs text-muted-foreground">{t("fieldProductsHint", { count: selected.length })}</p>
         {options.length ? (
           <ul className="live-picker">

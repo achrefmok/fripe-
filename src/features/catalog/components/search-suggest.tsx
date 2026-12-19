@@ -150,7 +150,7 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
         <div id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-[14px] border border-border bg-popover text-popover-foreground shadow-lg">
           {groups.map((group) => (
             <div key={group.title} role="group" aria-label={group.title} className="py-1">
-              <div className="flex items-center justify-between px-3 pt-1.5 pb-1 text-[0.72rem] font-semibold tracking-wide text-muted-foreground uppercase rtl:tracking-normal">
+              <div className="flex items-center justify-between px-3 pt-1.5 pb-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase rtl:tracking-normal">
                 <span>{group.title}</span>
                 {group.options[0]?.kind === "recent" ? (
                   <button

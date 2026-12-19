@@ -8,7 +8,7 @@
   --sl-gold: #d39b3f;
   /* polices attendues par l'étal, la دورة et la mascotte */
   --fx-lalezar: var(--font-souk-title);
-  --fx-amiri: var(--font-souk-body);
+  --fx-amiri: var(--font-cairo);
   --fx-ruqaa: var(--font-souk-script);
   overflow-x: clip;
   background:
@@ -20,7 +20,7 @@
     radial-gradient(rgba(46, 28, 16, 0.04) 1px, transparent 1px) 0 0 / 6px 6px,
     linear-gradient(180deg, #f3e7d3 0, #efe0c6 30%, #ead8bc 62%, #e6d2b2 100%);
   color: var(--sl-ink);
-  font-family: var(--font-souk-body), serif;
+  font-family: var(--font-cairo), serif;
   font-size: 18px;
   line-height: 1.6;
 }

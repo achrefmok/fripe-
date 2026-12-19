@@ -108,7 +108,7 @@ export function ListingPhotos({
           </span>
         ) : null}
       </div>
-      <p className="text-[0.8rem] text-muted-foreground">{t("photosHint")}</p>
+      <p className="text-[13px] text-muted-foreground">{t("photosHint")}</p>
       <FormError error={error} />
     </section>
   );

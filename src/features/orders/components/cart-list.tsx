@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useTransition } from "react";
@@ -45,12 +46,14 @@ export function CartList({ items }: { items: CartItem[] }) {
               <p className="text-sm font-medium">{t("reservedByYou")}</p>
             ) : null}
           </div>
-          <div className="text-end">
+          <div className="flex flex-col items-end gap-1">
             <p className="font-display text-lg">{formatPrice(item.priceMillimes, locale)}</p>
             <button
               type="button"
               disabled={pending}
-              className="text-sm underline underline-offset-4"
+              aria-label={t("removeItem", { title: item.title })}
+              title={t("remove")}
+              className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
               onClick={() =>
                 startTransition(async () => {
                   await removeFromCart(item.id);
@@ -58,7 +61,7 @@ export function CartList({ items }: { items: CartItem[] }) {
                 })
               }
             >
-              {t("remove")}
+              <Trash2 className="size-5" aria-hidden="true" />
             </button>
           </div>
         </li>

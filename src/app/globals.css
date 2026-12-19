@@ -40,88 +40,122 @@
   --font-wordmark: var(--font-wordmark);
   --font-heading: var(--font-title);
 
+  --color-success: var(--success);
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-xl: 16px;
   --radius-2xl: 24px;
-  --radius-3xl: 28px;
-  --radius-4xl: 32px;
+  --radius-3xl: 24px;
+  --radius-4xl: 24px;
+
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+  --shadow-lg: var(--shadow-3);
+
+  /* Aucun texte sous 13 px : text-xs vaut 13 px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
 
   --shadow-tag: 0 10px 24px -12px oklch(0.2 0.04 40 / 0.45);
 }
 
 :root {
+  /*
+   * Friptex : jeux de couleurs uniques (source de vérité). Sombre par défaut, crème chaude en clair.
+   * --harissa = accent terracotta, --gold = primaire (CTA, texte foncé dessus),
+   * --goldink = la teinte primaire lisible en texte sur le fond.
+   */
   color-scheme: light;
-  --paper: oklch(0.975 0.008 85);
-  --ink: oklch(0.17 0.008 60);
-  --harissa: oklch(0.56 0.13 40);
-  --harissa-ink: oklch(0.96 0.015 85);
-  --thread: oklch(0.17 0.008 60);
-  --kraft: oklch(0.74 0.1 80);
-  --gold: oklch(0.74 0.1 80);
-  --goldink: oklch(0.5 0.09 72);
-  --cream: oklch(0.94 0.02 82);
-  --surface: oklch(0.995 0.004 85);
-  --glass: oklch(0.975 0.008 85 / 0.88);
-  --night: oklch(0.16 0.01 55);
-  --night-ink: oklch(0.96 0.015 85);
+  --fx-bg: #fbf4ea;
+  --fx-surface: #fffdf9;
+  --fx-border: #e3d3bd;
+  --fx-text: #2e1c10;
+  --fx-text-muted: #6b5744;
+  --fx-primary: #e8963f;
+  --fx-primary-ink: #2e1c10;
+  --fx-accent: #a63d30;
+  --fx-accent-ink: #fffdf9;
+  --fx-success: #5c7f48;
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--surface);
-  --card-foreground: var(--ink);
-  --popover: var(--surface);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: oklch(0.96 0.015 85);
+  --paper: #fbf4ea;
+  --ink: #2e1c10;
+  --harissa: var(--fx-accent);
+  --harissa-ink: var(--fx-accent-ink);
+  --thread: var(--fx-text);
+  --kraft: #d9bf94;
+  --gold: var(--fx-primary);
+  --goldink: #8a5a24;
+  --cream: #f3e7d3;
+  --surface: var(--fx-surface);
+  --glass: rgb(255 253 249 / 0.95);
+  --night: #241610;
+  --night-ink: #f6ebdd;
+  --success: var(--fx-success);
+  --section-market: #5b7a99;
+  --section-vd: var(--harissa);
+
+  --background: var(--fx-bg);
+  --foreground: var(--fx-text);
+  --card: var(--fx-surface);
+  --card-foreground: var(--fx-text);
+  --popover: var(--fx-surface);
+  --popover-foreground: var(--fx-text);
+  --primary: var(--fx-primary);
+  --primary-foreground: var(--fx-primary-ink);
   --secondary: var(--cream);
-  --secondary-foreground: var(--ink);
+  --secondary-foreground: var(--fx-text);
   --muted: var(--cream);
-  --muted-foreground: oklch(0.47 0.015 60);
+  --muted-foreground: var(--fx-text-muted);
   --accent: var(--cream);
-  --accent-foreground: var(--ink);
-  --destructive: oklch(0.5 0.17 28);
-  --border: oklch(0.17 0.008 60 / 0.12);
-  --input: oklch(0.17 0.008 60 / 0.5);
-  --ring: var(--gold);
-  --radius-card: 18px;
+  --accent-foreground: var(--fx-text);
+  --destructive: #a8321c;
+  --border: var(--fx-border);
+  --input: #bfa88c;
+  --ring: var(--fx-primary);
+
+  /* Échelles : rayons 12/16/24, une ombre par niveau, espacements de 4 px. */
+  --radius-s: 12px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-card: var(--radius-m);
+  --shadow-1: 0 1px 2px rgb(46 28 16 / 0.08);
+  --shadow-2: 0 8px 20px -10px rgb(46 28 16 / 0.3);
+  --shadow-3: 0 18px 40px -18px rgb(46 28 16 / 0.45);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 }
 
 .dark {
   color-scheme: dark;
-  --paper: oklch(0.95 0.015 85);
-  --ink: oklch(0.14 0.006 60);
-  --harissa: oklch(0.68 0.13 42);
-  --harissa-ink: oklch(0.14 0.006 60);
-  --thread: oklch(0.95 0.015 85);
-  --kraft: oklch(0.78 0.1 82);
-  --gold: oklch(0.78 0.1 82);
-  --goldink: oklch(0.8 0.1 82);
-  --cream: oklch(0.23 0.01 60);
-  --surface: oklch(0.19 0.008 60);
-  --glass: oklch(0.14 0.006 60 / 0.86);
-  --night: oklch(0.11 0.006 55);
-  --night-ink: oklch(0.96 0.015 85);
+  --fx-bg: #241610;
+  --fx-surface: #33211a;
+  --fx-border: #4a3328;
+  --fx-text: #f6ebdd;
+  --fx-text-muted: #cdb8a0;
+  --fx-primary: #f2a65a;
+  --fx-primary-ink: #241610;
+  --fx-accent: #b8473a;
+  --fx-accent-ink: #f6ebdd;
+  --fx-success: #7fa06b;
 
-  --background: oklch(0.14 0.006 60);
-  --foreground: oklch(0.95 0.015 85);
-  --card: var(--surface);
-  --card-foreground: oklch(0.95 0.015 85);
-  --popover: var(--surface);
-  --popover-foreground: oklch(0.95 0.015 85);
-  --primary: oklch(0.95 0.015 85);
-  --primary-foreground: oklch(0.14 0.006 60);
-  --secondary: var(--cream);
-  --secondary-foreground: oklch(0.95 0.015 85);
-  --muted: var(--cream);
-  --muted-foreground: oklch(0.72 0.015 80);
-  --accent: var(--cream);
-  --accent-foreground: oklch(0.95 0.015 85);
-  --destructive: oklch(0.7 0.15 28);
-  --border: oklch(0.95 0.015 85 / 0.14);
-  --input: oklch(0.95 0.015 85 / 0.45);
-  --ring: var(--gold);
+  --ink: #241610;
+  --kraft: #cdb8a0;
+  --goldink: var(--fx-primary);
+  --cream: #3d2a20;
+  --glass: rgb(51 33 26 / 0.95);
+  --input: #6b4e3f;
+  --destructive: #ff8a6a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 8px 20px -10px rgb(0 0 0 / 0.55);
+  --shadow-3: 0 18px 40px -18px rgb(0 0 0 / 0.7);
 }
 
 @layer base {
@@ -130,26 +164,38 @@
   }
 
 
+  /* Cairo pour lire (15-16 px), Lalezar pour les titres seulement. */
   html {
-    --font-body: var(--font-hanken);
-    --font-title: var(--font-wordmark);
+    --font-body: var(--font-cairo);
+    --font-title: var(--font-souk-title);
     @apply font-sans;
     scrollbar-color: color-mix(in oklch, var(--foreground) 35%, transparent) transparent;
     -webkit-tap-highlight-color: transparent;
   }
 
-  html[dir="rtl"] {
-    --font-body: var(--font-arabic);
-    --font-title: var(--font-arabic);
-  }
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
     overflow-wrap: anywhere;
   }
 
+  /* Remplissage automatique du navigateur : mêmes couleurs que les champs. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
+    box-shadow: 0 0 0 1000px var(--card) inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+
   ::selection {
-    background: oklch(0.78 0.1 82 / 0.4);
+    background: color-mix(in srgb, var(--gold) 40%, transparent);
     color: inherit;
   }
 
@@ -226,7 +272,7 @@
     height: 1.5rem;
     padding-inline: 0.65rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -383,13 +429,13 @@
   .shop-mark[data-size="xs"] {
     width: 1.25rem;
     height: 1.25rem;
-    font-size: 0.55rem;
+    font-size: 0.8125rem;
   }
 
   .shop-mark[data-size="sm"] {
     width: 2rem;
     height: 2rem;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
   }
 
   .shop-mark[data-size="lg"] {
@@ -432,7 +478,7 @@
     height: 1.35rem;
     border-radius: 999px;
     background: var(--secondary);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .studio-steps li.is-done,
@@ -444,7 +490,7 @@
   .studio-steps li[aria-current="step"] > span,
   .studio-steps li.is-done > span {
     background: var(--harissa);
-    color: oklch(0.97 0.012 85);
+    color: var(--harissa-ink);
   }
 
   .studio-screen {
@@ -540,7 +586,7 @@
     border: 4px solid var(--foreground);
     border-radius: 999px;
     background: var(--harissa);
-    color: oklch(0.97 0.012 85);
+    color: var(--harissa-ink);
     transition: transform 0.15s ease;
   }
 
@@ -843,13 +889,13 @@
     width: 1.5rem;
     height: 1.5rem;
     border-radius: 999px;
-    color: oklch(0.97 0.012 85);
+    color: var(--harissa-ink);
     background: var(--harissa);
   }
 
   .arrival-pick__title {
     overflow: hidden;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -916,9 +962,12 @@
 
 /* Marketplace et Vide-Dressing : chaque rubrique porte sa matière, comme les univers de la mode. */
 @layer components {
+  /* La couleur de rubrique n'est plus qu'un filet d'accent : le bandeau reste aux jetons. */
   .section-band {
-    color: var(--s-ink);
-    background: var(--s-surface);
+    color: var(--card-foreground);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-inline-start: 6px solid var(--s-accent, var(--gold));
   }
 
   .section-band__title {
@@ -939,8 +988,8 @@
     gap: 0.4rem;
     padding-inline: 1.1rem;
     border-radius: var(--radius-card);
-    color: var(--s-surface);
-    background: var(--s-ink);
+    color: var(--primary-foreground);
+    background: var(--primary);
     font-weight: 700;
     white-space: nowrap;
     touch-action: manipulation;
@@ -967,8 +1016,9 @@
   }
 
   .section-chip[aria-current="page"] {
-    color: var(--s-surface);
-    background: var(--s-ink);
+    border-color: var(--foreground);
+    color: var(--background);
+    background: var(--foreground);
   }
 
   .market-count {
@@ -980,7 +1030,7 @@
     border-radius: 999px;
     color: var(--harissa-ink);
     background: var(--harissa);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
   }
 
@@ -1180,7 +1230,7 @@
   }
 
   .tracking__label {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.2;
     color: var(--muted-foreground);
@@ -1258,14 +1308,6 @@
 
 /* Friptex Luxe : le cadre commun */
 @layer components {
-  .font-display {
-    font-weight: 500 !important;
-    letter-spacing: -0.01em;
-  }
-
-  html[dir="rtl"] .font-display {
-    letter-spacing: 0;
-  }
 
   .luxe-header {
     position: sticky;
@@ -1307,7 +1349,7 @@
   @media (max-width: 359px) {
     .luxe-universes__item {
       padding-inline: 8px;
-      font-size: 12px;
+      font-size: 13px;
     }
   }
 
@@ -1434,7 +1476,7 @@
     justify-content: center;
     gap: 3px;
     color: var(--muted-foreground);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.03em;
   }
@@ -1448,7 +1490,7 @@
     height: 42px;
     margin-top: -14px;
     border-radius: 999px;
-    color: oklch(0.17 0.008 60);
+    color: var(--primary-foreground);
     background: var(--gold);
     box-shadow: 0 6px 16px -8px oklch(0.5 0.09 72 / 0.8);
   }
@@ -1468,7 +1510,7 @@
 
   /* Le kicker : petite capitale espacée, en or, au-dessus des grands titres. */
   .luxe-kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -1547,7 +1589,7 @@
     border-radius: 999px;
     color: var(--background);
     background: var(--foreground);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -1689,7 +1731,7 @@
   }
 
   .lx-hero__kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
@@ -1897,7 +1939,7 @@
 
   .arch__name {
     margin-top: -4px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.06em;
     white-space: nowrap;
@@ -2099,9 +2141,9 @@
     align-self: flex-start;
     padding: 5px 10px;
     border-radius: 999px;
-    color: oklch(0.96 0.015 85);
+    color: var(--harissa-ink);
     background: var(--harissa);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -2286,7 +2328,7 @@
   .lx-story__label {
     max-width: 74px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -2330,9 +2372,9 @@
     inset-inline-end: 8px;
     padding: 5px 10px;
     border-radius: 999px;
-    color: oklch(0.96 0.015 85);
+    color: var(--harissa-ink);
     background: var(--harissa);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.06em;
     rotate: 8deg;
@@ -2420,7 +2462,7 @@
     gap: 6px;
     padding: 9px 12px;
     color: oklch(0.17 0.008 60);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
   }
 
@@ -2587,7 +2629,7 @@
   }
 
   .lx-section__kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -2756,7 +2798,7 @@
   }
 
   .lx-band__kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -2857,9 +2899,9 @@
     z-index: 2;
     padding: 6px 12px;
     border-radius: 999px;
-    color: oklch(0.17 0.008 60);
+    color: var(--primary-foreground);
     background: var(--gold);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     rotate: -8deg;
     pointer-events: none;
@@ -2919,14 +2961,15 @@
   }
 
   .lx-flip__key {
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
 
   .lx-flip__face--back .lx-flip__key {
-    color: var(--gold);
+    color: var(--primary-foreground);
+    font-weight: 700;
   }
 
   .lx-flip__value {
@@ -2937,7 +2980,7 @@
   .lx-flip__hint {
     margin-top: auto;
     align-self: flex-end;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--goldink);
   }
 
@@ -3005,11 +3048,11 @@
   }
 
   .section-band__kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: oklch(0.78 0.1 82);
+    color: var(--goldink);
   }
 
   .section-band__title {
@@ -3051,31 +3094,19 @@
 
 /* Friptex Luxe : panier, vendre, compte, connexion, cabine, portant */
 @layer components {
+  /* Récapitulatif du panier : une carte de surface, texte aux jetons (lisible clair et sombre). */
   .lx-summary {
     display: flex;
     flex-direction: column;
     gap: 14px;
     padding: 24px;
-    border-radius: 24px;
-    color: var(--primary-foreground);
-    background: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    color: var(--card-foreground);
+    background: var(--card);
+    box-shadow: var(--shadow-2);
   }
 
-  .lx-summary__go {
-    display: grid;
-    place-items: center;
-    height: 54px;
-    border-radius: 999px;
-    color: oklch(0.17 0.008 60);
-    background: var(--gold);
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  .lx-summary__go:hover {
-    color: oklch(0.17 0.008 60);
-    filter: brightness(1.05);
-  }
 
   /* Vendre : trois étiquettes pendues à la tringle */
   .lx-sell-rod {
@@ -3407,7 +3438,7 @@
     border-radius: 999px;
     color: var(--foreground);
     background: var(--surface);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -3578,7 +3609,7 @@
     border-radius: 4px 4px 6px 6px;
     color: var(--foreground);
     background: var(--surface);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
     clip-path: polygon(25% 0, 75% 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
@@ -3700,7 +3731,7 @@
   }
 
   .lx-runway__kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
@@ -3801,8 +3832,8 @@
     display: flex;
     height: 100%;
     flex-direction: column;
-    color: var(--night-ink);
-    background: oklch(0.12 0.008 55);
+    color: var(--foreground);
+    background: var(--background);
   }
 
   .walk-stage__head {
@@ -3921,7 +3952,7 @@
 
   .walk-kicker {
     margin: 0 0 8px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -3951,7 +3982,7 @@
     height: 30px;
     padding: 0 12px;
     border: 0;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: oklch(0.17 0.008 60);
     background: var(--night-ink);
@@ -4494,7 +4525,7 @@
   }
 
   .lx-footer__title {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -4881,7 +4912,7 @@
   }
 
   .lx-mirror__kicker {
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -4889,7 +4920,7 @@
   }
 
   :lang(ar) .lx-mirror__kicker {
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0;
   }
 }
@@ -5017,7 +5048,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -5125,7 +5156,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 20px;
-    font-size: 12.5px;
+    font-size: 13px;
     opacity: 0.85;
   }
 
@@ -5176,7 +5207,7 @@
   .vd-wardrobe__sign {
     overflow: hidden;
     padding-inline: 4px;
-    font-size: 9px;
+    font-size: 13px;
     letter-spacing: 0.28em;
     text-overflow: ellipsis;
     text-transform: uppercase;
@@ -5185,7 +5216,7 @@
   }
 
   :lang(ar) .vd-wardrobe__sign {
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0;
   }
 
@@ -5262,7 +5293,7 @@
     border-radius: 999px;
     color: var(--vd-paper-ink);
     background: var(--vd-paper);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -5422,7 +5453,7 @@
 
   .vd-chip__count {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
     opacity: 0.65;
   }
@@ -5503,7 +5534,7 @@
   }
 
   .vd-explore__row dt {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -5588,7 +5619,7 @@
     max-width: 100%;
     margin-top: -6px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 13px;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--muted-foreground);
@@ -5651,14 +5682,14 @@
   }
 
   .vd-mood__kicker {
-    font-size: 10.5px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
   }
 
   :lang(ar) .vd-mood__kicker {
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0;
   }
 
@@ -5831,7 +5862,7 @@
   }
 
   .vd-placeholder__label {
-    font-size: 10px;
+    font-size: 13px;
     letter-spacing: 0.26em;
     text-transform: uppercase;
   }
@@ -5853,7 +5884,7 @@
     align-items: center;
     padding: 0 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     pointer-events: none;
   }
@@ -5923,7 +5954,7 @@
   .vd-card__brand {
     min-width: 0;
     overflow: hidden;
-    font-size: 10.5px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-overflow: ellipsis;
@@ -5933,7 +5964,7 @@
   }
 
   :lang(ar) .vd-card__brand {
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0;
   }
 
@@ -5946,7 +5977,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 13px;
     color: var(--muted-foreground);
   }
 
@@ -5971,7 +6002,7 @@
     align-items: center;
     gap: 6px;
     align-self: flex-start;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted-foreground);
     transition: color 0.2s ease;
   }
@@ -6027,7 +6058,7 @@
   .vd-avatar--xs {
     width: 22px;
     height: 22px;
-    font-size: 9px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -6311,7 +6342,7 @@
     border-radius: 999px;
     color: var(--vd-paper-ink);
     background: oklch(0.97 0.012 85 / 0.94);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -6407,7 +6438,7 @@
   }
 
   .vd-lot__kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -6589,7 +6620,7 @@
   }
 
   .vd-lot__note {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.55;
     opacity: 0.68;
   }
@@ -7025,7 +7056,7 @@
   }
 
   .vd-crush__hint {
-    font-size: 12px;
+    font-size: 13px;
     text-align: center;
     color: var(--muted-foreground);
   }
@@ -7522,7 +7553,7 @@
     min-height: 4.25rem;
     padding: 0.5rem 0.2rem;
     border-radius: 18px;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.2;
   }
@@ -7539,7 +7570,7 @@
     border-radius: 999px;
     color: var(--harissa-ink);
     background: var(--harissa);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -7628,7 +7659,7 @@
     padding: 2px 10px;
     border-radius: 999px;
     background: var(--cream);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -7973,7 +8004,7 @@
    le fil), un studio clair et lisible pour la boutique. */
 @layer components {
   .live-kicker {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -7995,7 +8026,7 @@
     border-radius: 999px;
     color: oklch(0.98 0.01 85);
     background: oklch(0.55 0.2 27);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -8003,7 +8034,7 @@
   }
 
   :lang(ar) .live-badge {
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0;
   }
 
@@ -8025,7 +8056,7 @@
     border-radius: 999px;
     color: oklch(0.96 0.015 85);
     background: oklch(0.1 0.006 55 / 0.62);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -8307,7 +8338,7 @@
   }
 
   .live-piece__flag {
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -8315,7 +8346,7 @@
   }
 
   :lang(ar) .live-piece__flag {
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: 0;
   }
 
@@ -8366,7 +8397,7 @@
 
   .live-chat__flag {
     margin-inline-start: 8px;
-    font-size: 11px;
+    font-size: 13px;
     font-style: italic;
   }
 
@@ -8608,7 +8639,7 @@
     border-radius: 999px;
     color: oklch(0.2 0.03 20);
     background: oklch(0.86 0.09 82);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -8772,7 +8803,7 @@
   }
 
   .studio__stat dt {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted-foreground);
   }
 
@@ -9244,7 +9275,7 @@
   }
 
   .lx-cabfor__label {
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--muted-foreground);
   }
@@ -9339,7 +9370,7 @@
     border-radius: 22px;
     background: transparent;
     color: var(--muted-foreground);
-    font-size: 10.5px;
+    font-size: 13px;
     font-weight: 500;
   }
 
@@ -9404,7 +9435,7 @@
 
   .seller-quick__hint {
     font-family: var(--font-sans, inherit);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
     line-height: 1.35;
     opacity: 0.72;
@@ -9505,7 +9536,7 @@
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
   }
 
@@ -9651,4 +9682,189 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * Habillage Friptex (ex-souk.css), hors couche pour passer devant les composants.
+ * Tout passe par les jetons : aucune couleur codée en dur ici.
+ * ---------------------------------------------------------------------------
+ */
+
+/* Titres en Lalezar (un seul poids), corps en Cairo. */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-title), sans-serif;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+.font-script {
+  font-family: var(--font-souk-script), serif;
+}
+
+/* En-tête : 64 px au plus, se resserre au défilement (data-scrolled posé par HeaderShell). */
+.luxe-header {
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  background: var(--glass);
+  transition: box-shadow 0.2s ease;
+}
+
+.luxe-header__bar {
+  height: 64px;
+  transition: height 0.2s ease;
+}
+
+.luxe-header[data-scrolled] {
+  box-shadow: var(--shadow-2);
+}
+
+.luxe-header[data-scrolled] .luxe-header__bar {
+  height: 56px;
+}
+
+.luxe-header .luxe-brand img {
+  height: 40px;
+  transition: height 0.2s ease;
+}
+
+.luxe-header[data-scrolled] .luxe-brand img {
+  height: 34px;
+}
+
+.luxe-header .luxe-icon-button,
+.luxe-header .luxe-nav__link {
+  color: var(--foreground);
+}
+
+.luxe-header .luxe-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 15px;
+  border-bottom: 2px solid transparent;
+}
+
+.luxe-header .luxe-nav__link:hover,
+.luxe-header .luxe-nav__link[aria-current="page"],
+.luxe-header .luxe-nav__link.is-active {
+  color: var(--goldink);
+  border-bottom-color: var(--gold);
+}
+
+.luxe-header .luxe-icon-button,
+.luxe-header [data-slot="button"][data-variant="ghost"] {
+  width: 44px;
+  height: 44px;
+}
+
+.luxe-header .luxe-install,
+.luxe-header [data-slot="button"][data-variant="ghost"] {
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+.luxe-header .luxe-install:hover,
+.luxe-header .luxe-icon-button:hover,
+.luxe-header [data-slot="button"][data-variant="ghost"]:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.luxe-header .luxe-install {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* « بيع » : le seul bouton plein de l'en-tête. */
+.luxe-sell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.luxe-sell:hover {
+  background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
+}
+
+.luxe-universes {
+  padding-top: 12px;
+}
+
+/* L'auvent à festons : seulement en tête de l'accueil. */
+.souk-awning {
+  height: 12px;
+  background:
+    radial-gradient(circle at 20px 0, var(--gold) 19px, transparent 20px) 0 0 / 80px 12px repeat-x,
+    radial-gradient(circle at 20px 0, var(--harissa) 19px, transparent 20px) 40px 0 / 80px 12px repeat-x;
+  pointer-events: none;
+}
+
+/* Pied de page : le zigzag de zellige en haut, puis les jetons. */
+.lx-footer {
+  position: relative;
+  border-top: 0;
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.lx-footer::before {
+  content: "";
+  display: block;
+  height: 22px;
+  background:
+    linear-gradient(135deg, var(--gold) 25%, transparent 25%) -12px 0 / 24px 22px repeat-x,
+    linear-gradient(225deg, var(--gold) 25%, transparent 25%) -12px 0 / 24px 22px repeat-x,
+    linear-gradient(315deg, var(--gold) 25%, transparent 25%) 0 0 / 24px 22px repeat-x,
+    linear-gradient(45deg, var(--gold) 25%, transparent 25%) 0 0 / 24px 22px repeat-x,
+    var(--harissa);
+}
+
+.lx-footer .text-muted-foreground,
+.lx-footer__link {
+  color: var(--muted-foreground);
+}
+
+.lx-footer__link:hover {
+  color: var(--goldink);
+}
+
+.lx-footer__title {
+  color: var(--goldink);
+  font-family: var(--font-souk-script), serif;
+  font-size: 18px !important;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}
+
+@media (min-width: 48rem) {
+  .lx-footer__inner {
+    grid-template-columns: 1.2fr 1fr 1fr;
+  }
+}
+
+/* Cartes : rayon et ombre des échelles. */
+[data-slot="card"] {
+  border-radius: var(--radius-m);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-2);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--gold) 40%, transparent);
+}
+
+/* Sur un aplat primaire, le surtitre reprend l'encre du bouton (l'or y serait invisible). */
+.lx-sellercard .luxe-kicker {
+  color: inherit;
 }
