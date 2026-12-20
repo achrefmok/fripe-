@@ -17,6 +17,7 @@ import { localizedName } from "@/lib/utils/format";
 import { formatPrice, parsePriceToMillimes } from "@/lib/utils/price";
 import { subcategoriesOf } from "@/features/catalog/category-scope";
 import { AUDIENCES } from "@/features/catalog/audience";
+import { SHOW_OFFER_AND_LOT } from "@/features/dressing/flags";
 
 const ROUTE = "/vide-dressing";
 const SELL = "/compte/annonces/nouvelle?rubrique=vide_dressing";
@@ -137,7 +138,7 @@ export default async function VideDressingPage({ params, searchParams }: PagePro
             lead={t("heroLead")}
             explore={t("explore")}
             crush={t("crushMode")}
-            perks={{ offer: t("perkOffer"), lot: t("perkLot"), crush: t("perkCrush") }}
+            perks={SHOW_OFFER_AND_LOT ? { offer: t("perkOffer"), lot: t("perkLot"), crush: t("perkCrush") } : { crush: t("perkCrush") }}
             doorsLabel={t("closetDoors")}
             closet={
               star
@@ -303,7 +304,7 @@ export default async function VideDressingPage({ params, searchParams }: PagePro
           ) : null}
         </section>
 
-        {browsing && star ? (
+        {SHOW_OFFER_AND_LOT && browsing && star ? (
           <section className="vd-lotband vd-scene" aria-labelledby="vd-lotband">
             <div className="vd-lotband__text">
               <p className="vd-lot__kicker">{t("lotKicker")}</p>

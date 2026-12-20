@@ -1,48 +1,15 @@
 import "server-only";
-import { getCategories, getHomeFeed, type ProductCardData } from "@/features/catalog/queries";
+import { fromProduct, type Piece } from "@/features/catalog/card-item";
+import { getCategories, getHomeFeed } from "@/features/catalog/queries";
 import { getDailyPicks, getDressingOverview, type DressingItem } from "@/features/dressing/queries";
 import { getLatestListings, type MarketItem } from "@/features/marketplace/queries";
 import { getWalkPage } from "@/features/walk/queries";
 import { createPublicClient } from "@/lib/supabase/public";
 import { localizedName } from "@/lib/utils/format";
 import { listingImageUrl, productImageUrl, publicVideoUrl } from "@/lib/utils/storage";
-import type { Database } from "@/types/database";
 import { UNIVERSES, type UniverseIcon, type UniverseKey } from "./universes";
 
-type Condition = Database["public"]["Enums"]["product_condition"];
-
-// Une pièce, qu'elle vienne d'une boutique ou d'un particulier : ce que la carte unique affiche.
-export type Piece = {
-  kind: "product" | "listing";
-  id: string;
-  href: string;
-  title: string;
-  priceMillimes: number;
-  condition: Condition | null;
-  size: string | null;
-  imageUrl: string | null;
-  reserved: boolean;
-  sellerName: string;
-  sellerLogoPath: string | null;
-  pro: boolean;
-};
-
-export function fromProduct(product: ProductCardData): Piece {
-  return {
-    kind: "product",
-    id: product.id,
-    href: `/produit/${product.id}`,
-    title: product.title,
-    priceMillimes: product.priceMillimes,
-    condition: product.condition as Condition | null,
-    size: product.size,
-    imageUrl: product.imagePath ? productImageUrl(product.imagePath) : null,
-    reserved: product.status === "reserved",
-    sellerName: product.shopName,
-    sellerLogoPath: product.shopLogoPath,
-    pro: true,
-  };
-}
+export type { Piece };
 
 function fromDressing(item: DressingItem): Piece {
   return {
@@ -50,6 +17,7 @@ function fromDressing(item: DressingItem): Piece {
     id: item.id,
     href: `/annonce/${item.id}`,
     title: item.title,
+    brand: item.brand,
     priceMillimes: item.priceMillimes,
     condition: item.condition,
     size: item.size,
@@ -67,6 +35,7 @@ function fromMarket(item: MarketItem): Piece {
     id: item.id,
     href: item.href,
     title: item.title,
+    brand: null,
     priceMillimes: item.priceMillimes,
     condition: item.condition,
     size: null,

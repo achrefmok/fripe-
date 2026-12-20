@@ -104,7 +104,7 @@ export function DressingCloset({ sellerId, name, items }: { sellerId: string; na
                       </span>
                     </span>
                     <span className="vd-hang__body">
-                      <span className="vd-card__brand" dir="auto">{item.brand ?? t("noBrand")}</span>
+                      {item.brand ? <span className="vd-card__brand" dir="auto">{item.brand}</span> : null}
                       <span className="vd-hang__title" dir="auto">{item.title}</span>
                       <span className="vd-hang__price">
                         {formatPrice(item.priceMillimes, locale)}

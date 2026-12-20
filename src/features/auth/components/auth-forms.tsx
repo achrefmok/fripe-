@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { forwardRef, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
@@ -24,6 +25,28 @@ import { AddressFields } from "@/features/auth/components/address-fields";
 import type { LocationOption } from "@/features/shops/queries";
 import { useFormAction } from "@/hooks/use-form-action";
 import { Link } from "@/i18n/navigation";
+
+// Le mot de passe avec son œil : on peut vérifier ce qu'on a tapé avant d'envoyer.
+const PasswordInput = forwardRef<HTMLInputElement, Omit<React.ComponentProps<"input">, "type">>(function PasswordInput(props, ref) {
+  const t = useTranslations("auth");
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="lx-password">
+      <Input ref={ref} type={visible ? "text" : "password"} {...props} />
+      <button
+        type="button"
+        className="lx-password__toggle"
+        aria-label={visible ? t("hidePassword") : t("showPassword")}
+        aria-pressed={visible}
+        aria-controls={props.id}
+        onClick={() => setVisible((value) => !value)}
+      >
+        {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+});
 
 export function SignInForm({ next, googleError = false }: { next?: string; googleError?: boolean }) {
   const t = useTranslations("auth");
@@ -100,9 +123,8 @@ function PasswordSignInForm({ next }: { next?: string }) {
         />
       </Field>
       <Field id="password" label={t("password")} error={errors.password?.message}>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           aria-invalid={Boolean(errors.password)}
           {...form.register("password")}
@@ -138,76 +160,79 @@ export function SignUpForm({ locations }: { locations: LocationOption[] }) {
   const governorateId = String(useWatch({ control: form.control, name: "governorateId" }) ?? "");
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
-      <Field id="displayName" label={t("displayName")} error={errors.displayName?.message}>
-        <Input
-          id="displayName"
-          autoComplete="name"
-          aria-invalid={Boolean(errors.displayName)}
-          {...form.register("displayName")}
-        />
-      </Field>
-      <Field id="email" label={t("email")} error={errors.email?.message}>
-        <Input
-          id="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          aria-invalid={Boolean(errors.email)}
-          {...form.register("email")}
-        />
-      </Field>
-      <Field
-        id="password"
-        label={t("password")}
-        hint={t("passwordHint")}
-        error={errors.password?.message}
-      >
-        <Input
+    <div className="grid gap-5">
+      <GoogleButton />
+      <p className="auth-or">{t("or")}</p>
+      <form onSubmit={submit} noValidate className="grid gap-5">
+        <Field id="displayName" label={t("displayName")} error={errors.displayName?.message}>
+          <Input
+            id="displayName"
+            autoComplete="name"
+            aria-invalid={Boolean(errors.displayName)}
+            {...form.register("displayName")}
+          />
+        </Field>
+        <Field id="email" label={t("email")} error={errors.email?.message}>
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            aria-invalid={Boolean(errors.email)}
+            {...form.register("email")}
+          />
+        </Field>
+        <Field
           id="password"
-          type="password"
-          autoComplete="new-password"
-          aria-invalid={Boolean(errors.password)}
-          {...form.register("password")}
+          label={t("password")}
+          hint={t("passwordHint")}
+          error={errors.password?.message}
+        >
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.password)}
+            {...form.register("password")}
+          />
+        </Field>
+        <Field id="phone" label={t("phone")} hint={t("phoneHint")} error={errors.phone?.message}>
+          <Input
+            id="phone"
+            type="tel"
+            inputMode="tel"
+            dir="ltr"
+            autoComplete="tel-national"
+            placeholder="22 123 456"
+            aria-invalid={Boolean(errors.phone)}
+            className="text-start"
+            {...form.register("phone")}
+          />
+        </Field>
+        <AddressFields
+          locations={locations}
+          governorateId={governorateId}
+          register={form.register}
+          setValue={form.setValue}
+          errors={errors}
         />
-      </Field>
-      <Field id="phone" label={t("phone")} hint={t("phoneHint")} error={errors.phone?.message}>
-        <Input
-          id="phone"
-          type="tel"
-          inputMode="tel"
-          dir="ltr"
-          autoComplete="tel-national"
-          placeholder="22 123 456"
-          aria-invalid={Boolean(errors.phone)}
-          className="text-start"
-          {...form.register("phone")}
-        />
-      </Field>
-      <AddressFields
-        locations={locations}
-        governorateId={governorateId}
-        register={form.register}
-        setValue={form.setValue}
-        errors={errors}
-      />
-      <p className="text-sm text-muted-foreground">
-        {t.rich("signUpTerms", {
-          terms: (chunks) => <Link href="/cgu" prefetch={false} className="underline underline-offset-2">{chunks}</Link>,
-          privacy: (chunks) => <Link href="/confidentialite" prefetch={false} className="underline underline-offset-2">{chunks}</Link>,
-        })}
-      </p>
-      <FormError error={error} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">
-        {t("signUp")}
-      </Button>
-      <p className="text-sm text-muted-foreground">
-        {t("hasAccount")}{" "}
-        <Link href="/connexion" className="font-semibold text-foreground underline underline-offset-4">
-          {t("signIn")}
-        </Link>
-      </p>
-    </form>
+        <p className="text-sm text-muted-foreground">
+          {t.rich("signUpTerms", {
+            terms: (chunks) => <Link href="/cgu" prefetch={false} className="underline underline-offset-2">{chunks}</Link>,
+            privacy: (chunks) => <Link href="/confidentialite" prefetch={false} className="underline underline-offset-2">{chunks}</Link>,
+          })}
+        </p>
+        <FormError error={error} />
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {t("signUp")}
+        </Button>
+        <p className="text-sm text-muted-foreground">
+          {t("hasAccount")}{" "}
+          <Link href="/connexion" className="font-semibold text-foreground underline underline-offset-4">
+            {t("signIn")}
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }
 
@@ -266,9 +291,8 @@ export function ResetPasswordForm() {
         hint={t("passwordHint")}
         error={errors.password?.message}
       >
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="new-password"
           aria-invalid={Boolean(errors.password)}
           {...form.register("password")}

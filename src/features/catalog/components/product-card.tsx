@@ -1,45 +1,72 @@
+import { BadgeCheck, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { fromProduct, isOneSize, type Piece } from "@/features/catalog/card-item";
 import type { ProductCardData } from "@/features/catalog/queries";
+import { DressingHeart } from "@/features/dressing/components/favorites";
+import { Hanger } from "@/features/dressing/components/hanger";
 import { ShopMark } from "@/features/shops/components/shop-mark";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils/price";
-import { productImageUrl } from "@/lib/utils/storage";
 import { CardFavorite } from "./card-favorite";
+import { SHOW_VERIFIED_SHOP } from "@/features/dressing/flags";
 
-// Friptex Luxe : la photo en 4/5 aux coins doux, l'étiquette de prix percée d'un œillet d'or,
-// le cœur posé sur la photo, puis le titre, la taille et la boutique.
-export function ProductCard({ product, className }: { product: ProductCardData; className?: string }) {
+// La carte unique, pour une pièce de boutique comme pour une annonce de particulier : la photo en 4/5,
+// le prix bien lisible, la taille et l'état sur une ligne, puis qui vend (boutique vérifiée ou particulier).
+export function ProductCard({ piece, sizes = "(min-width: 1024px) 22vw, 46vw", className }: { piece: Piece; sizes?: string; className?: string }) {
   const t = useTranslations("product");
+  const people = useTranslations("homePreview");
+  const conditions = useTranslations("conditions");
   const locale = useLocale();
-  const meta = [product.brand, product.size && t("sizeShort", { size: product.size })].filter(Boolean).join(" · ") || t("unique");
+  const size = piece.size ? (isOneSize(piece.size) ? t("oneSize") : t("sizeShort", { size: piece.size })) : null;
+  const details = [size, piece.condition && conditions(piece.condition)].filter(Boolean).join(" · ");
 
   return (
     <article className={cn("luxe-card card-rise group", className)}>
       <div className="relative">
-        <Link href={`/produit/${product.id}`} className="luxe-card__media">
-          {product.imagePath ? (
+        <Link href={piece.href} className="luxe-card__media">
+          {piece.imageUrl ? (
             <Image
-              src={productImageUrl(product.imagePath)}
-              alt={product.title}
+              src={piece.imageUrl}
+              alt={piece.title}
               fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
+              sizes={sizes}
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
           ) : (
-            <span className="flex h-full items-center justify-center text-sm text-muted-foreground">{t("noPhoto")}</span>
+            <span className="luxe-card__empty">
+              <Hanger className="luxe-card__hanger" />
+              <span className="sr-only">{t("noPhoto")}</span>
+            </span>
           )}
-          <span className="luxe-price">{formatPrice(product.priceMillimes, locale)}</span>
-          {product.status === "reserved" ? <span className="luxe-card__badge">{t("reserved")}</span> : null}
+          {piece.reserved ? <span className="luxe-card__badge">{t("reserved")}</span> : null}
         </Link>
-        <CardFavorite productId={product.id} title={product.title} className="absolute end-2.5 top-2.5" />
+        <span className="absolute end-2 top-2">
+          {piece.kind === "product" ? <CardFavorite productId={piece.id} title={piece.title} /> : <DressingHeart listingId={piece.id} title={piece.title} />}
+        </span>
       </div>
-      <Link href={`/produit/${product.id}`} tabIndex={-1} className="block">
-        <h3 className="mt-2.5 truncate text-sm font-medium" dir="auto">{product.title}</h3>
-        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-          <ShopMark name={product.shopName} logoPath={product.shopLogoPath} size="xs" />
-          <span className="truncate">{meta} · {product.shopName}</span>
+      <Link href={piece.href} tabIndex={-1} className="luxe-card__body">
+        <p className="luxe-card__price">{formatPrice(piece.priceMillimes, locale)}</p>
+        <h3 className="luxe-card__title" dir="auto">
+          {piece.brand ? <span className="luxe-card__brand">{piece.brand} · </span> : null}
+          {piece.title}
+        </h3>
+        {details ? <p className="luxe-card__meta">{details}</p> : null}
+        <p className="luxe-card__seller">
+          {piece.pro ? (
+            <ShopMark name={piece.sellerName} logoPath={piece.sellerLogoPath} size="xs" />
+          ) : (
+            <span className="seller-person" aria-hidden="true">
+              <UserRound className="size-3" strokeWidth={2.4} />
+            </span>
+          )}
+          <span className="truncate" dir="auto">
+            {piece.pro ? piece.sellerName : `${people("person")} · ${piece.sellerName.split(" ")[0]}`}
+          </span>
+          {piece.pro && SHOW_VERIFIED_SHOP ? (
+            <BadgeCheck className="luxe-card__verified" aria-label={t("verifiedShop")} role="img" />
+          ) : null}
         </p>
       </Link>
     </article>
@@ -48,11 +75,13 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
 
 export function ProductGrid({ products }: { products: ProductCardData[] }) {
   return (
-    <div className="luxe-grid">
+    <ul className="luxe-grid">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <li key={product.id}>
+          <ProductCard piece={fromProduct(product)} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -60,7 +89,7 @@ export function ProductRail({ products }: { products: ProductCardData[] }) {
   return (
     <div className="rail-scroll -mx-[18px] flex gap-3 overflow-x-auto px-[18px] md:mx-0 md:px-0">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} className="w-40 shrink-0 snap-start md:w-52" />
+        <ProductCard key={product.id} piece={fromProduct(product)} sizes="(min-width: 768px) 13rem, 10rem" className="w-40 shrink-0 snap-start md:w-52" />
       ))}
     </div>
   );
@@ -71,9 +100,10 @@ export function GridSkeleton({ count = 8 }: { count?: number }) {
     <div aria-hidden="true" className="luxe-grid">
       {Array.from({ length: count }, (_, index) => (
         <div key={index}>
-          <div className="aspect-[4/5] animate-pulse rounded-[18px] bg-muted" />
-          <div className="mt-2 h-4 w-3/4 animate-pulse bg-muted" />
-          <div className="mt-1 h-4 w-1/2 animate-pulse bg-muted" />
+          <div className="aspect-[4/5] animate-pulse rounded-[var(--radius-m)] bg-muted" />
+          <div className="mt-2 h-5 w-1/3 animate-pulse rounded bg-muted" />
+          <div className="mt-1.5 h-4 w-3/4 animate-pulse rounded bg-muted" />
+          <div className="mt-1 h-4 w-1/2 animate-pulse rounded bg-muted" />
         </div>
       ))}
     </div>

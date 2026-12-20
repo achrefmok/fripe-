@@ -33,10 +33,10 @@ export function AddressFields<T extends FieldValues>({
 
   return (
     <fieldset className="grid gap-4">
-      <legend className="mb-1 text-sm font-semibold">
+      <legend className="mb-1 text-[15px] font-semibold">
         {t("addressTitle")} <span className="font-normal text-muted-foreground">· {t("addressOptional")}</span>
       </legend>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-4">
         <Field id="governorateId" label={t("governorate")} error={fieldErrors.governorateId?.message}>
           <NativeSelect
             id="governorateId"

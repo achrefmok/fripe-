@@ -1,12 +1,15 @@
 "use client";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
+import { Hanger } from "@/features/dressing/components/hanger";
 import { cn } from "@/lib/utils";
 import { listingImageUrl, productImageUrl } from "@/lib/utils/storage";
 
 // Partagée avec les annonces de particuliers, dont les photos vivent dans leur propre bucket.
+// La grande photo, des flèches pour passer à la suivante, et la rangée de vignettes en dessous.
 export function ProductGallery({
   images,
   title,
@@ -18,12 +21,15 @@ export function ProductGallery({
 }) {
   const imageUrl = bucket === "listing" ? listingImageUrl : productImageUrl;
   const t = useTranslations("product");
+  const common = useTranslations("common");
   const [active, setActive] = useState(0);
   const current = images[active];
+  const count = images.length;
+  const go = (step: number) => setActive((index) => (index + step + count) % count);
 
   return (
     <div>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-secondary">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-l)] border bg-card">
         {current ? (
           <Image
             src={imageUrl(current.path)}
@@ -35,12 +41,27 @@ export function ProductGallery({
           />
         ) : (
           <span className="flex h-full items-center justify-center text-muted-foreground">
-            {t("noPhoto")}
+            <Hanger className="w-20 opacity-55" />
+            <span className="sr-only">{t("noPhoto")}</span>
           </span>
         )}
+        {count > 1 ? (
+          <>
+            {/* En arabe, « اللي قبل » est à droite : les flèches suivent le sens de lecture. */}
+            <button type="button" className="lx-gallery__arrow start-2" aria-label={common("previous")} onClick={() => go(-1)}>
+              <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+            </button>
+            <button type="button" className="lx-gallery__arrow end-2" aria-label={common("next")} onClick={() => go(1)}>
+              <ChevronRight className="size-5 rtl:rotate-180" aria-hidden="true" />
+            </button>
+            <span className="lx-gallery__count" dir="ltr">
+              {active + 1} / {count}
+            </span>
+          </>
+        ) : null}
       </div>
-      {images.length > 1 ? (
-        <div className="rail-scroll mt-2.5 flex justify-center gap-2 overflow-x-auto">
+      {count > 1 ? (
+        <div className="rail-scroll mt-2.5 flex gap-2 overflow-x-auto">
           {images.map((image, index) => (
             <button
               key={image.id}
@@ -49,8 +70,8 @@ export function ProductGallery({
               aria-current={index === active}
               onClick={() => setActive(index)}
               className={cn(
-                "relative aspect-[4/5] w-[62px] shrink-0 overflow-hidden rounded-xl border-[1.5px]",
-                index === active ? "border-gold" : "border-transparent",
+                "relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-[var(--radius-s)] border-2 transition-opacity",
+                index === active ? "border-primary" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
               <Image src={imageUrl(image.path)} alt="" fill sizes="64px" className="object-cover" />

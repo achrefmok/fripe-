@@ -10,6 +10,7 @@ import type { DressingItem } from "../queries";
 import { DressingHeart } from "./favorites";
 import { Hanger } from "./hanger";
 import "../wardrobe.css";
+import { SHOW_OFFER_AND_LOT } from "@/features/dressing/flags";
 
 export type Rayon = "vetements" | "chaussures" | "accessoires" | "autres";
 const RAYONS: Rayon[] = ["vetements", "chaussures", "accessoires", "autres"];
@@ -158,7 +159,9 @@ export function DressingWardrobe({ name, items, rayons }: { name: string; items:
                   <Link href={`/annonce/${selected.id}`} className="vw-panel__cta">
                     {t("wardrobeSee")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                   </Link>
-                  <Link href={`/annonce/${selected.id}#contact`} className="vw-panel__ghost">{t("wardrobeOffer")}</Link>
+                  {SHOW_OFFER_AND_LOT ? (
+                    <Link href={`/annonce/${selected.id}#contact`} className="vw-panel__ghost">{t("wardrobeOffer")}</Link>
+                  ) : null}
                 </div>
               </div>
             </div>

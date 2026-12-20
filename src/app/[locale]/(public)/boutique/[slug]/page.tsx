@@ -22,6 +22,7 @@ import { ShopLocation } from "@/features/shops/components/shop-location";
 import { ShopMark } from "@/features/shops/components/shop-mark";
 import { getShopLocation } from "@/features/shops/queries";
 import Image from "next/image";
+import { SHOW_VERIFIED_SHOP } from "@/features/dressing/flags";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/boutique/[slug]">) {
   const { slug } = await params;
@@ -80,8 +81,7 @@ export default async function PublicShopPage({
               {" · "}
               {t("piecesCount", { count: total })}
               {" · "}
-              {t("verified")}
-              {" · "}
+              {SHOW_VERIFIED_SHOP ? `${t("verified")} · ` : null}
               <a href="#adresse" className="underline underline-offset-4">
                 {where("heroLink")}
               </a>

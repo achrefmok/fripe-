@@ -35,7 +35,7 @@ export function VdHero({
   lead: string;
   explore: string;
   crush: string;
-  perks: { offer: string; lot: string; crush: string };
+  perks: { offer?: string; lot?: string; crush: string };
   doorsLabel: string;
   closet: Closet | null;
 }) {
@@ -88,14 +88,18 @@ export function VdHero({
           </Link>
         </div>
         <ul className="vd-hero__perks vd-reveal" style={{ "--d": 4 } as CSSProperties}>
-          <li>
-            <MessageSquareText className="size-3.5" aria-hidden="true" />
-            {perks.offer}
-          </li>
-          <li>
-            <Layers className="size-3.5" aria-hidden="true" />
-            {perks.lot}
-          </li>
+          {perks.offer ? (
+            <li>
+              <MessageSquareText className="size-3.5" aria-hidden="true" />
+              {perks.offer}
+            </li>
+          ) : null}
+          {perks.lot ? (
+            <li>
+              <Layers className="size-3.5" aria-hidden="true" />
+              {perks.lot}
+            </li>
+          ) : null}
           <li>
             <Sparkles className="size-3.5" aria-hidden="true" />
             {perks.crush}

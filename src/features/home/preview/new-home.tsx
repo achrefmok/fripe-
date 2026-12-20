@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { DressingFavorites } from "@/features/dressing/components/favorites";
 import { CollectionTabs } from "@/features/home/preview/collection-tabs";
-import { PieceCard } from "@/features/home/preview/piece-card";
+import { ProductCard } from "@/features/catalog/components/product-card";
 import { getPreviewData } from "@/features/home/preview/queries";
 import type { UniverseIcon } from "@/features/home/preview/universes";
 import "@/features/home/preview/preview.css";
@@ -128,7 +128,7 @@ export async function NewHome({ locale, route }: { locale: string; route: string
                   <ul key={collection.key} className="hp-rail rail-scroll">
                     {collection.pieces.map((piece) => (
                       <li key={piece.id}>
-                        <PieceCard piece={piece} sizes="(min-width: 1024px) 16rem, 44vw" />
+                        <ProductCard piece={piece} sizes="(min-width: 1024px) 16rem, 44vw" />
                       </li>
                     ))}
                   </ul>
@@ -210,7 +210,7 @@ export async function NewHome({ locale, route }: { locale: string; route: string
               <ul className="hp-grid">
                 {data.latest.map((piece) => (
                   <li key={`${piece.kind}-${piece.id}`}>
-                    <PieceCard piece={piece} />
+                    <ProductCard piece={piece} />
                   </li>
                 ))}
               </ul>

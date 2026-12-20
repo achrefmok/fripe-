@@ -2,7 +2,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { EmptyState } from "@/components/layout/empty-state";
 import { Pagination } from "@/features/admin/components/pagination";
-import { AUDIENCES } from "@/features/catalog/audience";
 import { CatalogFiltersForm } from "@/features/catalog/components/catalog-filters";
 import { CATALOG_PAGE_SIZE } from "@/features/catalog/constants";
 import { getCategories, searchProducts } from "@/features/catalog/queries";
@@ -12,8 +11,8 @@ import { universeFor } from "@/features/home/universes";
 import { getLocations } from "@/features/shops/queries";
 import { Link } from "@/i18n/navigation";
 import { subcategoriesOf } from "@/features/catalog/category-scope";
-import { PieceCard } from "@/features/home/preview/piece-card";
-import { fromProduct } from "@/features/home/preview/queries";
+import { ProductCard } from "@/features/catalog/components/product-card";
+import { fromProduct } from "@/features/catalog/card-item";
 
 export async function generateMetadata() {
   const t = await getTranslations("catalog");
@@ -23,12 +22,11 @@ export async function generateMetadata() {
 export default async function CataloguePage({ searchParams }: PageProps<"/[locale]/catalogue">) {
   const filters = catalogFiltersSchema.parse(await searchParams);
 
-  const [{ products, total }, categories, locations, t, audience, locale] = await Promise.all([
+  const [{ products, total }, categories, locations, t, locale] = await Promise.all([
     searchProducts(filters),
     getCategories(),
     getLocations(),
     getTranslations("catalog"),
-    getTranslations("audience"),
     getLocale(),
   ]);
 
@@ -75,53 +73,9 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
         ))}
       </nav>
 
-      {/* Pour qui : Femme, Homme, Enfant. Les pièces mixtes apparaissent pour une femme comme pour un homme. */}
-      <nav aria-label={audience("label")} className="lx-quick">
-        <span className="text-muted-foreground">{audience("short")}</span>
-        {(["", ...AUDIENCES] as const).map((value) => (
-          <Link
-            key={value || "tous"}
-            href={{ pathname: "/catalogue", query: { ...params, pour: value || undefined, page: undefined } }}
-            aria-current={(filters.pour ?? "") === value ? "true" : undefined}
-            className="lx-quick__link"
-          >
-            {value ? audience(value) : audience("all")}
-          </Link>
-        ))}
-      </nav>
-
-      {/* Les réglages rapides, soulignés d'or : la taille et l'ordre. */}
-      <div className="lx-quick">
-        <span className="text-muted-foreground">{t("size")}</span>
-        {["", "S", "M", "L", "38", "41"].map((size) => (
-          <Link
-            key={size || "toutes"}
-            href={{ pathname: "/catalogue", query: { ...params, taille: size || undefined, page: undefined } }}
-            aria-current={(filters.taille ?? "") === size ? "true" : undefined}
-            className="lx-quick__link"
-          >
-            {size || t("allSizes")}
-          </Link>
-        ))}
-        <span className="ms-auto flex flex-wrap items-center gap-3">
-          <span className="text-muted-foreground">{t("sort")}</span>
-          {(["recent", "popular", "price_asc", "price_desc"] as const).map((sort) => (
-            <Link
-              key={sort}
-              href={{ pathname: "/catalogue", query: { ...params, tri: sort, page: undefined } }}
-              aria-current={filters.tri === sort ? "true" : undefined}
-              className="lx-quick__link"
-            >
-              {t(sort === "recent" ? "sortRecentShort" : sort === "popular" ? "sortPopularShort" : sort === "price_asc" ? "sortAscShort" : "sortDescShort")}
-            </Link>
-          ))}
-        </span>
-      </div>
-
-      <div className="mt-2">
+      <div className="mt-4">
         <CatalogFiltersForm
           filters={filters}
-          categories={roots.map((category) => ({ value: category.slug, nameFr: category.nameFr, nameAr: category.nameAr }))}
           governorates={locations.map((location) => ({
             value: String(location.id),
             nameFr: location.nameFr,
@@ -140,7 +94,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
           <ul className="luxe-grid">
             {products.map((product) => (
               <li key={product.id}>
-                <PieceCard piece={fromProduct(product)} />
+                <ProductCard piece={fromProduct(product)} />
               </li>
             ))}
           </ul>

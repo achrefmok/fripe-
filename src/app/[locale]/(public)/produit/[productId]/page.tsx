@@ -20,8 +20,9 @@ import { formatPrice } from "@/lib/utils/price";
 import { colorLabel } from "@/features/catalog/product-options";
 import { FlipTag } from "@/features/catalog/components/flip-tag";
 import { ShopMark } from "@/features/shops/components/shop-mark";
-import { DoorOpen } from "lucide-react";
+import { BadgeCheck, DoorOpen, Store, Truck } from "lucide-react";
 import { slotOfCategory } from "@/features/stylist/engine";
+import { SHOW_VERIFIED_SHOP } from "@/features/dressing/flags";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/produit/[productId]">) {
   const { productId } = await params;
@@ -42,9 +43,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
     notFound();
   }
 
-  const [viewer, t, conditions, locale, similar, ttlMinutes, sameShop, categories] = await Promise.all([
+  const [viewer, t, nav, footer, conditions, locale, similar, ttlMinutes, sameShop, categories] = await Promise.all([
     getViewer(),
     getTranslations("product"),
+    getTranslations("nav"),
+    getTranslations("footer"),
     getTranslations("conditions"),
     getLocale(),
     getSimilarProducts(product),
@@ -77,19 +80,28 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
 
   return (
     <div className="mx-auto max-w-[1200px] px-[18px] pb-24 pt-3.5 md:pb-12">
-      <Link
-        href={category ? { pathname: "/catalogue", query: { categorie: category.slug } } : "/catalogue"}
-        className="inline-block py-1.5 text-[13px] text-muted-foreground hover:text-harissa"
-      >
-        <span className="rtl:hidden">← </span>
-        {category ? localizedName(category, locale) : t("backToCatalogue")}
-        <span className="ltr:hidden"> →</span>
-      </Link>
+      {/* Fil d'Ariane : الدار › الكاتالوغ › الصنف › la pièce. */}
+      <nav aria-label={t("breadcrumb")} className="lx-crumbs">
+        <ol>
+          <li>
+            <Link href="/">{nav("home")}</Link>
+          </li>
+          <li>
+            <Link href="/catalogue">{t("backToCatalogue")}</Link>
+          </li>
+          {category ? (
+            <li>
+              <Link href={{ pathname: "/catalogue", query: { categorie: category.slug } }}>{localizedName(category, locale)}</Link>
+            </li>
+          ) : null}
+          <li aria-current="page" dir="auto">{title}</li>
+        </ol>
+      </nav>
 
       <div className="mt-2 flex flex-wrap items-start gap-8">
         <div className="lx-gallery">
           <ProductGallery images={product.product_images} title={title} />
-          <span className="lx-gallery__unique" aria-hidden="true">✦ {t("uniquePiece")}</span>
+          <span className="lx-gallery__unique">✦ {t("uniquePiece")}</span>
         </div>
 
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
@@ -101,9 +113,14 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             <ShopMark name={product.shops.name} logoPath={product.shops.logo_path} size="md" />
             <span className="flex flex-col">
               <span className="font-medium" dir="auto">{product.shops.name}</span>
-              <span className="text-xs text-muted-foreground">
-                {city ? `${city} · ` : ""}
-                {t("verifiedShop")}
+              <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+                {SHOW_VERIFIED_SHOP ? (
+                  <>
+                    {city ? `${city} · ` : ""}
+                    <BadgeCheck className="size-4 text-success" aria-hidden="true" />
+                    {t("verifiedShop")}
+                  </>
+                ) : city}
               </span>
             </span>
           </Link>
@@ -147,23 +164,38 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             </div>
           ) : null}
 
-          <dl className="flex flex-col border-t">
-            <div className="flex justify-between gap-3 border-b py-3 text-sm">
-              <dt className="text-muted-foreground">{t("deliveryLabel")}</dt>
-              <dd className="text-end">{t("deliveryLine")}</dd>
-            </div>
-            <div className="flex justify-between gap-3 border-b py-3 text-sm">
-              <dt className="text-muted-foreground">{t("pickupLabel")}</dt>
-              <dd className="text-end">{city ? t("pickupLine", { city }) : t("pickupShop")}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2 text-sm">
-              <dt className="text-muted-foreground">{t("question")}</dt>
-              <dd className="flex flex-wrap justify-end">
-                <ContactButton signedIn={Boolean(viewer)} next={`/produit/${product.id}`} shopId={product.shops.id} productId={product.id} />
-                {viewer ? <ReportDialog targetType="product" targetId={product.id} /> : null}
-              </dd>
-            </div>
-          </dl>
+          {/* Livraison et retours : des données générales, le détail vit sur /livraison et /retours. */}
+          <section className="lx-infobox" aria-label={t("deliveryLabel")}>
+            <dl>
+              <div>
+                <dt>
+                  <Truck className="size-4" aria-hidden="true" />
+                  {t("deliveryLabel")}
+                </dt>
+                <dd>{t("deliveryLine")}</dd>
+              </div>
+              <div>
+                <dt>
+                  <Store className="size-4" aria-hidden="true" />
+                  {t("pickupLabel")}
+                </dt>
+                <dd>{city ? t("pickupLine", { city }) : t("pickupShop")}</dd>
+              </div>
+            </dl>
+            <p className="lx-infobox__links">
+              <Link href="/livraison">{footer("delivery")}</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/retours">{footer("returns")}</Link>
+            </p>
+          </section>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-muted-foreground">{t("question")}</span>
+            <span className="flex flex-wrap justify-end">
+              <ContactButton signedIn={Boolean(viewer)} next={`/produit/${product.id}`} shopId={product.shops.id} productId={product.id} />
+              {viewer ? <ReportDialog targetType="product" targetId={product.id} /> : null}
+            </span>
+          </div>
 
           {product.description ? (
             <section>

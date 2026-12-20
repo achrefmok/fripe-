@@ -76,7 +76,7 @@ function CrushCard({ item, onDecide }: { item: DressingItem; onDecide: (like: bo
         </motion.span>
       </div>
       <div className="vd-crush__body">
-        <p className="vd-card__brand" dir="auto">{item.brand ?? t("noBrand")}</p>
+        {item.brand ? <p className="vd-card__brand" dir="auto">{item.brand}</p> : null}
         <div className="vd-crush__line">
           <h2 className="vd-crush__title" dir="auto">
             <Link href={`/annonce/${item.id}`} draggable={false}>{item.title}</Link>

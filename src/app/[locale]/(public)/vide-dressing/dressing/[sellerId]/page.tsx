@@ -11,6 +11,7 @@ import { dressingFirstName, dressingMonogram, dressingTone } from "@/features/dr
 import { Link } from "@/i18n/navigation";
 import { localizedName } from "@/lib/utils/format";
 import { formatPrice } from "@/lib/utils/price";
+import { SHOW_OFFER_AND_LOT } from "@/features/dressing/flags";
 
 export const revalidate = 60;
 
@@ -94,7 +95,7 @@ export default async function DressingPage({ params }: PageProps<"/[locale]/vide
             ) : null}
           </div>
           <div className="vd-closet__actions vd-reveal" style={{ "--d": 3 } as CSSProperties}>
-            <a href="#vd-rack-title" className="vd-hero__cta">{t("perkLot")}</a>
+            {SHOW_OFFER_AND_LOT ? <a href="#vd-rack-title" className="vd-hero__cta">{t("perkLot")}</a> : null}
             <Link href={`/annonce/${dressing.items[0].id}#contact`} className="vd-hero__ghost">
               {t("write", { name })}
             </Link>

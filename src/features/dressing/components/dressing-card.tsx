@@ -1,6 +1,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { isOneSize } from "@/features/catalog/card-item";
+import { SHOW_OFFER_AND_LOT } from "@/features/dressing/flags";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { localizedName } from "@/lib/utils/format";
@@ -15,7 +17,7 @@ export function PhotoPlaceholder({ label }: { label: string }) {
   return (
     <span className="vd-placeholder">
       <Hanger className="vd-placeholder__hanger" />
-      <span className="vd-placeholder__label">{label}</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
@@ -49,8 +51,8 @@ export function DressingCard({ item, index = 0, showSeller = true, className }: 
       </div>
       <div className="vd-card__body">
         <p className="vd-card__row">
-          <span className="vd-card__brand" dir="auto">{item.brand ?? t("noBrand")}</span>
-          {item.size ? <span className="vd-card__size" dir="ltr">{t("sizeShort", { size: item.size })}</span> : null}
+          {item.brand ? <span className="vd-card__brand" dir="auto">{item.brand}</span> : <span />}
+          {item.size ? <span className="vd-card__size" dir="auto">{isOneSize(item.size) ? t("oneSize") : t("sizeShort", { size: item.size })}</span> : null}
         </p>
         <h3 className="vd-card__title" dir="auto">{item.title}</h3>
         <p className="vd-card__price">{formatPrice(item.priceMillimes, locale)}</p>
@@ -64,11 +66,12 @@ export function DressingCard({ item, index = 0, showSeller = true, className }: 
             </span>
           </Link>
         ) : null}
-        {item.reserved ? null : (
+        {/* « اعرض سومك » masqué : pas encore de fonction d'offre derrière (voir docs/todo-questions.md). */}
+        {SHOW_OFFER_AND_LOT && !item.reserved ? (
           <Link href={`/annonce/${item.id}#contact`} className="vd-card__offer">
             {t("makeOffer")}
           </Link>
-        )}
+        ) : null}
       </div>
     </article>
   );
