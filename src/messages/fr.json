@@ -172,6 +172,7 @@
     "choose": "Choisir",
     "or": "ou avec ton e-mail",
     "google": "Continuer avec Google",
+    "facebook": "Continuer avec Facebook",
     "methodLabel": "Façon de se connecter",
     "methodPassword": "Mot de passe",
     "methodCode": "Code par e-mail",
@@ -235,6 +236,7 @@
   },
   "errors": {
     "googleUnavailable": "La connexion avec Google n'a pas abouti. Réessaie ou connecte-toi avec ton e-mail.",
+    "facebookUnavailable": "La connexion avec Facebook n'a pas abouti. Réessaie ou connecte-toi avec ton e-mail.",
     "invalidInput": "Vérifie les champs signalés.",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "emailNotConfirmed": "Confirme d'abord ton adresse e-mail avec le lien reçu.",

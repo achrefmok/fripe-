@@ -115,22 +115,32 @@ export async function signIn(input: unknown, next: unknown): Promise<ActionResul
   return completeSignIn(supabase, signedIn.user.id, next);
 }
 
-// Connexion avec un compte Google : Supabase renvoie l'adresse de Google, puis Google revient sur
-// /auth/callback. Sans compte FRIPE pour cette adresse, il est créé à la première connexion.
-export async function signInWithGoogle(next: unknown): Promise<ActionResult> {
+const OAUTH_PROVIDERS = ["google", "facebook"] as const;
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+
+// Connexion avec un compte Google ou Facebook : Supabase renvoie l'adresse du fournisseur, qui revient
+// sur /auth/callback. Sans compte FRIPE pour cette adresse, il est créé à la première connexion.
+export async function signInWithProvider(provider: unknown, next: unknown): Promise<ActionResult> {
+  if (!OAUTH_PROVIDERS.includes(provider as OAuthProvider)) return failure("unexpected");
+  const via = provider as OAuthProvider;
   const locale = await getLocale();
   const callback = new URL("/auth/callback", getSiteUrl());
   callback.searchParams.set("next", getPathname({ href: safeInternalPath(next), locale }));
+  callback.searchParams.set("via", via);
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
+    provider: via,
+    options: {
+      redirectTo: callback.toString(),
+      // Google propose de choisir le compte ; Facebook reprend celui qui est ouvert.
+      queryParams: via === "google" ? { prompt: "select_account" } : undefined,
+    },
   });
 
   if (error || !data.url) {
-    console.error("Connexion Google", { code: error?.code, status: error?.status });
-    return failure("googleUnavailable");
+    console.error(`Connexion ${via}`, { code: error?.code, status: error?.status });
+    return failure(`${via}Unavailable`);
   }
 
   redirectTo(data.url);

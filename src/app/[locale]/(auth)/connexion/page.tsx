@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[locale]/
 
   return (
     <AuthCard title={t("signInTitle")} lead={t("signInLead")}>
-      <SignInForm next={destination} googleError={erreur === "google"} />
+      <SignInForm next={destination} oauthError={erreur === "google" || erreur === "facebook" ? erreur : null} />
     </AuthCard>
   );
 }

@@ -172,6 +172,7 @@
     "choose": "اختار",
     "or": "ولا بالإيميل متاعك",
     "google": "كمّل بـ Google",
+    "facebook": "كمّل بـ Facebook",
     "methodLabel": "كيفاش تدخل",
     "methodPassword": "كلمة السر",
     "methodCode": "كود في الإيميل",
@@ -235,6 +236,7 @@
   },
   "errors": {
     "googleUnavailable": "ما نجمناش ندخلوك بـ Google. عاود جرّب ولا ادخل بالإيميل.",
+    "facebookUnavailable": "ما نجمناش ندخلوك بـ Facebook. عاود جرّب ولا ادخل بالإيميل.",
     "invalidInput": "ثبّت في الخانات اللي معلّمين.",
     "invalidCredentials": "الإيميل ولا كلمة السر غالطين.",
     "emailNotConfirmed": "أكّد الإيميل متاعك قبل بالرابط اللي وصلك.",

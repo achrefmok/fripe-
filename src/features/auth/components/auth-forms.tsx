@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import {
   requestPasswordReset,
   signIn,
-  signInWithGoogle,
+  signInWithProvider,
+  type OAuthProvider,
   signUp,
   updatePassword,
 } from "@/features/auth/actions";
@@ -25,12 +26,15 @@ import type { LocationOption } from "@/features/shops/queries";
 import { useFormAction } from "@/hooks/use-form-action";
 import { Link } from "@/i18n/navigation";
 
-export function SignInForm({ next, googleError = false }: { next?: string; googleError?: boolean }) {
+export function SignInForm({ next, oauthError = null }: { next?: string; oauthError?: OAuthProvider | null }) {
   const t = useTranslations("auth");
 
   return (
     <div className="grid gap-5">
-      <GoogleButton next={next} initialError={googleError ? "googleUnavailable" : null} />
+      <div className="grid gap-3">
+        <GoogleButton next={next} initialError={oauthError === "google" ? "googleUnavailable" : null} />
+        <FacebookButton next={next} initialError={oauthError === "facebook" ? "facebookUnavailable" : null} />
+      </div>
       <p className="auth-or">{t("or")}</p>
       <PasswordSignInForm next={next} />
     </div>
@@ -48,8 +52,28 @@ function GoogleMark() {
   );
 }
 
+function FacebookMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#0866FF" />
+      <path fill="#fff" d="M15.1 15.5l.5-3.1h-3v-2c0-.9.4-1.7 1.8-1.7h1.4V6s-1.3-.2-2.5-.2c-2.5 0-4.2 1.5-4.2 4.3v2.3H6.4v3.1h2.7V24h3.4v-8.5h2.6z" />
+    </svg>
+  );
+}
+
+type OAuthButtonProps = { next?: string; initialError?: string | null };
+
 // « Continuer avec Google » : ouvre le choix du compte Google, revient connecté.
-export function GoogleButton({ next, initialError = null }: { next?: string; initialError?: string | null }) {
+export function GoogleButton(props: OAuthButtonProps) {
+  return <OAuthButton provider="google" mark={<GoogleMark />} {...props} />;
+}
+
+// « Continuer avec Facebook » : passe par Facebook, revient connecté.
+export function FacebookButton(props: OAuthButtonProps) {
+  return <OAuthButton provider="facebook" mark={<FacebookMark />} {...props} />;
+}
+
+function OAuthButton({ provider, mark, next, initialError = null }: OAuthButtonProps & { provider: OAuthProvider; mark: ReactNode }) {
   const t = useTranslations("auth");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(initialError);
@@ -65,13 +89,13 @@ export function GoogleButton({ next, initialError = null }: { next?: string; ini
         onClick={() => {
           setError(null);
           startTransition(async () => {
-            const result = await signInWithGoogle(next);
+            const result = await signInWithProvider(provider, next);
             if (result && !result.ok) setError(result.error);
           });
         }}
       >
-        <GoogleMark />
-        {t("google")}
+        {mark}
+        {t(provider)}
       </Button>
       <FormError error={error} />
     </div>

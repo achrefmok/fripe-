@@ -198,3 +198,20 @@ test.describe("connexion avec Google", () => {
     await expect(page.getByRole("button", { name: "المتابعة باستخدام Google" })).toBeVisible();
   });
 });
+
+test.describe("connexion avec Facebook", () => {
+  test("le bouton part vers Facebook via Supabase", async ({ page }) => {
+    await page.goto("/connexion?next=/compte/favoris");
+    const authorize = page.waitForRequest((request) => request.url().includes("/auth/v1/authorize"));
+    await page.getByRole("button", { name: "Continuer avec Facebook" }).click();
+    const url = new URL((await authorize).url());
+    expect(url.searchParams.get("provider")).toBe("facebook");
+    expect(url.searchParams.get("redirect_to")).toContain("/auth/callback?next=%2Fcompte%2Ffavoris&via=facebook");
+  });
+
+  test("un retour de Facebook en échec ramène à la connexion avec un message", async ({ page }) => {
+    await page.goto("/auth/callback?next=/compte&via=facebook");
+    await expect(page).toHaveURL(/\/connexion\?erreur=facebook$/);
+    await expect(page.getByText("La connexion avec Facebook n'a pas abouti.", { exact: false })).toBeVisible();
+  });
+});

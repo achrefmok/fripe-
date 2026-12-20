@@ -21,12 +21,23 @@ import { colorLabel } from "@/features/catalog/product-options";
 import { FlipTag } from "@/features/catalog/components/flip-tag";
 import { ShopMark } from "@/features/shops/components/shop-mark";
 import { DoorOpen } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getSiteUrl } from "@/lib/env";
+import { productImageUrl } from "@/lib/utils/storage";
 import { slotOfCategory } from "@/features/stylist/engine";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/produit/[productId]">) {
   const { productId } = await params;
   const product = /^[0-9a-f-]{36}$/i.test(productId) ? await getProduct(productId) : null;
-  return { title: product?.title ?? undefined };
+  if (!product) return {};
+  // Pour Google et les aperçus de liens : une phrase de description et la première photo.
+  const description = product.description?.replace(/\s+/g, " ").trim().slice(0, 160) || undefined;
+  const image = product.product_images[0] ? productImageUrl(product.product_images[0].path) : undefined;
+  return {
+    title: product.title ?? undefined,
+    description,
+    openGraph: { title: product.title ?? undefined, description, images: image ? [image] : undefined },
+  };
 }
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/produit/[productId]">) {
@@ -75,8 +86,33 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const city = product.shops.cities ? localizedName(product.shops.cities, locale) : null;
   const category = product.categories;
 
+  // Fiche produit pour Google : prix en dinars, disponibilité, état d'occasion, boutique.
+  const site = getSiteUrl().replace(/\/$/, "");
+  const productData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: title,
+    description: product.description ?? undefined,
+    image: product.product_images.map((image) => productImageUrl(image.path)),
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
+    category: category ? localizedName(category, locale) : undefined,
+    offers:
+      product.price_millimes != null
+        ? {
+            "@type": "Offer",
+            url: `${site}${locale === "fr" ? "/fr" : ""}/produit/${product.id}`,
+            price: (product.price_millimes / 1000).toFixed(3),
+            priceCurrency: "TND",
+            itemCondition: "https://schema.org/UsedCondition",
+            availability: product.status === "available" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            seller: { "@type": "Organization", name: product.shops.name },
+          }
+        : undefined,
+  };
+
   return (
     <div className="mx-auto max-w-[1200px] px-[18px] pb-24 pt-3.5 md:pb-12">
+      <JsonLd data={productData} />
       <Link
         href={category ? { pathname: "/catalogue", query: { categorie: category.slug } } : "/catalogue"}
         className="inline-block py-1.5 text-[13px] text-muted-foreground hover:text-harissa"

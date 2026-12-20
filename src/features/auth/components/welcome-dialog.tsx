@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { GoogleButton } from "@/features/auth/components/auth-forms";
+import { FacebookButton, GoogleButton } from "@/features/auth/components/auth-forms";
 import { fx } from "@/features/landing/fripex/mascot";
 import { Link, usePathname } from "@/i18n/navigation";
 import "@/features/landing/fripex/fripex.css";
@@ -68,6 +68,7 @@ export function WelcomeDialog() {
         </div>
         <div className="grid gap-3">
           <GoogleButton next={next} />
+          <FacebookButton next={next} />
           <Button asChild size="lg" className="w-full">
             <Link href="/inscription" onClick={close}>
               {t("signUp")}

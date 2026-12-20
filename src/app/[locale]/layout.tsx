@@ -5,6 +5,7 @@ import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Jost, Lalezar } from "next/
 import { notFound } from "next/navigation";
 import { PageCurtain } from "@/components/layout/page-curtain";
 import { Providers } from "@/components/layout/providers";
+import { JsonLd } from "@/components/seo/json-ld";
 import { directionOf, routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
 import { Contentsquare } from "./contentsquare";
@@ -47,10 +48,15 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
   return {
     metadataBase: new URL(getSiteUrl()),
-    title: { default: t("title"), template: "%s · FRIPE" },
+    title: { default: t("title"), template: "%s · Friptex" },
     description: t("description"),
-    applicationName: "FRIPE",
-    appleWebApp: { capable: true, title: "FRIPE", statusBarStyle: "default" },
+    applicationName: "Friptex",
+    appleWebApp: { capable: true, title: "Friptex", statusBarStyle: "default" },
+    openGraph: { siteName: "Friptex", type: "website", locale: locale === "fr" ? "fr_TN" : "ar_TN" },
+    // Code de vérification de Google Search Console (balise HTML), renseigné sur Vercel.
+    verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : undefined,
   };
 }
 
@@ -73,6 +79,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   setRequestLocale(locale);
   const dir = directionOf(locale);
+  const site = getSiteUrl().replace(/\/$/, "");
 
   return (
     <html
@@ -83,6 +90,28 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     >
       <body className="flex min-h-svh flex-col">
         <Contentsquare />
+        {/* Pour Google : le nom du site, son logo et sa recherche. */}
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              { "@type": "Organization", "@id": `${site}/#organisation`, name: "Friptex", url: site, logo: `${site}/icons/icon-512.png` },
+              {
+                "@type": "WebSite",
+                "@id": `${site}/#site`,
+                name: "Friptex",
+                url: site,
+                inLanguage: ["ar-TN", "fr-TN"],
+                publisher: { "@id": `${site}/#organisation` },
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: `${site}/catalogue?q={search_term_string}`,
+                  "query-input": "required name=search_term_string",
+                },
+              },
+            ],
+          }}
+        />
         <NextIntlClientProvider>
           <Providers dir={dir}>
             {children}
