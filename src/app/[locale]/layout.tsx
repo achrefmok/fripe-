@@ -5,6 +5,7 @@ import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Jost, Lalezar } from "next/
 import { notFound } from "next/navigation";
 import { PageCurtain } from "@/components/layout/page-curtain";
 import { Providers } from "@/components/layout/providers";
+import { CanonicalLink } from "@/components/seo/canonical-link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { directionOf, routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
@@ -90,6 +91,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     >
       <body className="flex min-h-svh flex-col">
         <Contentsquare />
+        <CanonicalLink site={site} />
         {/* Pour Google : le nom du site, son logo et sa recherche. */}
         <JsonLd
           data={{
