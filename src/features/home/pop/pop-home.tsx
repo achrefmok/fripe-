@@ -8,7 +8,9 @@ import { localizedName } from "@/lib/utils/format";
 import { formatPrice } from "@/lib/utils/price";
 import { productImageUrl, publicVideoUrl } from "@/lib/utils/storage";
 import { ColorOfDay, type ColorSwatch } from "./color-of-day";
+import { FabricCloth } from "./fabric-cloth";
 import { PileHero } from "./pile-hero";
+import { PopMotion } from "./pop-motion";
 import { getColorPicks, type ColorPick } from "./queries";
 import "./pop-home.css";
 
@@ -54,6 +56,11 @@ function colorSwatches(picks: ColorPick[], labels: Record<string, string>, local
         }]
       : [];
   });
+}
+
+// La photo passe par l'optimiseur d'images du site : même origine, poids réduit, utilisable en WebGL.
+function optimizedImage(url: string, width: number) {
+  return `/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=70`;
 }
 
 function SectionHead({ id, title, href, link }: { id: string; title: string; href?: string; link?: string }) {
@@ -120,6 +127,7 @@ export async function PopHome() {
   }));
   const fresh = feed.recent.length ? feed.recent : feed.arrivals;
   const line = withPhoto.slice(-4);
+  const fabric = withPhoto.find((item) => !line.includes(item)) ?? line[0];
   const cheapest = withPhoto.reduce<ProductCardData | null>(
     (low, item) => (item.priceMillimes > 0 && (!low || item.priceMillimes < low.priceMillimes) ? item : low),
     null,
@@ -138,7 +146,7 @@ export async function PopHome() {
   ];
 
   return (
-    <div className="pp-root">
+    <PopMotion>
       <PileHero
         pieces={pile}
         labels={{ title: t("heroTitle"), lead: t("heroLead"), shuffle: t("shuffle"), featured: t("featuredLabel"), seePiece: t("seePiece") }}
@@ -190,9 +198,20 @@ export async function PopHome() {
       {line.length >= 3 ? (
         <section className="pp-line" aria-labelledby="pp-line-titre">
           <div className="pp-wrap">
-            <div className="pp-line__head">
-              <h2 id="pp-line-titre" className="pp-head__title">{t("lineTitle")}</h2>
-              <p className="pp-line__lead">{t("lineLead")}</p>
+            <div className="pp-line__top">
+              <div className="pp-line__head">
+                <h2 id="pp-line-titre" className="pp-head__title">{t("lineTitle")}</h2>
+                <p className="pp-line__lead">{t("lineLead")}</p>
+                <Link href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
+              </div>
+              {fabric?.imagePath ? (
+                <FabricCloth
+                  href={`/produit/${fabric.id}`}
+                  imageUrl={optimizedImage(productImageUrl(fabric.imagePath), 828)}
+                  title={fabric.title}
+                  price={formatPrice(fabric.priceMillimes, locale)}
+                />
+              ) : null}
             </div>
             <div className="pp-line__rope" aria-hidden="true" />
             <ul className="pp-line__items">
@@ -209,9 +228,6 @@ export async function PopHome() {
                 </li>
               ))}
             </ul>
-            <div className="pp-center">
-              <Link href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
-            </div>
           </div>
         </section>
       ) : null}
@@ -298,6 +314,6 @@ export async function PopHome() {
           </div>
         </div>
       </section>
-    </div>
+    </PopMotion>
   );
 }

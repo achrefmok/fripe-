@@ -998,3 +998,104 @@ html[dir="rtl"] .pp-sell__title {
     transition: none !important;
   }
 }
+
+/* ---------- Le tissu en 3D ---------- */
+.pp-line__top {
+  display: grid;
+  align-items: center;
+  gap: 28px;
+}
+
+@media (min-width: 768px) {
+  .pp-line__top {
+    grid-template-columns: 1fr minmax(280px, 400px);
+    gap: 48px;
+  }
+}
+
+.pp-line__top .pp-line__head {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.pp-fabric {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+.pp-fabric__pegs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  width: 70%;
+  margin-bottom: -46px;
+}
+
+.pp-fabric__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.pp-fabric__still {
+  position: absolute;
+  inset: 6% 12%;
+  width: 76%;
+  height: 88%;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 24px 30px -18px rgb(61 11 33 / 0.55);
+  transition: opacity 0.6s ease;
+}
+
+.pp-fabric[data-live] .pp-fabric__still {
+  opacity: 0;
+}
+
+.pp-fabric__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  filter: drop-shadow(0 24px 22px rgb(61 11 33 / 0.35));
+}
+
+.pp-fabric__label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: -14px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--pp-ink);
+  background: #fff;
+  box-shadow: 0 10px 20px -14px rgb(61 11 33 / 0.6);
+}
+
+.pp-fabric__name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-fabric__price {
+  flex-shrink: 0;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.pp-line__rope {
+  margin-top: 40px;
+}
