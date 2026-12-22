@@ -1,0 +1,411 @@
+/*
+ * Habillage « Pop Fripe » pour tout le site : des aplats rose, jaune, menthe et ciel, du bordeaux pour
+ * l'encre, des titres très gras. Chargé après globals.css : il remplace les jetons sans toucher aux composants.
+ */
+
+:root {
+  --pop-pink: #f7b3cf;
+  --pop-yellow: #ffd45e;
+  --pop-mint: #b9e6c9;
+  --pop-sky: #b5dcef;
+  --pop-orange: #ff8f4a;
+  --pop-lilac: #d9cbf3;
+  --pop-navy: #1d4b8f;
+  --pop-maroon: #5a0f2e;
+  --pop-ink: #3d0b21;
+
+  --paper: #fffdfb;
+  --ink: var(--pop-ink);
+  --harissa: #d9365e;
+  --harissa-ink: #ffffff;
+  --thread: var(--pop-ink);
+  --kraft: var(--pop-yellow);
+  --gold: var(--pop-yellow);
+  --goldink: var(--pop-maroon);
+  --cream: #f7eef2;
+  --surface: #ffffff;
+  --glass: rgb(255 255 255 / 0.96);
+  --night: var(--pop-ink);
+  --night-ink: #ffffff;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--pop-maroon);
+  --primary-foreground: #ffffff;
+  --secondary: var(--cream);
+  --secondary-foreground: var(--ink);
+  --muted: #f6eef2;
+  --muted-foreground: #7a5566;
+  --accent: var(--cream);
+  --accent-foreground: var(--ink);
+  --destructive: #c62a3c;
+  --border: rgb(61 11 33 / 0.12);
+  --input: rgb(61 11 33 / 0.4);
+  --ring: var(--pop-maroon);
+}
+
+/* Le soir : un bordeaux profond, les aplats gardent leur éclat. */
+.dark {
+  --paper: #1e0611;
+  --ink: #ffe9f2;
+  --harissa: #ff7aa0;
+  --harissa-ink: #1e0611;
+  --thread: #ffe9f2;
+  --kraft: var(--pop-yellow);
+  --gold: var(--pop-yellow);
+  --goldink: var(--pop-yellow);
+  --cream: #3a1225;
+  --surface: #2b0a19;
+  --glass: rgb(30 6 17 / 0.96);
+  --night: #140309;
+  --night-ink: #ffe9f2;
+
+  --background: #1e0611;
+  --foreground: #ffe9f2;
+  --card: var(--surface);
+  --card-foreground: #ffe9f2;
+  --popover: var(--surface);
+  --popover-foreground: #ffe9f2;
+  --primary: var(--pop-pink);
+  --primary-foreground: var(--pop-ink);
+  --secondary: var(--cream);
+  --secondary-foreground: #ffe9f2;
+  --muted: #3a1225;
+  --muted-foreground: #d9a9bd;
+  --accent: var(--cream);
+  --accent-foreground: #ffe9f2;
+  --destructive: #ff8a8a;
+  --border: rgb(255 233 242 / 0.14);
+  --input: rgb(255 233 242 / 0.45);
+  --ring: var(--pop-pink);
+}
+
+/* Polices : Jost et Alexandria pour lire ; Bricolage Grotesque et Alexandria très grasses pour les titres. */
+html {
+  --font-body: var(--font-hanken), var(--font-arabic), sans-serif;
+  --font-title: var(--font-pop), var(--font-arabic), sans-serif;
+}
+
+html[dir="rtl"] {
+  --font-body: var(--font-arabic), var(--font-hanken), sans-serif;
+  --font-title: var(--font-arabic), var(--font-pop), sans-serif;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-title);
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] .font-display {
+  letter-spacing: 0 !important;
+}
+
+.font-script {
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+
+::selection {
+  background: var(--pop-pink);
+  color: var(--pop-ink);
+}
+
+/* En-tête : blanc franc, recherche en pilule grise, « بيع » en pilule bordeaux. */
+.luxe-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--glass);
+}
+
+.pop-header__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 42px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  background: var(--cream);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.pop-header__search:focus-within {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.pop-header__search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 14px;
+}
+
+.pop-header__sell {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.pop-header__sell:hover {
+  transform: translateY(-1px) rotate(-2deg);
+}
+
+.pop-header__rubriques {
+  border-top: 1px solid var(--border);
+}
+
+.luxe-nav {
+  margin-inline-start: 0;
+}
+
+.luxe-nav__link {
+  padding: 9px 10px;
+  border-bottom: 2px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.luxe-nav__link:hover {
+  color: var(--harissa);
+}
+
+.luxe-nav__link.is-active {
+  border-bottom-color: var(--primary);
+}
+
+.luxe-icon-button:hover {
+  background: var(--cream);
+}
+
+/* Les trois rubriques : une pilule par rubrique, la courante en bordeaux. */
+.luxe-universes {
+  padding-top: 14px;
+}
+
+.lx-segment {
+  gap: 4px;
+  background: var(--cream);
+}
+
+.lx-segment__item {
+  font-weight: 700;
+}
+
+/* Sous l'en-tête, une fine bande des cinq couleurs à la place de la frise. */
+.zellige {
+  height: 6px;
+  margin-top: 12px;
+  opacity: 1;
+  background: linear-gradient(
+    90deg,
+    var(--pop-pink) 0 20%,
+    var(--pop-yellow) 20% 40%,
+    var(--pop-mint) 40% 60%,
+    var(--pop-sky) 60% 80%,
+    var(--pop-orange) 80%
+  );
+}
+
+/* Cartes de pièces : un aplat de couleur, la photo posée dessus comme un autocollant. */
+.luxe-grid {
+  gap: 26px 14px;
+}
+
+.luxe-card__media {
+  border-radius: 20px;
+  background: var(--pop-pink);
+}
+
+.luxe-grid > :nth-child(6n + 2) .luxe-card__media { background: var(--pop-yellow); }
+.luxe-grid > :nth-child(6n + 3) .luxe-card__media { background: var(--pop-sky); }
+.luxe-grid > :nth-child(6n + 4) .luxe-card__media { background: var(--pop-mint); }
+.luxe-grid > :nth-child(6n + 5) .luxe-card__media { background: var(--pop-orange); }
+.luxe-grid > :nth-child(6n + 6) .luxe-card__media { background: var(--pop-lilac); }
+
+.luxe-card__media > img {
+  inset: 9% 11% 15% !important;
+  width: 78% !important;
+  height: 76% !important;
+  border: 5px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 14px 22px -14px rgb(61 11 33 / 0.55);
+  transform: rotate(-2.5deg);
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) !important;
+}
+
+.luxe-grid > :nth-child(even) .luxe-card__media > img {
+  transform: rotate(2deg);
+}
+
+.luxe-card:hover .luxe-card__media > img,
+.luxe-card:focus-within .luxe-card__media > img {
+  transform: rotate(0deg) scale(1.06) !important;
+}
+
+/* Le prix : une pilule bordeaux, sans œillet. */
+.luxe-price,
+[dir="rtl"] .luxe-price {
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--pop-maroon);
+  font-weight: 800;
+  clip-path: none;
+}
+
+.luxe-price::before {
+  display: none;
+}
+
+.luxe-card__badge {
+  color: var(--pop-ink);
+  background: var(--pop-yellow);
+}
+
+.card-heart {
+  color: var(--pop-maroon);
+  background: #fff;
+}
+
+/* Boutons et blocs : des pilules et des coins bien ronds. */
+[data-slot="button"] {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+[data-slot="card"] {
+  border-radius: 22px;
+}
+
+/* Barre du bas sur mobile : la vente sur une pastille jaune. */
+.luxe-tab.is-active {
+  color: var(--pop-maroon);
+}
+
+.dark .luxe-tab.is-active {
+  color: var(--pop-pink);
+}
+
+.luxe-tab__sell {
+  color: var(--pop-ink);
+  background: var(--pop-yellow);
+  box-shadow: 0 6px 16px -8px rgb(90 15 46 / 0.7);
+}
+
+/* Pied de page : un grand aplat bordeaux, les titres en jaune. */
+.lx-footer {
+  border-top: 0;
+  color: #ffe9f2;
+  background: var(--pop-ink);
+}
+
+.lx-footer::before {
+  content: "";
+  display: block;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--pop-pink) 0 20%,
+    var(--pop-yellow) 20% 40%,
+    var(--pop-mint) 40% 60%,
+    var(--pop-sky) 60% 80%,
+    var(--pop-orange) 80%
+  );
+}
+
+.lx-footer .text-muted-foreground,
+.lx-footer__link {
+  color: #f3cfdd;
+}
+
+.lx-footer__link:hover {
+  color: var(--pop-yellow);
+}
+
+.lx-footer__title {
+  color: var(--pop-yellow);
+}
+
+.lx-footer img[alt="Friptex"] {
+  border-radius: 10px;
+  background: #fff;
+  padding: 4px 8px;
+}
+
+/* Sans la colonne de langue, le pied de page tient en trois colonnes. */
+@media (min-width: 48rem) {
+  .lx-footer__inner {
+    grid-template-columns: 1.2fr 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luxe-card__media > img,
+  .pop-header__sell {
+    transition: none !important;
+  }
+}
+
+/* La barre des trois rubriques garde la largeur de ses pilules. */
+.luxe-universes__nav {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Sur mobile, la vente passe par la pastille jaune de la barre du bas. */
+@media (max-width: 767px) {
+  .pop-header__sell {
+    display: none;
+  }
+}
+
+.luxe-universes {
+  display: flex;
+  justify-content: center;
+  padding-inline: 18px;
+}
+
+/* Le bandeau du catalogue : rose et bordeaux quand aucune rubrique n'impose sa couleur. */
+.lx-band:not([style]) {
+  color: var(--pop-maroon);
+  background: var(--pop-pink);
+}
+
+.lx-band__title {
+  font-weight: 800;
+}
+
+html[dir="rtl"] .lx-band__title {
+  line-height: 1.25;
+}
+
+/* Sur les petits écrans, la marque et les gestes rapides tiennent sur une seule ligne. */
+@media (max-width: 430px) {
+  .luxe-header .luxe-icon-button {
+    width: 36px;
+    height: 36px;
+  }
+}

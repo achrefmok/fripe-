@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Jost, Lalezar } from "next/font/google";
+import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Bricolage_Grotesque, Jost, Lalezar } from "next/font/google";
 import { notFound } from "next/navigation";
 import { PageCurtain } from "@/components/layout/page-curtain";
 import { Providers } from "@/components/layout/providers";
@@ -11,7 +11,7 @@ import { directionOf, routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
 import { Contentsquare } from "./contentsquare";
 import "../globals.css";
-import "../souk.css";
+import "../pop.css";
 
 // Friptex Luxe : un didone à contraste pour les titres, une géométrique douce pour le texte.
 const display = Bodoni_Moda({
@@ -25,6 +25,13 @@ const display = Bodoni_Moda({
 const body = Jost({
   subsets: ["latin"],
   variable: "--font-hanken",
+  display: "swap",
+});
+
+// Pop Fripe : une grotesque très grasse pour les titres en latin.
+const pop = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-pop",
   display: "swap",
 });
 
@@ -87,7 +94,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${display.variable} ${body.variable} ${arabic.variable} ${soukBody.variable} ${soukTitle.variable} ${soukScript.variable}`}
+      className={`${display.variable} ${body.variable} ${pop.variable} ${arabic.variable} ${soukBody.variable} ${soukTitle.variable} ${soukScript.variable}`}
     >
       <body className="flex min-h-svh flex-col">
         <Contentsquare />

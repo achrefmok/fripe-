@@ -1,0 +1,303 @@
+import Image from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CardFavorite } from "@/features/catalog/components/card-favorite";
+import { getHomeFeed, type ProductCardData } from "@/features/catalog/queries";
+import { getWalkPage } from "@/features/walk/queries";
+import { Link } from "@/i18n/navigation";
+import { localizedName } from "@/lib/utils/format";
+import { formatPrice } from "@/lib/utils/price";
+import { productImageUrl, publicVideoUrl } from "@/lib/utils/storage";
+import { ColorOfDay, type ColorSwatch } from "./color-of-day";
+import { PileHero } from "./pile-hero";
+import { getColorPicks, type ColorPick } from "./queries";
+import "./pop-home.css";
+
+const EMPTY_FEED = {
+  arrivals: [],
+  recent: [],
+  popular: [],
+  categories: [],
+  shops: [],
+} satisfies Awaited<ReturnType<typeof getHomeFeed>>;
+
+const TONES = ["pink", "yellow", "sky", "mint", "orange", "lilac"] as const;
+
+// Les couleurs proposées, et les mots qui les désignent dans les fiches (français, anglais, derja).
+const COLORS = [
+  { key: "blue", hex: "#3d6fd1", words: ["bleu", "blue", "marine", "navy", "jean", "denim", "azur", "ازرق", "أزرق", "زرق"] },
+  { key: "red", hex: "#d6332f", words: ["rouge", "red", "bordeaux", "brique", "احمر", "أحمر", "حمر"] },
+  { key: "black", hex: "#1b1416", words: ["noir", "black", "اسود", "أسود", "كحل", "سود"] },
+  { key: "white", hex: "#f2ead9", words: ["blanc", "white", "ecru", "creme", "beige", "ivoire", "ابيض", "أبيض", "بيض", "بيج"] },
+  { key: "brown", hex: "#7a4a2a", words: ["marron", "brun", "brown", "camel", "chocolat", "cognac", "بني", "قهوي"] },
+  { key: "green", hex: "#3f9a5b", words: ["vert", "green", "kaki", "khaki", "olive", "اخضر", "أخضر", "خضر"] },
+  { key: "pink", hex: "#f28bb6", words: ["rose", "pink", "fuchsia", "وردي", "روز"] },
+  { key: "print", hex: "conic-gradient(#f28bb6, #ffd45e, #3f9a5b, #3d6fd1, #f28bb6)", words: ["imprime", "fleuri", "motif", "multicolore", "print", "floral", "carreaux", "raye", "مزركش", "ملون", "مورّد"] },
+] as const;
+
+function normalize(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function colorSwatches(picks: ColorPick[], labels: Record<string, string>, locale: string): ColorSwatch[] {
+  const used = new Set<string>();
+  return COLORS.flatMap((color) => {
+    const pieces = picks
+      .filter((pick) => !used.has(pick.id) && color.words.some((word) => normalize(pick.color).includes(normalize(word))))
+      .slice(0, 3);
+    pieces.forEach((piece) => used.add(piece.id));
+    return pieces.length
+      ? [{
+          key: color.key,
+          label: labels[color.key],
+          hex: color.hex,
+          pieces: pieces.map((piece) => ({ id: piece.id, title: piece.title, imagePath: piece.imagePath, price: formatPrice(piece.priceMillimes, locale) })),
+        }]
+      : [];
+  });
+}
+
+function SectionHead({ id, title, href, link }: { id: string; title: string; href?: string; link?: string }) {
+  return (
+    <div className="pp-head">
+      <h2 id={id} className="pp-head__title">{title}</h2>
+      {href ? (
+        <Link href={href} className="pp-head__link">{link}</Link>
+      ) : null}
+    </div>
+  );
+}
+
+function PopCard({ product, tone, locale, unique }: { product: ProductCardData; tone: string; locale: string; unique: string }) {
+  const meta = [product.size, product.brand].filter(Boolean).join(" · ") || unique;
+  return (
+    <article className="pp-card" data-tone={tone}>
+      <Link href={`/produit/${product.id}`} className="pp-card__tile">
+        {product.imagePath ? (
+          <span className="pp-sticker">
+            <Image src={productImageUrl(product.imagePath)} alt={product.title} fill sizes="(min-width: 1024px) 240px, 45vw" className="object-cover" />
+          </span>
+        ) : null}
+      </Link>
+      <CardFavorite productId={product.id} title={product.title} className="pp-card__heart" />
+      <Link href={`/produit/${product.id}`} tabIndex={-1} className="pp-card__text">
+        <span className="pp-card__name" dir="auto">{product.title}</span>
+        <span className="pp-card__meta" dir="auto">{meta}</span>
+        <span className="pp-card__price">{formatPrice(product.priceMillimes, locale)}</span>
+      </Link>
+    </article>
+  );
+}
+
+// L'accueil « Pop Fripe » : le tas à fouiller, les arrivages en aplats de couleur, la corde à linge,
+// la couleur du jour, les friperies, la cabine, les vidéos et l'appel à vendre.
+export async function PopHome() {
+  const [t, nav, home, product, locale] = await Promise.all([
+    getTranslations("pop"),
+    getTranslations("nav"),
+    getTranslations("home"),
+    getTranslations("product"),
+    getLocale(),
+  ]);
+
+  // L'accueil reste affichable si la base est momentanément injoignable.
+  const [feed, walk, picks] = await Promise.all([
+    getHomeFeed().catch((error) => {
+      console.error("Accueil : flux indisponible", error);
+      return EMPTY_FEED;
+    }),
+    getWalkPage(null).catch(() => ({ items: [], nextCursor: null })),
+    getColorPicks().catch(() => []),
+  ]);
+
+  const withPhoto = [...feed.arrivals, ...feed.recent, ...feed.popular].filter(
+    (item, index, all) => item.imagePath && all.findIndex((other) => other.id === item.id) === index,
+  );
+  const pile = withPhoto.slice(0, 10).map((item) => ({
+    id: item.id,
+    title: item.title,
+    imagePath: item.imagePath!,
+    price: formatPrice(item.priceMillimes, locale),
+  }));
+  const fresh = feed.recent.length ? feed.recent : feed.arrivals;
+  const line = withPhoto.slice(-4);
+  const cheapest = withPhoto.reduce<ProductCardData | null>(
+    (low, item) => (item.priceMillimes > 0 && (!low || item.priceMillimes < low.priceMillimes) ? item : low),
+    null,
+  );
+  const outfitPiece = withPhoto[1] ?? withPhoto[0];
+  const spotlight = feed.shops[0];
+  const colorLabels = Object.fromEntries(COLORS.map((color) => [color.key, t(`colors.${color.key}`)]));
+  const swatches = colorSwatches(picks, colorLabels, locale);
+  const chips = [
+    { href: "/catalogue", label: t("chipAll") },
+    { href: "/catalogue?prixMax=25", label: t("chipUnder") },
+    ...feed.categories.slice(0, 4).map((category) => ({
+      href: `/catalogue?categorie=${category.slug}`,
+      label: localizedName({ name_fr: category.nameFr, name_ar: category.nameAr }, locale),
+    })),
+  ];
+
+  return (
+    <div className="pp-root">
+      <PileHero
+        pieces={pile}
+        labels={{ title: t("heroTitle"), lead: t("heroLead"), shuffle: t("shuffle"), featured: t("featuredLabel"), seePiece: t("seePiece") }}
+      >
+        <nav aria-label={t("chipsLabel")} className="pp-chips">
+          {chips.map((chip, index) => (
+            <Link key={chip.href} href={chip.href} className="pp-chip" aria-current={index === 0 ? "true" : undefined}>
+              {chip.label}
+            </Link>
+          ))}
+        </nav>
+      </PileHero>
+
+      {fresh.length ? (
+        <section className="pp-wrap pp-section" aria-labelledby="pp-new">
+          <SectionHead id="pp-new" title={t("newTitle")} href="/catalogue" link={home("seeAll")} />
+          <div className="pp-grid">
+            {fresh.slice(0, 8).map((item, index) => (
+              <PopCard key={item.id} product={item} tone={TONES[index % TONES.length]} locale={locale} unique={product("unique")} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="pp-wrap pp-section">
+          <h2 className="pp-head__title">{home("emptyTitle")}</h2>
+          <p className="mt-2 max-w-md text-muted-foreground">{home("emptyBody")}</p>
+        </section>
+      )}
+
+      {spotlight ? (
+        <section className="pp-wrap pp-section" aria-labelledby="pp-spot">
+          <Link href={`/boutique/${spotlight.slug}`} className="pp-spot">
+            <span className="pp-spot__copy">
+              <span className="pp-pill">{t("shopSpotKicker")}</span>
+              <span id="pp-spot" className="pp-spot__title" dir="auto">{t("shopSpotTitle", { shop: spotlight.name })}</span>
+              <span className="pp-btn pp-btn--maroon">{t("shopSpotGo")}</span>
+            </span>
+            <span className="pp-spot__art" aria-hidden="true">
+              {spotlight.previews.slice(0, 3).map((path, index) => (
+                <span key={path} className="pp-sticker pp-spot__piece" style={{ "--i": index } as React.CSSProperties}>
+                  <Image src={productImageUrl(path)} alt="" fill sizes="220px" className="object-cover" />
+                </span>
+              ))}
+            </span>
+          </Link>
+        </section>
+      ) : null}
+
+      {line.length >= 3 ? (
+        <section className="pp-line" aria-labelledby="pp-line-titre">
+          <div className="pp-wrap">
+            <div className="pp-line__head">
+              <h2 id="pp-line-titre" className="pp-head__title">{t("lineTitle")}</h2>
+              <p className="pp-line__lead">{t("lineLead")}</p>
+            </div>
+            <div className="pp-line__rope" aria-hidden="true" />
+            <ul className="pp-line__items">
+              {line.map((item, index) => (
+                <li key={item.id} style={{ "--i": index } as React.CSSProperties}>
+                  <Link href={`/produit/${item.id}`} className="pp-line__item">
+                    <span className="pp-line__peg" aria-hidden="true" />
+                    <span className="pp-sticker pp-line__photo">
+                      <Image src={productImageUrl(item.imagePath!)} alt="" fill sizes="(min-width: 768px) 220px, 40vw" className="object-cover" />
+                    </span>
+                    <span className="pp-line__name" dir="auto">{item.title}</span>
+                    <span className="pp-line__price">{formatPrice(item.priceMillimes, locale)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="pp-center">
+              <Link href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {swatches.length ? <ColorOfDay title={t("colorTitle")} label={t("colorLabel")} swatches={swatches} /> : null}
+
+      {feed.shops.length ? (
+        <section className="pp-wrap pp-section" aria-labelledby="pp-shops">
+          <SectionHead id="pp-shops" title={t("shopsTitle")} href="/boutiques" link={t("shopsAll")} />
+          <ul className="pp-shops">
+            {feed.shops.slice(0, 4).map((shop, index) => (
+              <li key={shop.id}>
+                <Link href={`/boutique/${shop.slug}`} className="pp-shop" data-tone={TONES[index % TONES.length]}>
+                  <span className="pp-shop__art" aria-hidden="true">
+                    {shop.previews.slice(0, 3).map((path, pieceIndex) => (
+                      <span key={path} className="pp-sticker pp-shop__piece" style={{ "--i": pieceIndex } as React.CSSProperties}>
+                        <Image src={productImageUrl(path)} alt="" fill sizes="160px" className="object-cover" />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="pp-shop__name" dir="auto">{shop.name}</span>
+                  <span className="pp-shop__meta">
+                    {localizedName({ name_fr: shop.city_fr, name_ar: shop.city_ar }, locale)} · {home("shopPieces", { count: shop.product_count })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="pp-outfit" aria-labelledby="pp-outfit-titre">
+        <div className="pp-wrap pp-outfit__inner">
+          <div className="pp-outfit__copy">
+            <h2 id="pp-outfit-titre" className="pp-outfit__title">{t("outfitTitle")}</h2>
+            {cheapest ? <p className="pp-outfit__price">{t("outfitFrom", { price: formatPrice(cheapest.priceMillimes, locale) })}</p> : null}
+            <Link href="/tenues/nouvelle" className="pp-btn pp-btn--maroon">{t("outfitGo")}</Link>
+            <nav className="pp-outfit__tools" aria-label={home("atelierLabel")}>
+              <Link href="/stylist" className="pp-chip pp-chip--light">{nav("aiStylist")}</Link>
+              <Link href="/chine" className="pp-chip pp-chip--light">{nav("chine")}</Link>
+              <Link href="/walk" className="pp-chip pp-chip--light">{nav("walk")}</Link>
+              <Link href="/lives" className="pp-chip pp-chip--light">{home("livesTitle")}</Link>
+            </nav>
+          </div>
+          {outfitPiece?.imagePath ? (
+            <Link href={`/produit/${outfitPiece.id}`} className="pp-outfit__art" aria-label={outfitPiece.title}>
+              <span className="pp-sticker pp-sticker--big pp-outfit__piece">
+                <Image src={productImageUrl(outfitPiece.imagePath)} alt="" fill sizes="(min-width: 768px) 360px, 70vw" className="object-cover" />
+              </span>
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      {walk.items.length ? (
+        <section className="pp-wrap pp-section" aria-labelledby="pp-videos">
+          <SectionHead id="pp-videos" title={t("videosTitle")} href="/walk" link={t("videosAll")} />
+          <ul className="pp-videos rail-scroll">
+            {walk.items.slice(0, 8).map((item) => (
+              <li key={item.id}>
+                <Link href={{ pathname: "/walk", query: { v: item.id } }} className="pp-video">
+                  <Image src={publicVideoUrl(item.thumbnailPath)} alt="" fill sizes="220px" className="object-cover" />
+                  <span className="pp-video__label">
+                    <span className="pp-video__title" dir="auto">{item.description?.split("\n")[0] || item.shop.name}</span>
+                    <span className="pp-video__shop" dir="auto">{item.shop.name}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="pp-wrap pp-section" aria-labelledby="pp-sell">
+        <div className="pp-sell">
+          <div>
+            <h2 id="pp-sell" className="pp-sell__title">{t("sellTitle")}</h2>
+            <p className="pp-sell__lead">{t("sellLead")}</p>
+          </div>
+          <div className="pp-sell__actions">
+            <Link href="/vendre" className="pp-btn pp-btn--maroon">{t("sellGo")}</Link>
+            <Link href="/vide-dressing" className="pp-chip pp-chip--light">{nav("videDressing")}</Link>
+            <Link href="/marketplace" className="pp-chip pp-chip--light">{nav("marketplace")}</Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
