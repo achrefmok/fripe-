@@ -20,6 +20,7 @@ const display = Bodoni_Moda({
   style: ["normal", "italic"],
   axes: ["opsz"],
   display: "swap",
+  preload: false,
 });
 
 const body = Jost({
@@ -41,10 +42,10 @@ const arabic = Alexandria({
   display: "swap",
 });
 
-// Rue de la Fripe : Amiri pour lire, Lalezar pour les titres, Aref Ruqaa pour l'écriture à la main.
-const soukBody = Amiri({ weight: ["400", "700"], subsets: ["arabic", "latin"], variable: "--font-souk-body", display: "swap" });
-const soukTitle = Lalezar({ weight: "400", subsets: ["arabic", "latin"], variable: "--font-souk-title", display: "swap" });
-const soukScript = Aref_Ruqaa({ weight: ["400", "700"], subsets: ["arabic", "latin"], variable: "--font-souk-script", display: "swap" });
+// Rue de la Fripe (page Découvrir) : chargées seulement là où elles servent. Amiri pour lire, Lalezar pour les titres, Aref Ruqaa pour l'écriture à la main.
+const soukBody = Amiri({ weight: ["400", "700"], subsets: ["arabic", "latin"], variable: "--font-souk-body", display: "swap", preload: false });
+const soukTitle = Lalezar({ weight: "400", subsets: ["arabic", "latin"], variable: "--font-souk-title", display: "swap", preload: false });
+const soukScript = Aref_Ruqaa({ weight: ["400", "700"], subsets: ["arabic", "latin"], variable: "--font-souk-script", display: "swap", preload: false });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

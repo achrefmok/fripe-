@@ -27,7 +27,7 @@ function Logo() {
   );
 }
 
-// Découvrir, version claire : l'étal du souk, deux portes (acheter / vendre), trois étapes, la دورة
+// Découvrir, habillage Pop Fripe : l'étal du souk, deux portes (acheter / vendre), trois étapes, la دورة
 // avec Friptex, et l'entrée du site. Friptex suit la visite en bas de l'écran.
 export function SimpleLanding() {
   return (
@@ -47,6 +47,7 @@ export function SimpleLanding() {
           </div>
         </div>
       </header>
+      <span className="sl-stripe" aria-hidden="true" />
 
       <main>
         <section className="sl-hero" data-sec="hero">
@@ -105,7 +106,9 @@ export function SimpleLanding() {
           </div>
         </section>
 
-        <FripexTour />
+        <div className="sl-tour">
+          <FripexTour />
+        </div>
 
         <div className="sl-frieze" aria-hidden="true" />
 

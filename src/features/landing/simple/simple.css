@@ -1,28 +1,29 @@
-/* Page Découvrir, version claire : mêmes couleurs que le souk Friptex, sans décor ni animation. */
+/* Page Découvrir, habillage « Pop Fripe » : les aplats rose, jaune, menthe, ciel et orange du site,
+   l'encre bordeaux, des titres très gras. L'étal et la mascotte gardent leur dessin. */
 .sl-root {
-  --sl-paper: #f3e7d3;
-  --sl-card: #fbf4e8;
-  --sl-ink: #2e1c10;
-  --sl-muted: #6a4a32;
-  --sl-red: #9c3b25;
-  --sl-gold: #d39b3f;
+  --sl-pink: var(--pop-pink, #f7b3cf);
+  --sl-yellow: var(--pop-yellow, #ffd45e);
+  --sl-mint: var(--pop-mint, #b9e6c9);
+  --sl-sky: var(--pop-sky, #b5dcef);
+  --sl-orange: var(--pop-orange, #ff8f4a);
+  --sl-lilac: var(--pop-lilac, #d9cbf3);
+  --sl-navy: var(--pop-navy, #1d4b8f);
+  --sl-maroon: var(--pop-maroon, #5a0f2e);
+  --sl-ink: var(--pop-ink, #3d0b21);
+  --sl-raspberry: #d9365e;
+  --sl-muted: #6e4558;
+  --sl-paper: #fffdfb;
+  --sl-spring: cubic-bezier(0.3, 1.55, 0.5, 1);
   /* polices attendues par l'étal, la دورة et la mascotte */
   --fx-lalezar: var(--font-souk-title);
   --fx-amiri: var(--font-souk-body);
   --fx-ruqaa: var(--font-souk-script);
   overflow-x: clip;
-  background:
-    radial-gradient(circle, rgba(156, 59, 37, 0.09) 2.2px, transparent 2.8px) 0 0 / 68px 68px,
-    radial-gradient(circle, rgba(211, 155, 63, 0.16) 1.6px, transparent 2.2px) 34px 34px / 68px 68px,
-    repeating-linear-gradient(45deg, transparent 0 22.5px, rgba(122, 74, 42, 0.055) 22.5px 24px, transparent 24px 48.08px),
-    repeating-linear-gradient(-45deg, transparent 0 22.5px, rgba(122, 74, 42, 0.055) 22.5px 24px, transparent 24px 48.08px),
-    repeating-linear-gradient(180deg, transparent 0 300px, rgba(156, 59, 37, 0.08) 300px 304px, transparent 304px 310px, rgba(211, 155, 63, 0.15) 310px 316px, transparent 316px 322px, rgba(156, 59, 37, 0.08) 322px 326px, transparent 326px 640px),
-    radial-gradient(rgba(46, 28, 16, 0.04) 1px, transparent 1px) 0 0 / 6px 6px,
-    linear-gradient(180deg, #f3e7d3 0, #efe0c6 30%, #ead8bc 62%, #e6d2b2 100%);
+  background: var(--sl-paper);
   color: var(--sl-ink);
-  font-family: var(--font-souk-body), serif;
-  font-size: 18px;
-  line-height: 1.6;
+  font-family: var(--font-arabic), var(--font-hanken), sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
 }
 
 .sl-root a {
@@ -31,51 +32,54 @@
 }
 
 .sl-root :focus-visible {
-  outline: 3px solid var(--sl-gold);
+  outline: 3px solid var(--sl-maroon);
   outline-offset: 3px;
 }
 
 .sl-root h1,
 .sl-root h2,
 .sl-root h3 {
-  font-family: var(--font-souk-title), serif;
-  font-weight: 400;
+  font-family: var(--font-arabic), var(--font-pop), sans-serif;
+  font-weight: 800;
   line-height: 1.2;
   margin: 0;
 }
 
 .sl-root h2 {
-  font-size: clamp(28px, 5vw, 40px);
-  margin-bottom: 28px;
+  font-size: clamp(30px, 5vw, 48px);
+  margin-bottom: 30px;
   text-align: center;
 }
 
 .sl-wrap {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 40px);
 }
 
-/* En-tête */
+/* Bande des cinq couleurs, comme sous l'en-tête du site */
+.sl-stripe,
+.sl-frieze {
+  display: block;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--sl-pink) 0 20%,
+    var(--sl-yellow) 20% 40%,
+    var(--sl-mint) 40% 60%,
+    var(--sl-sky) 60% 80%,
+    var(--sl-orange) 80%
+  );
+}
+
+/* En-tête : blanc franc, la marque en grotesque grasse, l'entrée du site en pilule bordeaux */
 .sl-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 7px), var(--sl-ink);
-  color: var(--sl-paper);
-}
-
-.sl-header::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 22px;
-  background:
-    radial-gradient(circle at 20px 8px, #b8743a 19px, transparent 20px) 0 0 / 80px 22px repeat-x,
-    radial-gradient(circle at 20px 8px, #f3e7d3 19px, transparent 20px) 40px 0 / 80px 22px repeat-x,
-    repeating-linear-gradient(90deg, #b8743a 0 40px, #f3e7d3 40px 80px) 0 0 / 100% 8px no-repeat;
-  filter: drop-shadow(0 3px 2px rgba(46, 28, 16, 0.18));
-  pointer-events: none;
+  background: rgb(255 255 255 / 0.96);
+  border-bottom: 1px solid rgb(61 11 33 / 0.1);
+  backdrop-filter: blur(10px);
 }
 
 .sl-header-bar {
@@ -83,66 +87,77 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 64px;
+  min-height: 66px;
 }
 
 .sl-header-actions {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 .sl-logo {
-  font-family: var(--font-souk-title), serif;
+  font-family: var(--font-pop), sans-serif;
   font-size: 30px;
-  letter-spacing: 0.04em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   line-height: 1;
+  color: var(--sl-maroon);
 }
 
 .sl-logo span {
-  color: var(--sl-gold);
+  color: var(--sl-raspberry);
 }
 
 .sl-link {
   font-weight: 700;
   text-decoration: underline !important;
-  text-underline-offset: 4px;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 5px;
 }
 
-/* Boutons */
+/* Boutons : des pilules qui sautent un peu au survol */
 .sl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 20px;
-  border-radius: 6px;
-  background: var(--sl-red);
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: var(--sl-maroon);
   color: #fff !important;
-  font-weight: 700;
-  box-shadow: 0 3px 0 rgba(46, 28, 16, 0.35);
-  transition: transform 0.15s, box-shadow 0.15s;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.16);
+  transition: transform 0.3s var(--sl-spring), box-shadow 0.2s ease;
 }
 
 .sl-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 rgba(46, 28, 16, 0.35);
+  transform: translateY(-2px) rotate(-1.5deg);
+}
+
+.sl-btn:active {
+  transform: translateY(1px) scale(0.98);
 }
 
 .sl-btn-gold {
-  background: var(--sl-gold);
+  background: var(--sl-yellow);
   color: var(--sl-ink) !important;
 }
 
 .sl-btn-big {
-  min-height: 56px;
-  padding: 12px 32px;
-  font-size: 21px;
+  min-height: 58px;
+  padding: 12px 34px;
+  font-size: 20px;
 }
 
-/* Accroche */
+/* Accroche : l'aplat rose de l'accueil, l'étal posé dessus */
 .sl-hero {
-  padding: clamp(40px, 8vw, 88px) 0;
+  padding: clamp(36px, 7vw, 80px) 0 clamp(44px, 7vw, 84px);
+  background:
+    radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.4), transparent 42%),
+    var(--sl-pink);
 }
 
 .sl-hero-grid {
@@ -153,161 +168,173 @@
 }
 
 .sl-kicker {
-  font-family: var(--font-souk-script), serif;
-  color: var(--sl-red);
-  font-size: 20px;
-  margin: 0 0 8px;
+  display: inline-flex;
+  margin: 0 0 14px;
+  padding: 5px 14px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  color: var(--sl-maroon);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .sl-hero h1 {
-  font-size: clamp(40px, 7vw, 68px);
+  color: var(--sl-maroon);
+  font-size: clamp(44px, 7.4vw, 84px);
+  line-height: 1.12;
 }
 
+/* La deuxième ligne, surlignée en jaune comme une étiquette de prix */
 .sl-hero h1 em {
   font-style: normal;
-  color: var(--sl-red);
+  color: var(--sl-ink);
+  background: linear-gradient(transparent 58%, var(--sl-yellow) 58% 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .sl-lead {
-  font-size: 21px;
-  color: var(--sl-muted);
   max-width: 34ch;
-  margin: 20px 0 28px;
+  margin: 20px 0 30px;
+  color: var(--sl-ink);
+  font-size: 19px;
+  font-weight: 500;
 }
 
 .sl-hero-cta {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 22px;
   flex-wrap: wrap;
+}
+
+.sl-hero .fx-scene {
+  filter: drop-shadow(0 26px 30px rgb(90 15 46 / 0.22));
 }
 
 /* Sections */
 .sl-section {
-  padding: clamp(48px, 8vw, 80px) 0;
+  padding: clamp(52px, 8vw, 88px) 0;
 }
 
-/* Bande « kilim » : papier clair rayé, bordé de frises en zigzag */
-.sl-section-alt {
-  position: relative;
-  background:
-    repeating-linear-gradient(0deg, rgba(46, 28, 16, 0.03) 0 2px, transparent 2px 6px),
-    rgba(251, 244, 232, 0.82);
-}
-
-.sl-section-alt::before,
-.sl-section-alt::after,
-.sl-frieze {
-  content: "";
-  display: block;
-  height: 26px;
-  background:
-    linear-gradient(#4a2c18 0 4px, transparent 4px 22px, #4a2c18 22px),
-    linear-gradient(135deg, #d39b3f 25%, transparent 25%) -11px 4px / 22px 18px repeat-x,
-    linear-gradient(225deg, #d39b3f 25%, transparent 25%) -11px 4px / 22px 18px repeat-x,
-    linear-gradient(315deg, #d39b3f 25%, transparent 25%) 0 4px / 22px 18px repeat-x,
-    linear-gradient(45deg, #d39b3f 25%, transparent 25%) 0 4px / 22px 18px repeat-x,
-    #9c3b25;
-}
-
-.sl-section-alt::before,
-.sl-section-alt::after {
-  position: absolute;
-  inset-inline: 0;
-}
-
-.sl-section-alt::before {
-  top: 0;
-}
-
-.sl-section-alt::after {
-  bottom: 0;
-}
-
-/* Petit ornement sous chaque titre de section */
-.sl-section h2::after,
-.sl-final h2::after {
-  content: "✦ ✦ ✦";
-  display: block;
-  margin-top: 10px;
-  font-size: 14px;
-  letter-spacing: 0.5em;
-  color: var(--sl-red);
-  opacity: 0.7;
-}
-
-.sl-final h2::after {
-  color: var(--sl-gold);
-}
-
-/* Acheter / vendre */
+/* Les deux portes : un aplat jaune, un aplat menthe, la photo en autocollant */
 .sl-doors {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 22px;
 }
 
 .sl-door {
   display: grid;
-  grid-template-columns: 140px 1fr;
-  gap: 20px;
+  grid-template-columns: 150px 1fr;
+  gap: 22px;
   align-items: center;
-  padding: 16px;
-  background: var(--sl-card);
-  border: 2px solid var(--sl-ink);
-  border-radius: 12px;
-  box-shadow: 5px 5px 0 var(--sl-ink);
-  transition: transform 0.15s, box-shadow 0.15s;
+  padding: 22px;
+  border-radius: 28px;
+  background: var(--sl-yellow);
+  transition: transform 0.4s var(--sl-spring);
+}
+
+.sl-door:nth-child(2) {
+  background: var(--sl-mint);
 }
 
 .sl-door:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 var(--sl-ink);
+  transform: translateY(-4px) rotate(-1deg);
 }
 
 .sl-door img {
-  width: 140px;
-  height: 140px;
+  width: 150px;
+  height: 170px;
   object-fit: cover;
-  border-radius: 8px;
+  border: 6px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 16px 22px -14px rgb(61 11 33 / 0.6);
+  transform: rotate(-4deg);
+  transition: transform 0.5s var(--sl-spring);
+}
+
+.sl-door:nth-child(2) img {
+  transform: rotate(4deg);
+}
+
+.sl-door:hover img {
+  transform: rotate(0deg) scale(1.06);
 }
 
 .sl-door h3 {
-  font-size: 30px;
+  font-size: clamp(26px, 3vw, 34px);
 }
 
 .sl-door p {
-  margin: 6px 0 10px;
-  color: var(--sl-muted);
+  margin: 6px 0 14px;
+  color: var(--sl-ink);
+  font-weight: 500;
 }
 
 .sl-door-cta {
-  font-weight: 700;
-  color: var(--sl-red);
+  display: inline-flex;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--sl-maroon);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
 }
 
-/* Étapes */
+/* Trois étapes : le bleu nuit de « la couleur du jour », des pastilles de couleur */
+.sl-section-alt {
+  color: #fff;
+  background: var(--sl-navy);
+}
+
+.sl-section-alt h2 {
+  color: #fff;
+}
+
 .sl-steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 22px;
   text-align: center;
+}
+
+.sl-steps li {
+  padding: 28px 22px;
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.08);
+  transition: transform 0.4s var(--sl-spring), background-color 0.3s ease;
+}
+
+.sl-steps li:hover {
+  transform: translateY(-4px);
+  background: rgb(255 255 255 / 0.14);
 }
 
 .sl-step-n {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: 12px;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 14px;
+  border: 4px solid #fff;
   border-radius: 50%;
-  background: var(--sl-gold);
-  font-family: var(--font-souk-title), serif;
+  color: var(--sl-ink);
+  background: var(--sl-yellow);
   font-size: 28px;
+  font-weight: 800;
+}
+
+.sl-steps li:nth-child(2) .sl-step-n {
+  background: var(--sl-pink);
+}
+
+.sl-steps li:nth-child(3) .sl-step-n {
+  background: var(--sl-mint);
 }
 
 .sl-steps h3 {
@@ -316,50 +343,12 @@
 
 .sl-steps p {
   margin: 6px 0 0;
-  color: var(--sl-muted);
+  color: rgb(255 255 255 / 0.82);
 }
 
-/* Les coins du souk */
-.sl-places {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.sl-place {
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 4;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.sl-place img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s;
-}
-
-.sl-place:hover img {
-  transform: scale(1.04);
-}
-
-.sl-place-text {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  flex-direction: column;
-  padding: 40px 16px 14px;
-  background: linear-gradient(transparent, rgba(46, 28, 16, 0.85));
-  color: var(--sl-paper);
-}
-
-.sl-place-text strong {
-  font-family: var(--font-souk-title), serif;
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 1.2;
+/* La دورة : posée sur un aplat ciel */
+.sl-tour {
+  background: linear-gradient(180deg, var(--sl-sky), #e4f3fa);
 }
 
 /* Friptex qui suit la visite */
@@ -383,16 +372,16 @@
 
 .sl-dock-bubble {
   position: relative;
-  max-width: 220px;
+  max-width: 230px;
   margin: 0 0 70px -6px;
-  padding: 10px 16px;
-  background: #d9bf94;
-  border: 1.5px solid var(--sl-muted);
-  border-radius: 6px;
-  box-shadow: 0 6px 12px rgba(46, 28, 16, 0.2);
-  font-family: var(--font-souk-script), serif;
-  font-size: 17px;
-  line-height: 1.4;
+  padding: 12px 16px;
+  border: 2.5px solid var(--sl-maroon);
+  border-radius: 20px 20px 20px 4px;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--sl-pink), 0 12px 20px rgb(61 11 33 / 0.18);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
   pointer-events: auto;
 }
 
@@ -403,35 +392,47 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1.5px solid var(--sl-ink);
+  border: 0;
   border-radius: 50%;
-  background: var(--sl-paper);
-  color: var(--sl-ink);
+  background: var(--sl-maroon);
+  color: #fff;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
-/* Fin */
+/* Fin : le grand aplat orange de l'appel à vendre */
 .sl-final {
-  padding: clamp(56px, 9vw, 96px) 0;
+  padding: clamp(60px, 9vw, 104px) 0;
   background:
-    radial-gradient(circle, rgba(211, 155, 63, 0.35) 1.6px, transparent 2.2px) 0 0 / 36px 36px,
-    repeating-linear-gradient(45deg, transparent 0 16px, rgba(0, 0, 0, 0.06) 16px 18px),
-    repeating-linear-gradient(-45deg, transparent 0 16px, rgba(0, 0, 0, 0.06) 16px 18px),
-    var(--sl-red);
-  color: var(--sl-paper);
+    radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.3), transparent 40%),
+    var(--sl-orange);
+  color: var(--sl-ink);
   text-align: center;
 }
 
 .sl-final h2 {
-  margin-bottom: 24px;
+  margin-bottom: 26px;
+  font-size: clamp(34px, 5.6vw, 64px);
+}
+
+.sl-final .sl-btn-gold {
+  background: var(--sl-maroon);
+  color: #fff !important;
 }
 
 .sl-footer {
+  padding: 26px 0;
   background: var(--sl-ink);
-  color: var(--sl-paper);
-  padding: 24px 0;
+  color: #ffe9f2;
+}
+
+.sl-footer .sl-logo {
+  color: #fff;
+}
+
+.sl-footer .sl-logo span {
+  color: var(--sl-yellow);
 }
 
 .sl-footer-bar {
@@ -446,17 +447,17 @@
   display: flex;
   gap: 18px;
   flex-wrap: wrap;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .sl-footer nav a:hover {
-  color: var(--sl-gold);
+  color: var(--sl-yellow);
 }
 
 /* Mobile d'abord : une colonne, les actions principales en haut */
 @media (max-width: 760px) {
   .sl-root {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .sl-hero-grid,
@@ -466,11 +467,11 @@
   }
 
   .sl-hero-grid {
-    gap: 28px;
+    gap: 26px;
   }
 
   .sl-hero {
-    padding-top: 28px;
+    padding-top: 24px;
   }
 
   .sl-hero-grid > .fx-scene {
@@ -484,8 +485,8 @@
   }
 
   .sl-dock-bubble {
-    max-width: 170px;
-    font-size: 15px;
+    max-width: 175px;
+    font-size: 14px;
   }
 
   .sl-hero-cta .sl-btn {
@@ -497,32 +498,22 @@
   }
 
   .sl-door {
-    grid-template-columns: 96px 1fr;
-    gap: 14px;
+    grid-template-columns: 104px 1fr;
+    gap: 16px;
+    padding: 16px;
   }
 
   .sl-door img {
-    width: 96px;
-    height: 96px;
-  }
-
-  .sl-door h3 {
-    font-size: 24px;
-  }
-
-  .sl-places {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .sl-steps {
-    gap: 28px;
+    width: 104px;
+    height: 124px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sl-btn,
   .sl-door,
-  .sl-place img {
+  .sl-door img,
+  .sl-steps li {
     transition: none;
   }
 }

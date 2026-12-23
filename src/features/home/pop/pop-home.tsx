@@ -68,7 +68,7 @@ function SectionHead({ id, title, href, link }: { id: string; title: string; hre
     <div className="pp-head">
       <h2 id={id} className="pp-head__title">{title}</h2>
       {href ? (
-        <Link href={href} className="pp-head__link">{link}</Link>
+        <Link prefetch={false} href={href} className="pp-head__link">{link}</Link>
       ) : null}
     </div>
   );
@@ -78,7 +78,7 @@ function PopCard({ product, tone, locale, unique }: { product: ProductCardData; 
   const meta = [product.size, product.brand].filter(Boolean).join(" · ") || unique;
   return (
     <article className="pp-card" data-tone={tone}>
-      <Link href={`/produit/${product.id}`} className="pp-card__tile">
+      <Link prefetch={false} href={`/produit/${product.id}`} className="pp-card__tile">
         {product.imagePath ? (
           <span className="pp-sticker">
             <Image src={productImageUrl(product.imagePath)} alt={product.title} fill sizes="(min-width: 1024px) 240px, 45vw" className="object-cover" />
@@ -86,7 +86,7 @@ function PopCard({ product, tone, locale, unique }: { product: ProductCardData; 
         ) : null}
       </Link>
       <CardFavorite productId={product.id} title={product.title} className="pp-card__heart" />
-      <Link href={`/produit/${product.id}`} tabIndex={-1} className="pp-card__text">
+      <Link prefetch={false} href={`/produit/${product.id}`} tabIndex={-1} className="pp-card__text">
         <span className="pp-card__name" dir="auto">{product.title}</span>
         <span className="pp-card__meta" dir="auto">{meta}</span>
         <span className="pp-card__price">{formatPrice(product.priceMillimes, locale)}</span>
@@ -153,7 +153,7 @@ export async function PopHome() {
       >
         <nav aria-label={t("chipsLabel")} className="pp-chips">
           {chips.map((chip, index) => (
-            <Link key={chip.href} href={chip.href} className="pp-chip" aria-current={index === 0 ? "true" : undefined}>
+            <Link key={chip.href} prefetch={false} href={chip.href} className="pp-chip" aria-current={index === 0 ? "true" : undefined}>
               {chip.label}
             </Link>
           ))}
@@ -178,7 +178,7 @@ export async function PopHome() {
 
       {spotlight ? (
         <section className="pp-wrap pp-section" aria-labelledby="pp-spot">
-          <Link href={`/boutique/${spotlight.slug}`} className="pp-spot">
+          <Link prefetch={false} href={`/boutique/${spotlight.slug}`} className="pp-spot">
             <span className="pp-spot__copy">
               <span className="pp-pill">{t("shopSpotKicker")}</span>
               <span id="pp-spot" className="pp-spot__title" dir="auto">{t("shopSpotTitle", { shop: spotlight.name })}</span>
@@ -202,7 +202,7 @@ export async function PopHome() {
               <div className="pp-line__head">
                 <h2 id="pp-line-titre" className="pp-head__title">{t("lineTitle")}</h2>
                 <p className="pp-line__lead">{t("lineLead")}</p>
-                <Link href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
+                <Link prefetch={false} href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
               </div>
               {fabric?.imagePath ? (
                 <FabricCloth
@@ -217,7 +217,7 @@ export async function PopHome() {
             <ul className="pp-line__items">
               {line.map((item, index) => (
                 <li key={item.id} style={{ "--i": index } as React.CSSProperties}>
-                  <Link href={`/produit/${item.id}`} className="pp-line__item">
+                  <Link prefetch={false} href={`/produit/${item.id}`} className="pp-line__item">
                     <span className="pp-line__peg" aria-hidden="true" />
                     <span className="pp-sticker pp-line__photo">
                       <Image src={productImageUrl(item.imagePath!)} alt="" fill sizes="(min-width: 768px) 220px, 40vw" className="object-cover" />
@@ -240,7 +240,7 @@ export async function PopHome() {
           <ul className="pp-shops">
             {feed.shops.slice(0, 4).map((shop, index) => (
               <li key={shop.id}>
-                <Link href={`/boutique/${shop.slug}`} className="pp-shop" data-tone={TONES[index % TONES.length]}>
+                <Link prefetch={false} href={`/boutique/${shop.slug}`} className="pp-shop" data-tone={TONES[index % TONES.length]}>
                   <span className="pp-shop__art" aria-hidden="true">
                     {shop.previews.slice(0, 3).map((path, pieceIndex) => (
                       <span key={path} className="pp-sticker pp-shop__piece" style={{ "--i": pieceIndex } as React.CSSProperties}>
@@ -264,16 +264,16 @@ export async function PopHome() {
           <div className="pp-outfit__copy">
             <h2 id="pp-outfit-titre" className="pp-outfit__title">{t("outfitTitle")}</h2>
             {cheapest ? <p className="pp-outfit__price">{t("outfitFrom", { price: formatPrice(cheapest.priceMillimes, locale) })}</p> : null}
-            <Link href="/tenues/nouvelle" className="pp-btn pp-btn--maroon">{t("outfitGo")}</Link>
+            <Link prefetch={false} href="/tenues/nouvelle" className="pp-btn pp-btn--maroon">{t("outfitGo")}</Link>
             <nav className="pp-outfit__tools" aria-label={home("atelierLabel")}>
-              <Link href="/stylist" className="pp-chip pp-chip--light">{nav("aiStylist")}</Link>
-              <Link href="/chine" className="pp-chip pp-chip--light">{nav("chine")}</Link>
-              <Link href="/walk" className="pp-chip pp-chip--light">{nav("walk")}</Link>
-              <Link href="/lives" className="pp-chip pp-chip--light">{home("livesTitle")}</Link>
+              <Link prefetch={false} href="/stylist" className="pp-chip pp-chip--light">{nav("aiStylist")}</Link>
+              <Link prefetch={false} href="/chine" className="pp-chip pp-chip--light">{nav("chine")}</Link>
+              <Link prefetch={false} href="/walk" className="pp-chip pp-chip--light">{nav("walk")}</Link>
+              <Link prefetch={false} href="/lives" className="pp-chip pp-chip--light">{home("livesTitle")}</Link>
             </nav>
           </div>
           {outfitPiece?.imagePath ? (
-            <Link href={`/produit/${outfitPiece.id}`} className="pp-outfit__art" aria-label={outfitPiece.title}>
+            <Link prefetch={false} href={`/produit/${outfitPiece.id}`} className="pp-outfit__art" aria-label={outfitPiece.title}>
               <span className="pp-sticker pp-sticker--big pp-outfit__piece">
                 <Image src={productImageUrl(outfitPiece.imagePath)} alt="" fill sizes="(min-width: 768px) 360px, 70vw" className="object-cover" />
               </span>
@@ -288,7 +288,7 @@ export async function PopHome() {
           <ul className="pp-videos rail-scroll">
             {walk.items.slice(0, 8).map((item) => (
               <li key={item.id}>
-                <Link href={{ pathname: "/walk", query: { v: item.id } }} className="pp-video">
+                <Link prefetch={false} href={{ pathname: "/walk", query: { v: item.id } }} className="pp-video">
                   <Image src={publicVideoUrl(item.thumbnailPath)} alt="" fill sizes="220px" className="object-cover" />
                   <span className="pp-video__label">
                     <span className="pp-video__title" dir="auto">{item.description?.split("\n")[0] || item.shop.name}</span>
@@ -308,9 +308,9 @@ export async function PopHome() {
             <p className="pp-sell__lead">{t("sellLead")}</p>
           </div>
           <div className="pp-sell__actions">
-            <Link href="/vendre" className="pp-btn pp-btn--maroon">{t("sellGo")}</Link>
-            <Link href="/vide-dressing" className="pp-chip pp-chip--light">{nav("videDressing")}</Link>
-            <Link href="/marketplace" className="pp-chip pp-chip--light">{nav("marketplace")}</Link>
+            <Link prefetch={false} href="/vendre" className="pp-btn pp-btn--maroon">{t("sellGo")}</Link>
+            <Link prefetch={false} href="/vide-dressing" className="pp-chip pp-chip--light">{nav("videDressing")}</Link>
+            <Link prefetch={false} href="/marketplace" className="pp-chip pp-chip--light">{nav("marketplace")}</Link>
           </div>
         </div>
       </section>

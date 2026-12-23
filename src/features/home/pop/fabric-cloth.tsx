@@ -189,7 +189,7 @@ export function FabricCloth({ href, imageUrl, title, price }: { href: string; im
   }, [imageUrl]);
 
   return (
-    <Link href={href} className="pp-fabric" data-live={live || undefined}>
+    <Link prefetch={false} href={href} className="pp-fabric" data-live={live || undefined}>
       <span className="pp-fabric__pegs" aria-hidden="true">
         <span className="pp-line__peg" />
         <span className="pp-line__peg" />

@@ -29,7 +29,7 @@ export function ShopCard({
   const photos = previews.length ? previews.slice(0, 3).map(productImageUrl) : coverPath ? [shopAssetUrl(coverPath)] : [];
 
   return (
-    <Link href={`/boutique/${slug}`} className={cn("lx-shop", className)}>
+    <Link prefetch={false} href={`/boutique/${slug}`} className={cn("lx-shop", className)}>
       <span className="lx-shop__mosaic" aria-hidden="true" data-count={photos.length}>
         {[0, 1, 2].map((slot) => (
           <span key={slot} className="lx-shop__photo">

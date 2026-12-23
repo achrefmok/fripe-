@@ -44,7 +44,7 @@ export function ColorOfDay({ title, label, swatches }: { title: string; label: s
         <ul className="pp-color__pieces" key={current.key}>
           {current.pieces.map((piece, index) => (
             <li key={piece.id} style={{ "--i": index } as React.CSSProperties}>
-              <Link href={`/produit/${piece.id}`} className="pp-color__piece">
+              <Link prefetch={false} href={`/produit/${piece.id}`} className="pp-color__piece">
                 <span className="pp-sticker pp-sticker--big">
                   <Image src={productImageUrl(piece.imagePath)} alt="" fill sizes="(min-width: 768px) 280px, 30vw" className="object-cover" />
                 </span>

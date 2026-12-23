@@ -18,7 +18,7 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
   return (
     <article className={cn("luxe-card card-rise group", className)}>
       <div className="relative">
-        <Link href={`/produit/${product.id}`} className="luxe-card__media">
+        <Link prefetch={false} href={`/produit/${product.id}`} className="luxe-card__media">
           {product.imagePath ? (
             <Image
               src={productImageUrl(product.imagePath)}
@@ -35,7 +35,7 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
         </Link>
         <CardFavorite productId={product.id} title={product.title} className="absolute end-2.5 top-2.5" />
       </div>
-      <Link href={`/produit/${product.id}`} tabIndex={-1} className="block">
+      <Link prefetch={false} href={`/produit/${product.id}`} tabIndex={-1} className="block">
         <h3 className="mt-2.5 truncate text-sm font-medium" dir="auto">{product.title}</h3>
         <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
           <ShopMark name={product.shopName} logoPath={product.shopLogoPath} size="xs" />

@@ -69,7 +69,7 @@ export function PileHero({
               <span className="pp-tag__name" dir="auto">{featured.title}</span>
               <span className="pp-tag__price">{featured.price}</span>
             </span>
-            <Link href={`/produit/${featured.id}`} className="pp-btn pp-btn--maroon">
+            <Link prefetch={false} href={`/produit/${featured.id}`} className="pp-btn pp-btn--maroon">
               {labels.seePiece}
             </Link>
           </div>
