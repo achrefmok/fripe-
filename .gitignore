@@ -59,3 +59,11 @@ next-env.d.ts
 
 # Contentsquare wizard (generated)
 .cs-wizard/
+
+# images de démonstration locales (pnpm demo:seed)
+/scripts/.demo-images/
+
+# revue de design : captures et Design Lab (jamais commités)
+/docs/design-review/**/*.png
+/src/features/design-lab/
+/src/app/[[]locale]/dev/

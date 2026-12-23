@@ -1,7 +1,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { isOneSize } from "@/features/catalog/card-item";
+import { fromDressingItem, isOneSize } from "@/features/catalog/card-item";
+import { EditorialGrid, EditorialRail } from "@/features/catalog/components/editorial-card";
 import { SHOW_OFFER_AND_LOT } from "@/features/dressing/flags";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -77,24 +78,12 @@ export function DressingCard({ item, index = 0, showSeller = true, className }: 
   );
 }
 
-export function DressingGrid({ items, showSeller = true }: { items: DressingItem[]; showSeller?: boolean }) {
-  return (
-    <div className="vd-grid">
-      {items.map((item, index) => (
-        <DressingCard key={item.id} item={item} index={index} showSeller={showSeller} />
-      ))}
-    </div>
-  );
+// Grille et rail du Vide-Dressing : la carte éditoriale commune (Phase 3). La carte « portant » (DressingCard)
+// reste pour ses usages propres.
+export function DressingGrid({ items }: { items: DressingItem[]; showSeller?: boolean }) {
+  return <EditorialGrid pieces={items.map(fromDressingItem)} />;
 }
 
 export function DressingRail({ items, label }: { items: DressingItem[]; label: string }) {
-  return (
-    <ul className="vd-rail rail-scroll" aria-label={label}>
-      {items.map((item, index) => (
-        <li key={item.id}>
-          <DressingCard item={item} index={index} />
-        </li>
-      ))}
-    </ul>
-  );
+  return <EditorialRail pieces={items.map(fromDressingItem)} label={label} />;
 }

@@ -23,6 +23,7 @@ import { ShopMark } from "@/features/shops/components/shop-mark";
 import { BadgeCheck, DoorOpen, Store, Truck } from "lucide-react";
 import { slotOfCategory } from "@/features/stylist/engine";
 import { SHOW_VERIFIED_SHOP } from "@/features/dressing/flags";
+import { scriptOf } from "@/lib/utils/script";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/produit/[productId]">) {
   const { productId } = await params;
@@ -79,7 +80,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const category = product.categories;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-[18px] pb-24 pt-3.5 md:pb-12">
+    <div className="fx-type mx-auto max-w-[1200px] px-[18px] pb-24 pt-3.5 md:pb-12">
       {/* Fil d'Ariane : الدار › الكاتالوغ › الصنف › la pièce. */}
       <nav aria-label={t("breadcrumb")} className="lx-crumbs">
         <ol>
@@ -94,7 +95,9 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
               <Link href={{ pathname: "/catalogue", query: { categorie: category.slug } }}>{localizedName(category, locale)}</Link>
             </li>
           ) : null}
-          <li aria-current="page" dir="auto">{title}</li>
+          <li aria-current="page" dir="auto" data-script={scriptOf(title)}>
+            {title}
+          </li>
         </ol>
       </nav>
 
@@ -113,7 +116,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             <ShopMark name={product.shops.name} logoPath={product.shops.logo_path} size="md" />
             <span className="flex flex-col">
               <span className="font-medium" dir="auto">{product.shops.name}</span>
-              <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+              <span className="flex items-center gap-1 text-(length:--fs-xs) text-muted-foreground">
                 {SHOW_VERIFIED_SHOP ? (
                   <>
                     {city ? `${city} · ` : ""}
@@ -125,7 +128,9 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             </span>
           </Link>
 
-          <h1 className="font-display text-[clamp(32px,4vw,46px)] leading-[1.05]" dir="auto">{title}</h1>
+          <h1 className="fx-display font-display text-[clamp(32px,4vw,46px)] leading-[1.05]" dir="auto" data-script={scriptOf(title)}>
+            {title}
+          </h1>
           <p className="font-display text-[30px] leading-none text-goldink">
             {product.price_millimes ? formatPrice(product.price_millimes, locale) : null}
           </p>
@@ -212,18 +217,18 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
             <h2 id="meme-boutique" className="font-display text-[clamp(22px,3vw,30px)]" dir="auto">
               {t("sameShop", { shop: product.shops.name })}
             </h2>
-            <Link href={`/boutique/${product.shops.slug}`} className="shrink-0 text-[13px] font-medium text-goldink hover:text-harissa">
+            <Link href={`/boutique/${product.shops.slug}`} className="shrink-0 text-(length:--fs-xs) font-medium text-goldink hover:text-harissa">
               {t("sameShopAll")}
             </Link>
           </div>
-          <ProductRail products={sameShop} />
+          <ProductRail products={sameShop} variant="editorial" label={t("sameShop", { shop: product.shops.name })} />
         </section>
       ) : null}
 
       {similar.length ? (
         <section className="mt-11">
           <h2 className="mb-3.5 font-display text-[clamp(22px,3vw,30px)]">{t("similar")}</h2>
-          <ProductRail products={similar} />
+          <ProductRail products={similar} variant="editorial" label={t("similar")} />
         </section>
       ) : null}
     </div>

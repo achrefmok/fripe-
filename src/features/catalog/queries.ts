@@ -9,7 +9,7 @@ import { categoryScope } from "./category-scope";
 import type { CatalogFilters } from "./schemas";
 
 const CARD_COLUMNS =
-  "id, title, brand, size, condition, price_millimes, status, shops!inner (name, slug, logo_path, governorate_id), product_images (path, position)";
+  "id, title, brand, size, condition, price_millimes, status, published_at, shops!inner (name, slug, logo_path, governorate_id), product_images (path, position)";
 
 // Le catalogue mode ne montre que des vêtements, même si une boutique vend aussi en Marketplace.
 const MODE_CARD_COLUMNS = `${CARD_COLUMNS}, categories!inner (section)`;
@@ -22,6 +22,7 @@ type RawCard = {
   condition: string | null;
   price_millimes: number | null;
   status: "available" | "reserved" | "sold";
+  published_at: string | null;
   shops: { name: string; slug: string; logo_path: string | null; governorate_id: number };
   product_images: { path: string; position: number }[];
 };
@@ -37,6 +38,8 @@ function toCard(row: RawCard) {
     condition: row.condition,
     priceMillimes: row.price_millimes ?? 0,
     status: row.status,
+    // Lecture seule, pour la pastille « جديد » de la carte éditoriale (< 48 h) ; aucun filtre ni tri ne change.
+    publishedAt: row.published_at,
     shopName: row.shops.name,
     shopSlug: row.shops.slug,
     shopLogoPath: row.shops.logo_path,

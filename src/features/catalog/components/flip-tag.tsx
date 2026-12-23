@@ -40,7 +40,7 @@ export function FlipTag({
         </span>
         <span className="lx-flip__face lx-flip__face--back" aria-hidden={!flipped}>
           <span className="lx-flip__key">{defectsTitle}</span>
-          <span className="text-[15px] leading-relaxed" dir="auto">{defects}</span>
+          <span className="text-(length:--fs-sm) leading-relaxed" dir="auto">{defects}</span>
           <span className="mt-auto flex justify-between gap-3 text-xs opacity-70">
             {reference ? <span dir="ltr">{reference}</span> : <span />}
             <span>{backLabel}</span>

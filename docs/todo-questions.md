@@ -17,3 +17,38 @@ Open questions, DB cleanup items and future features found during the redesign.
 - Inscription : la mention CGU/confidentialité existe déjà (sans case à cocher), donc pas de case ajoutée.
 - Catalogue : les raccourcis de taille (S, M, L, 38, 41) et « pour qui » sont passés dans le tiroir « الفلاتر ». Les paramètres d'URL n'ont pas changé.
 - Badge « حانوت مثبّت فيه » (boutique vérifiée) masqué partout : en-tête de /boutique, fiche pièce, cartes. La base n'a pas de champ « vérifié », donc le badge s'affichait pour toute boutique. Interrupteur `SHOW_VERIFIED_SHOP` dans `src/features/dressing/flags.ts`. À réactiver quand un vrai champ (p. ex. `shops.verified_at`) existera.
+
+## Relecture du design : Phase 0 (2026-12-22)
+- **À trancher avant la Phase 3 :** la `ProductCard` est aussi celle de l'accueil figé. Variante réservée au périmètre (recommandé), nouvelle référence de l'accueil, ou carte inchangée ? Même question pour `GoogleButton`, partagé avec la fenêtre de bienvenue.
+- Fiche pièce : un « ‹ » en trop après le dernier élément du fil d'Ariane quand le titre est latin (`dir="auto"`). Bug de la PART 2, à corriger.
+- PART 3 (en-tête, hors mission) :
+  - débordement horizontal mobile : 421 px en AR et 446 px en FR à 360/390, causé par `nav.luxe-tabbar` et les commandes de l'en-tête ; l'accueil est touché aussi ;
+  - « by Technow » à l'étroit ;
+  - deux CTA dans l'en-tête (« بيع », « نزّل التطبيق »).
+- Glossaire : `docs/tunisian-glossary.md` écrit « توّة », l'application écrit « توّا ». Laquelle garder ?
+- Requête des aperçus de boutiques de l'accueil : tri par `published_at` seul, sans départage. L'ordre peut changer entre deux dates égales. C'est de la logique de requête, je n'y touche pas.
+- Lighthouse Performance ne tourne pas ici (`NO_NAVSTART`) : les mesures de labo le remplacent (voir `docs/design-review/baseline.md`).
+
+## Relecture du design : Phase 1
+- Libellés proposés (utilisés dans le labo seulement, à valider avant `ar.json`) : `product.newBadge` « جديد », `catalog.showResults` « شوف {results} », `catalog.clearAll` « امسح الكل ». Détails dans `docs/design-review/creative-brief.md` §8.
+- La pastille « جديد » (< 48 h) suppose `published_at` fiable : c'est le cas en base. À confirmer pour l'affichage réel en Phase 3.
+- Le tiroir actuel s'ouvre par la gauche en RTL ; la proposition l'ouvre par la droite (côté début), en feuille du bas sur mobile. À valider.
+
+## Pull-tag (labo, 2026-12-22)
+
+- Mesures réelles au dos de l'étiquette : aucune donnée en base aujourd'hui. Faut-il un champ « mesures » côté vendeur (hors périmètre UI : migration) ?
+- Couleur dominante : calculée au rendu du labo. En production il faudrait la stocker à l'envoi de la photo (hors périmètre UI : colonne + traitement), sinon calcul à chaque rendu ISR.
+
+## Phase 2 (2026-12-23)
+
+- Guide des tailles : seulement générique par catégorie ; des mesures réelles demandent un champ en base (migration, hors UI).
+- Curseur de prix double : il faudrait les bornes min/max du catalogue (requête d'agrégat en lecture seule). À valider, sinon on garde les deux champs.
+- Compteur « شوف {N} قطعة » en direct pendant l'édition du tiroir : appel de comptage en lecture seule réutilisant searchProducts. À valider (charge Supabase).
+- Filtre couleur : la colonne existe mais pas le paramètre ; l'ajouter touche la requête (hors périmètre).
+- En-tête (PART 3) : débordement horizontal à 360–375 px (largeur de document 421 px) dû au groupe d'icônes.
+
+## Phase 3 (2026-12-23)
+
+- En-tête entre 400 et 420 px : la page fait encore 421 px de large (seuil du correctif fixé sous 400 px). Étendre le seuil ?
+- Marketplace : pas de date de publication dans MarketItem, donc jamais « جديد ». L'ajouter à la lecture ?
+- Boutique (/boutique/[slug]) et « suivis » gardent la carte historique : à basculer quand Boutiques entrera dans le périmètre.

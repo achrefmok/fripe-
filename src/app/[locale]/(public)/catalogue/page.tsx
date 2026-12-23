@@ -48,7 +48,7 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
   const chipHref = (slug: string | null) => ({ pathname: "/catalogue" as const, query: { ...params, categorie: slug ?? undefined, page: undefined } });
 
   return (
-    <div className="mx-auto max-w-[1200px] px-[18px] pb-24 pt-[18px] md:pb-16">
+    <div className="fx-type mx-auto max-w-[1200px] px-[18px] pb-24 pt-[18px] md:pb-16">
       {/* Friptex Luxe : le bandeau de l'univers, son vêtement qui se balance au cintre. */}
       <header
         className="lx-band"
@@ -91,10 +91,10 @@ export default async function CataloguePage({ searchParams }: PageProps<"/[local
       <div className="mt-3">
         {products.length ? (
           // La carte unique : état, taille, boutique, favori et disponibilité sur chaque pièce.
-          <ul className="luxe-grid">
+          <ul className="pc-grid">
             {products.map((product) => (
               <li key={product.id}>
-                <ProductCard piece={fromProduct(product)} />
+                <ProductCard piece={fromProduct(product)} variant="editorial" sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw" />
               </li>
             ))}
           </ul>

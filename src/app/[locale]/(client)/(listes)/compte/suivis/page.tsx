@@ -20,6 +20,7 @@ export default async function FollowingPage() {
     condition: row.condition,
     priceMillimes: row.price_millimes ?? 0,
     status: row.status,
+    publishedAt: null,
     shopName: row.shops.name,
     shopSlug: row.shops.slug,
     shopLogoPath: row.shops.logo_path,

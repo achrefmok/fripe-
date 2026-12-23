@@ -10,11 +10,31 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils/price";
 import { CardFavorite } from "./card-favorite";
+import { EditorialCard, EditorialRail, EditorialSkeleton } from "./editorial-card";
 import { SHOW_VERIFIED_SHOP } from "@/features/dressing/flags";
+import { scriptOf } from "@/lib/utils/script";
 
 // La carte unique, pour une pièce de boutique comme pour une annonce de particulier : la photo en 4/5,
 // le prix bien lisible, la taille et l'état sur une ligne, puis qui vend (boutique vérifiée ou particulier).
-export function ProductCard({ piece, sizes = "(min-width: 1024px) 22vw, 46vw", className }: { piece: Piece; sizes?: string; className?: string }) {
+// « legacy » : la carte historique, gardée telle quelle pour l'accueil (zone figée). « editorial » : la carte A.
+export type CardVariant = "legacy" | "editorial";
+
+export function ProductCard({
+  piece,
+  sizes = "(min-width: 1024px) 22vw, 46vw",
+  className,
+  variant = "legacy",
+}: {
+  piece: Piece;
+  sizes?: string;
+  className?: string;
+  variant?: CardVariant;
+}) {
+  if (variant === "editorial") return <EditorialCard piece={piece} sizes={sizes} className={className} />;
+  return <LegacyCard piece={piece} sizes={sizes} className={className} />;
+}
+
+function LegacyCard({ piece, sizes, className }: { piece: Piece; sizes: string; className?: string }) {
   const t = useTranslations("product");
   const people = useTranslations("homePreview");
   const conditions = useTranslations("conditions");
@@ -48,7 +68,7 @@ export function ProductCard({ piece, sizes = "(min-width: 1024px) 22vw, 46vw", c
       </div>
       <Link href={piece.href} tabIndex={-1} className="luxe-card__body">
         <p className="luxe-card__price">{formatPrice(piece.priceMillimes, locale)}</p>
-        <h3 className="luxe-card__title" dir="auto">
+        <h3 className="luxe-card__title" dir="auto" data-script={scriptOf(piece.title)}>
           {piece.brand ? <span className="luxe-card__brand">{piece.brand} · </span> : null}
           {piece.title}
         </h3>
@@ -73,7 +93,18 @@ export function ProductCard({ piece, sizes = "(min-width: 1024px) 22vw, 46vw", c
   );
 }
 
-export function ProductGrid({ products }: { products: ProductCardData[] }) {
+export function ProductGrid({ products, variant = "legacy" }: { products: ProductCardData[]; variant?: CardVariant }) {
+  if (variant === "editorial") {
+    return (
+      <ul className="pc-grid">
+        {products.map((product) => (
+          <li key={product.id}>
+            <EditorialCard piece={fromProduct(product)} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw" />
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul className="luxe-grid">
       {products.map((product) => (
@@ -85,7 +116,8 @@ export function ProductGrid({ products }: { products: ProductCardData[] }) {
   );
 }
 
-export function ProductRail({ products }: { products: ProductCardData[] }) {
+export function ProductRail({ products, variant = "legacy", label }: { products: ProductCardData[]; variant?: CardVariant; label?: string }) {
+  if (variant === "editorial") return <EditorialRail pieces={products.map(fromProduct)} label={label} />;
   return (
     <div className="rail-scroll -mx-[18px] flex gap-3 overflow-x-auto px-[18px] md:mx-0 md:px-0">
       {products.map((product) => (
@@ -95,7 +127,8 @@ export function ProductRail({ products }: { products: ProductCardData[] }) {
   );
 }
 
-export function GridSkeleton({ count = 8 }: { count?: number }) {
+export function GridSkeleton({ count = 8, variant = "legacy" }: { count?: number; variant?: CardVariant }) {
+  if (variant === "editorial") return <EditorialSkeleton count={count} />;
   return (
     <div aria-hidden="true" className="luxe-grid">
       {Array.from({ length: count }, (_, index) => (

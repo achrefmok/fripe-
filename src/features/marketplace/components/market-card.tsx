@@ -1,6 +1,8 @@
 import { UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { fromMarketItem } from "@/features/catalog/card-item";
+import { EditorialGrid, EditorialRail } from "@/features/catalog/components/editorial-card";
 import { ShopMark } from "@/features/shops/components/shop-mark";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -59,22 +61,11 @@ export function MarketCard({ item, className }: { item: MarketItem; className?: 
   );
 }
 
+// Grille et rail de la Marketplace : la carte éditoriale commune (Phase 3).
 export function MarketGrid({ items }: { items: MarketItem[] }) {
-  return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
-      {items.map((item) => (
-        <MarketCard key={`${item.kind}-${item.id}`} item={item} />
-      ))}
-    </div>
-  );
+  return <EditorialGrid pieces={items.map(fromMarketItem)} />;
 }
 
 export function MarketRail({ items }: { items: MarketItem[] }) {
-  return (
-    <div className="rail-scroll -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:px-0">
-      {items.map((item) => (
-        <MarketCard key={`${item.kind}-${item.id}`} item={item} className="w-40 shrink-0 snap-start md:w-52" />
-      ))}
-    </div>
-  );
+  return <EditorialRail pieces={items.map(fromMarketItem)} />;
 }

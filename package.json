@@ -25,6 +25,7 @@
     "maintenance:status": "node scripts/run-maintenance.mjs --status",
     "env:check": "node scripts/check-env.mjs",
     "staging:seed": "node scripts/seed-staging.mjs",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:stack": "node scripts/test-stack.mjs",
     "test:stack:stop": "supabase stop --no-backup --workdir .test-stack",
     "db:up": "supabase migration up --local"
