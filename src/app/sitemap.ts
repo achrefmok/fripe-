@@ -28,7 +28,7 @@ const PAGES: [path: string, priority: number][] = [
   ["/mentions-legales", 0.2],
 ];
 
-// L'arabe (derja) est la langue par défaut, sans préfixe ; le français vit sous /fr.
+// L'arabe est la langue par défaut, sans préfixe ; le français vit sous /fr.
 function entry(site: string, path: string, priority: number, lastModified?: string | null): MetadataRoute.Sitemap[number] {
   const ar = `${site}${path === "/" ? "" : path}` || site;
   const fr = `${site}/fr${path === "/" ? "" : path}`;

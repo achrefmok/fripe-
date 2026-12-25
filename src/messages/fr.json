@@ -2485,5 +2485,111 @@
       "pink": "Rose",
       "print": "Imprimé"
     }
+  },
+  "discover": {
+    "login": "Se connecter",
+    "enter": "Entrer sur le marché",
+    "enterArrow": "Entrer sur le marché →",
+    "kicker": "Le marché de la fripe, tous les jours",
+    "heroTitle": "Toute la fripe,",
+    "heroTitleEm": "au même endroit.",
+    "heroLead": "Achète et vends de la seconde main en Tunisie : en boutique ou entre particuliers, à prix doux.",
+    "howLink": "Comment ça marche ?",
+    "doorsTitle": "Que veux-tu faire aujourd'hui ?",
+    "buyTitle": "Je veux acheter",
+    "buyText": "Parcours des milliers de pièces de seconde main, en boutique ou entre particuliers.",
+    "buyCta": "Voir les pièces →",
+    "sellTitle": "Je veux vendre",
+    "sellText": "Prends la pièce en photo, fixe ton prix et publie-la en deux minutes.",
+    "sellCta": "Commencer à vendre →",
+    "stepsTitle": "Simple : trois étapes",
+    "step1Title": "Cherche",
+    "step1Text": "Par catégorie, taille, prix ou ville.",
+    "step2Title": "Parle au vendeur",
+    "step2Text": "Pose tes questions, mettez-vous d'accord sur le prix, réserve la pièce.",
+    "step3Title": "Récupère",
+    "step3Text": "Livrée chez toi, ou à retirer en boutique.",
+    "finalTitle": "Chaque pièce a une nouvelle histoire.",
+    "help": "Aide",
+    "delivery": "Livraison",
+    "returns": "Retours",
+    "terms": "Conditions",
+    "privacy": "Confidentialité",
+    "dock": {
+      "doors": "Salut ! Moi, c'est Friptex. Tu achètes ou tu vends ?",
+      "steps": "Trois étapes, c'est tout. Facile.",
+      "tour": "Suis-moi, je te fais visiter le marché, coin par coin.",
+      "final": "Allez ! Le marché t'attend.",
+      "poke1": "T'inquiète, je ne mords pas.",
+      "poke2": "Ce chapeau vient du marché du samedi : 3 dinars.",
+      "poke3": "Hé ! Je travaille, moi.",
+      "close": "Fermer"
+    },
+    "stall": {
+      "all": "Tout",
+      "price": "à 5 DT",
+      "shout": "À 5 dinars !",
+      "sub": "Approche, fouille, choisis !"
+    },
+    "tour": {
+      "badge": "Le parcours",
+      "title": "Fais <hl>le tour</hl> avec nous.",
+      "lead": "Comme un tour au marché du samedi : sept étapes, et Friptex te guide à chacune.",
+      "stop": "Étape {n}",
+      "prev": "← Précédente",
+      "next": "Étape suivante →",
+      "restart": "Recommencer →",
+      "stops": {
+        "chine": {
+          "short": "Portant",
+          "kicker": "Chine",
+          "title": "Fouille le portant",
+          "desc": "Comme en vraie friperie : fais glisser à droite, à gauche, et tire vers le haut la pièce qui te plaît, elle file dans tes favoris.",
+          "line": "Le seul sport que je pratique."
+        },
+        "cabine": {
+          "short": "Cabine",
+          "kicker": "Cabine",
+          "title": "Entre en cabine",
+          "desc": "Compose ton look en quatre cases, essaie, change, et garde un œil sur le budget avant de payer.",
+          "line": "Tire le rideau, je ne regarde pas… promis."
+        },
+        "shops": {
+          "short": "Boutiques",
+          "kicker": "Boutiques",
+          "title": "Fais le tour des boutiques",
+          "desc": "Chaque friperie a sa boutique sur Friptex : les pièces publiées en ligne, et le stock du magasin aussi.",
+          "line": "Même celles qui n'ont pas le temps de tout photographier."
+        },
+        "vide": {
+          "short": "Vide-Dressing",
+          "kicker": "Entre particuliers",
+          "title": "Vide-Dressing",
+          "desc": "Vide ton armoire et vends à d'autres. L'acheteur peut regrouper plusieurs de tes pièces et proposer son prix en un seul message.",
+          "line": "Ton armoire te dit merci d'avance."
+        },
+        "walk": {
+          "short": "Fripe Walk",
+          "kicker": "Vidéo",
+          "title": "Fripe Walk",
+          "desc": "Des looks en vidéos courtes : tu vois comment la pièce bouge et tombe avant de l'acheter.",
+          "line": "Moi, je marche toujours comme ça. Regarde."
+        },
+        "live": {
+          "short": "Live",
+          "kicker": "En direct",
+          "title": "Live Shopping",
+          "desc": "Les boutiques vendent en direct, comme le crieur du souk : tu poses tes questions, tu vois la pièce sous tous les angles et tu la réserves sans bouger.",
+          "line": "Du live sans filtre. La fripe telle qu'elle est."
+        },
+        "stylist": {
+          "short": "Styliste",
+          "kicker": "AI Stylist",
+          "title": "AI Stylist",
+          "desc": "Tu ne sais pas quoi porter avec ta nouvelle veste ? Le styliste IA te propose des looks avec les pièces disponibles.",
+          "line": "Il est malin, mais moi, je suis plus drôle."
+        }
+      }
+    }
   }
 }

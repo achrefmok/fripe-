@@ -4,7 +4,7 @@ import { getPathname, Link } from "@/i18n/navigation";
 import { BrandLink } from "./brand";
 import { HeaderNav } from "./header-nav";
 import { InstallButton } from "./install-button";
-import { ThemeToggle } from "./header-controls";
+import { LocaleSwitch, ThemeToggle } from "./header-controls";
 import { UniverseNav } from "./universe-nav";
 
 // Pop Fripe : la marque, une vraie recherche en pilule, « بيع » en bordeaux, puis les gestes rapides.
@@ -32,7 +32,11 @@ export function SiteHeader() {
               {t("sell")}
             </Link>
             <InstallButton />
-            <ThemeToggle />
+            {/* Sur petit téléphone, le thème suit celui du système : place au choix de la langue. */}
+            <span className="flex max-[429px]:hidden">
+              <ThemeToggle />
+            </span>
+            <LocaleSwitch compact />
             <Link href="/compte/favoris" aria-label={t("favorites")} className="luxe-icon-button">
               <Heart className="size-[19px]" strokeWidth={1.8} />
             </Link>

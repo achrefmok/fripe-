@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- photos fixes du décor, déjà à la bonne taille */
 import { FripexStall } from "@/features/landing/fripex/stall";
 import { FripexTour } from "@/features/landing/fripex/tour";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { SimpleDock } from "./simple-dock";
 import "./simple.css";
@@ -9,15 +10,11 @@ const photo = (name: string) => `/visuals/decouvrir/${name}.jpg`;
 
 // Ce qu'on vient faire : chaque visiteur choisit une seule porte.
 const DOORS = [
-  { href: "/catalogue", title: "نحب نشري", text: "قلّب في آلاف القطع المستعملة، من الحوانت ومن الناس.", cta: "شوف القطع", img: "veste-cuir" },
-  { href: "/vendre", title: "نحب نبيع", text: "صوّر القطعة، حطّ السوم، وانشرها في دقيقتين.", cta: "ابدا تبيع", img: "sac-rose" },
+  { href: "/catalogue", key: "buy", img: "veste-cuir" },
+  { href: "/vendre", key: "sell", img: "sac-rose" },
 ] as const;
 
-const STEPS = [
-  { n: "١", title: "لوّج", text: "بالصنف، بالمقاس، بالسوم ولا بالمدينة." },
-  { n: "٢", title: "احكي مع البيّاع", text: "اسأل، تفاهم على السوم، واحجز القطعة." },
-  { n: "٣", title: "استلم", text: "توصلك لدارك ولا تمشي تهزّها من الحانوت." },
-] as const;
+const STEPS = [1, 2, 3] as const;
 
 function Logo() {
   return (
@@ -27,11 +24,14 @@ function Logo() {
   );
 }
 
-// Découvrir, habillage Pop Fripe : l'étal du souk, deux portes (acheter / vendre), trois étapes, la دورة
-// avec Friptex, et l'entrée du site. Friptex suit la visite en bas de l'écran.
-export function SimpleLanding() {
+// Découvrir, habillage Pop Fripe : l'étal du souk, deux portes (acheter / vendre), trois étapes, la visite
+// avec Friptex, et l'entrée du site. Friptex suit la visite en bas de l'écran. En arabe ou en français.
+export async function SimpleLanding() {
+  const locale = await getLocale();
+  const t = await getTranslations("discover");
+  const digits = (n: number) => (locale === "ar" ? "٠١٢٣٤٥٦٧٨٩"[n] : String(n));
   return (
-    <div className="sl-root" dir="rtl">
+    <div className="sl-root" dir={locale === "ar" ? "rtl" : "ltr"}>
       <header className="sl-header">
         <div className="sl-wrap sl-header-bar">
           <Link href="/" aria-label="Friptex">
@@ -39,10 +39,10 @@ export function SimpleLanding() {
           </Link>
           <div className="sl-header-actions">
             <Link href="/connexion" className="sl-link">
-              ادخل لحسابك
+              {t("login")}
             </Link>
             <Link href="/" className="sl-btn sl-btn-gold">
-              ادخل للسوق
+              {t("enter")}
             </Link>
           </div>
         </div>
@@ -53,19 +53,19 @@ export function SimpleLanding() {
         <section className="sl-hero" data-sec="hero">
           <div className="sl-wrap sl-hero-grid">
             <div>
-              <p className="sl-kicker">سوق الفريب، كل نهار</p>
+              <p className="sl-kicker">{t("kicker")}</p>
               <h1>
-                الفريب الكل،
+                {t("heroTitle")}
                 <br />
-                <em>في بلاصة وحدة.</em>
+                <em>{t("heroTitleEm")}</em>
               </h1>
-              <p className="sl-lead">اشري وبيع القطع المستعملة في تونس: من الحوانت ومن الناس، بسوم معقول.</p>
+              <p className="sl-lead">{t("heroLead")}</p>
               <div className="sl-hero-cta">
                 <Link href="/" className="sl-btn sl-btn-big">
-                  ادخل للسوق ←
+                  {t("enterArrow")}
                 </Link>
                 <a href="#portes" className="sl-link">
-                  كيفاش يخدم؟
+                  {t("howLink")}
                 </a>
               </div>
             </div>
@@ -75,15 +75,15 @@ export function SimpleLanding() {
 
         <section id="portes" className="sl-section" data-sec="doors">
           <div className="sl-wrap">
-            <h2>آش تحب تعمل اليوم؟</h2>
+            <h2>{t("doorsTitle")}</h2>
             <div className="sl-doors">
               {DOORS.map((d) => (
                 <Link key={d.href} href={d.href} className="sl-door">
                   <img src={photo(d.img)} alt="" />
                   <div>
-                    <h3>{d.title}</h3>
-                    <p>{d.text}</p>
-                    <span className="sl-door-cta">{d.cta} ←</span>
+                    <h3>{t(`${d.key}Title`)}</h3>
+                    <p>{t(`${d.key}Text`)}</p>
+                    <span className="sl-door-cta">{t(`${d.key}Cta`)}</span>
                   </div>
                 </Link>
               ))}
@@ -93,13 +93,13 @@ export function SimpleLanding() {
 
         <section className="sl-section sl-section-alt" data-sec="steps">
           <div className="sl-wrap">
-            <h2>ساهلة: ثلاثة خطوات</h2>
+            <h2>{t("stepsTitle")}</h2>
             <ol className="sl-steps">
-              {STEPS.map((s) => (
-                <li key={s.n}>
-                  <span className="sl-step-n">{s.n}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
+              {STEPS.map((n) => (
+                <li key={n}>
+                  <span className="sl-step-n">{digits(n)}</span>
+                  <h3>{t(`step${n}Title`)}</h3>
+                  <p>{t(`step${n}Text`)}</p>
                 </li>
               ))}
             </ol>
@@ -114,9 +114,9 @@ export function SimpleLanding() {
 
         <section className="sl-final" data-sec="final">
           <div className="sl-wrap">
-            <h2>كل قطعة عندها حكاية جديدة.</h2>
+            <h2>{t("finalTitle")}</h2>
             <Link href="/" className="sl-btn sl-btn-gold sl-btn-big">
-              ادخل للسوق ←
+              {t("enterArrow")}
             </Link>
           </div>
         </section>
@@ -126,11 +126,11 @@ export function SimpleLanding() {
         <div className="sl-wrap sl-footer-bar">
           <Logo />
           <nav>
-            <Link href="/support">المساعدة</Link>
-            <Link href="/livraison">التوصيل</Link>
-            <Link href="/retours">الترجيع</Link>
-            <Link href="/cgu">الشروط</Link>
-            <Link href="/confidentialite">الخصوصية</Link>
+            <Link href="/support">{t("help")}</Link>
+            <Link href="/livraison">{t("delivery")}</Link>
+            <Link href="/retours">{t("returns")}</Link>
+            <Link href="/cgu">{t("terms")}</Link>
+            <Link href="/confidentialite">{t("privacy")}</Link>
           </nav>
         </div>
       </footer>
