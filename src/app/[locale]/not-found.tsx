@@ -8,8 +8,8 @@ export default function NotFound() {
   const common = useTranslations("common");
 
   return (
-    <main className="flex flex-1 flex-col pt-10">
-      <MessagePage title={t("notFoundTitle")} body={t("notFoundBody")}>
+    <main className="souk-paper flex flex-1 flex-col pt-10">
+      <MessagePage title={t("notFoundTitle")} body={t("notFoundBody")} mood="think">
         <Button asChild>
           <Link href="/">{common("backHome")}</Link>
         </Button>

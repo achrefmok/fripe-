@@ -641,7 +641,6 @@
 
   .pc-card.is-sold .pc-card__price {
     color: var(--muted-foreground);
-    text-decoration: line-through;
   }
 
   .pc-skeleton {
@@ -667,6 +666,427 @@
 
   .pc-skeleton__line--short {
     width: 50%;
+  }
+
+  /* ---------- Catalogue (Phase 4) : pastilles qui défilent, barre d'outils, filtres actifs, tiroir des filtres.
+     Classes propres au catalogue (lx-chips reste celle de Boutiques). ---------- */
+  .ct-scroll {
+    --fade-start: 0px;
+    --fade-end: 0px;
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding: var(--space-1) 2px;
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+
+  [dir="rtl"] .ct-scroll {
+    mask-image: linear-gradient(to left, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+
+  .ct-scroll[data-more-start] {
+    --fade-start: 32px;
+  }
+
+  .ct-scroll[data-more-end] {
+    --fade-end: 32px;
+  }
+
+  .ct-scroll > * {
+    flex-shrink: 0;
+  }
+
+  .ct-cats {
+    margin-top: var(--space-3);
+  }
+
+  .ct-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .ct-select {
+    min-width: 0;
+    flex: 1 1 130px;
+    max-width: 240px;
+  }
+
+  .ct-select select {
+    padding-inline: var(--space-3);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-s);
+    background: var(--card);
+    font-size: var(--fs-sm);
+  }
+
+  /* Le tri : sa propre rangée sur mobile, dans la barre à partir de 1024 px. */
+  .ct-sort {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .ct-sort {
+      order: 0;
+      flex: 0 1 auto;
+    }
+  }
+
+  .ct-toolbar__count {
+    margin-inline-start: auto;
+    font-size: var(--fs-sm);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-badge {
+    display: inline-grid;
+    min-width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+
+  .ct-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .ct-active__chip {
+    font-weight: 500;
+  }
+
+  .ct-link {
+    display: inline-flex;
+    min-height: var(--tap-min);
+    align-items: center;
+    padding-inline: var(--space-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ct-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ct-suggest__title {
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  /* Le tiroir : du côté du bouton « الفلاتر » (début de ligne : droite en arabe, gauche en français) sur grand
+     écran, feuille du bas sur mobile. Entrée et sortie en translate + opacité, rien si le mouvement est réduit. */
+  .ct-drawer {
+    --from: -100% 0;
+    position: fixed;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: min(420px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--foreground);
+    background: var(--background);
+    box-shadow: var(--shadow-3);
+    opacity: 0;
+    translate: var(--from);
+    transition:
+      translate var(--dur-base) var(--ease-exit),
+      opacity var(--dur-fast) var(--ease-standard),
+      overlay var(--dur-base) allow-discrete,
+      display var(--dur-base) allow-discrete;
+  }
+
+  [dir="rtl"] .ct-drawer {
+    --from: 100% 0;
+  }
+
+  .ct-drawer[open] {
+    display: flex;
+    opacity: 1;
+    translate: 0 0;
+    transition-timing-function: var(--ease-enter), var(--ease-standard), linear, linear;
+  }
+
+  @starting-style {
+    .ct-drawer[open] {
+      opacity: 0;
+      translate: var(--from);
+    }
+  }
+
+  .ct-drawer::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      overlay var(--dur-base) allow-discrete,
+      display var(--dur-base) allow-discrete;
+  }
+
+  .ct-drawer[open]::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  @starting-style {
+    .ct-drawer[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .ct-drawer,
+    [dir="rtl"] .ct-drawer {
+      --from: 0 100%;
+      inset: auto 0 0;
+      width: 100%;
+      height: auto;
+      max-height: 88dvh;
+      border-radius: var(--radius-l) var(--radius-l) 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-drawer,
+    [dir="rtl"] .ct-drawer {
+      --from: 0 0;
+    }
+  }
+
+  .ct-drawer__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+  }
+
+  .ct-drawer__head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    padding-inline: var(--space-5) var(--space-3);
+    border-bottom: var(--border-w) solid var(--border);
+  }
+
+  .ct-drawer__grip {
+    display: none;
+  }
+
+  @media (max-width: 767.98px) {
+    .ct-drawer__head {
+      padding-top: var(--space-5);
+    }
+
+    .ct-drawer__grip {
+      position: absolute;
+      top: var(--space-2);
+      left: 50%;
+      display: block;
+      width: 40px;
+      height: 4px;
+      margin-left: -20px;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+    }
+  }
+
+  .ct-drawer__title {
+    flex: 1;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+
+  .ct-drawer__body {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-5);
+  }
+
+  .ct-drawer__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-top: var(--border-w) solid var(--border);
+    background: var(--background);
+  }
+
+  .ct-group {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .ct-group + .ct-group {
+    padding-top: var(--space-5);
+    border-top: var(--border-w) solid var(--border);
+  }
+
+  /* Légende en flottant : un bloc ordinaire, qui ne coupe pas la bordure du haut du groupe. */
+  .ct-group > legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+  }
+
+  .ct-group > legend,
+  .ct-group__label {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .ct-sizes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .ct-size-other {
+    max-width: 160px;
+    height: var(--tap-min);
+  }
+
+  .ct-price {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .ct-price__readout {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  /* La pagination existante (composant partagé avec l'admin) : cibles de 44 px dans le catalogue. */
+  .ct-pages a {
+    min-height: var(--tap-min);
+  }
+
+  .ct-price__fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .ct-price__field {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  /* Double curseur : deux input range superposés ; seuls les boutons captent le pointeur. Bouton visible de 28 px
+     dans une cible de 44 px (bordure transparente), halo de focus dans cette bordure. */
+  .ct-range {
+    position: relative;
+    height: var(--tap-min);
+  }
+
+  .ct-range__track {
+    position: absolute;
+    inset-inline: 22px;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: var(--radius-pill);
+    background: var(--border);
+  }
+
+  .ct-range__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--lo);
+    inset-inline-end: calc(100% - var(--hi));
+    border-radius: inherit;
+    background: var(--primary);
+  }
+
+  .ct-range input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    appearance: none;
+    pointer-events: none;
+  }
+
+  .ct-range input:focus-visible {
+    outline: none;
+  }
+
+  .ct-range input::-webkit-slider-runnable-track {
+    height: 100%;
+    background: none;
+  }
+
+  .ct-range input::-moz-range-track {
+    background: none;
+  }
+
+  .ct-range input::-webkit-slider-thumb {
+    box-sizing: border-box;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 8px solid transparent;
+    border-radius: 50%;
+    background: var(--primary) padding-box;
+    box-shadow: inset 0 0 0 3px var(--background);
+    cursor: grab;
+    pointer-events: auto;
+    appearance: none;
+  }
+
+  .ct-range input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    border: 8px solid transparent;
+    border-radius: 50%;
+    background: var(--primary) padding-box;
+    box-shadow: inset 0 0 0 3px var(--background);
+    cursor: grab;
+    pointer-events: auto;
+  }
+
+  .ct-range input:focus-visible::-webkit-slider-thumb {
+    border-color: color-mix(in srgb, var(--focus-color) 45%, transparent);
+  }
+
+  .ct-range input:focus-visible::-moz-range-thumb {
+    border-color: color-mix(in srgb, var(--focus-color) 45%, transparent);
   }
 
   /* L'étiquette : fil, œillet, coins coupés. La forme ne dépend pas du sens de lecture. */
@@ -3351,111 +3771,6 @@
     gap: var(--space-2);
     overflow-x: auto;
     padding: var(--space-4) 0 var(--space-1);
-  }
-
-  /* La barre d'outils du catalogue : « الفلاتر », le tri et la wilaya. */
-  .lx-filter-count {
-    display: inline-grid;
-    min-width: 22px;
-    height: 22px;
-    place-items: center;
-    padding: 0 6px;
-    border-radius: var(--radius-pill);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    color: var(--primary-foreground);
-    background: var(--primary);
-  }
-
-  .lx-select {
-    min-width: 0;
-    flex: 1 1 150px;
-    max-width: 240px;
-  }
-
-  .lx-select select {
-    padding-inline: var(--space-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-s);
-    background: var(--surface);
-    font-size: 14px;
-  }
-
-  .lx-field {
-    display: grid;
-    gap: 6px;
-  }
-
-  .lx-field > label {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  /* Le tiroir des filtres : collé au côté fin de ligne (gauche en arabe), pleine largeur sur mobile. */
-  .lx-drawer {
-    width: min(420px, 100vw);
-    max-width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    margin-inline-start: auto;
-    padding: 0;
-    border: 0;
-    color: var(--foreground);
-    background: var(--background);
-    box-shadow: var(--shadow-3);
-  }
-
-  .lx-drawer::backdrop {
-    background: rgb(0 0 0 / 0.5);
-  }
-
-  .lx-drawer[open] {
-    display: flex;
-    animation: lx-drawer-in 0.25s ease-out;
-  }
-
-  .lx-drawer__panel {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    overflow-y: auto;
-    padding: var(--space-4) 18px calc(var(--space-4) + env(safe-area-inset-bottom));
-  }
-
-  .lx-drawer__actions {
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-top: auto;
-    padding-top: var(--space-4);
-    background: var(--background);
-  }
-
-  @keyframes lx-drawer-in {
-    from {
-      opacity: 0;
-      translate: 24px 0;
-    }
-  }
-
-  [dir="rtl"] .lx-drawer[open] {
-    animation-name: lx-drawer-in-rtl;
-  }
-
-  @keyframes lx-drawer-in-rtl {
-    from {
-      opacity: 0;
-      translate: -24px 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lx-drawer[open] {
-      animation: none;
-    }
   }
 
   .lx-chip {
@@ -10635,10 +10950,64 @@ h2,
   background: color-mix(in srgb, var(--primary) 88%, var(--foreground));
 }
 
-/* En dessous de 400 px, « بيع » quitte la grappe d'icônes de l'en-tête : la barre du bas le porte déjà, et la règle
-   ci-dessus (hors couche) l'emportait sur max-md:hidden, d'où une page de 421 px de large. Rien ne change à ≥ 400 px. */
-@media (max-width: 399.98px) {
+/* En dessous de 422 px (largeur naturelle de l'en-tête), « بيع » quitte la grappe d'icônes : la barre du bas le porte
+   déjà, et la règle ci-dessus (hors couche) l'emportait sur max-md:hidden, d'où une page de 421 px de large.
+   Rien ne change à ≥ 422 px. */
+@media (max-width: 421.98px) {
   .luxe-header__bar .luxe-sell {
+    display: none;
+  }
+}
+
+/* En français, « Vendre » est plus large que « بيع » (82 contre 57 px) : de 422 à 446 px, la page débordait de 24 px.
+   Sur cette seule plage, et en français seulement, le bouton se resserre (13 px, 44 px de haut). L'arabe ne change pas. */
+@media (min-width: 422px) and (max-width: 446.98px) {
+  html[lang="fr"] .luxe-header__bar .luxe-sell {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+
+/* Bascule AR/FR (en-tête seulement) : 44 × 44, la langue courante soulignée d'or.
+   Sous 1024 px elle prend la place du bouton de thème (resté sur les pages de connexion et les espaces). */
+.luxe-header .luxe-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  height: 44px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.luxe-header .luxe-lang:hover {
+  background: var(--muted);
+}
+
+.luxe-header .luxe-lang:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.luxe-header .luxe-lang__item {
+  padding-block: 3px;
+  border-bottom: 2px solid transparent;
+}
+
+.luxe-header .luxe-lang__item[data-current] {
+  color: var(--foreground);
+  font-weight: 700;
+  border-bottom-color: var(--gold);
+}
+
+@media (max-width: 1023.98px) {
+  .luxe-header .luxe-theme {
     display: none;
   }
 }
@@ -10712,4 +11081,353 @@ h2,
 /* Sur un aplat primaire, le surtitre reprend l'encre du bouton (l'or y serait invisible). */
 .lx-sellercard .luxe-kicker {
   color: inherit;
+}
+
+/*
+ * ---------- Souk papier (direction de /decouvrir étendue à l'app) ----------
+ * Portée par la classe .souk-paper, posée seulement sur les pages du souk : catalogue, fiche produit,
+ * Vide-Dressing, Marketplace, favoris, panier, auth, erreurs. L'accueil, /decouvrir, le dialogue de bienvenue,
+ * l'en-tête et le pied de page gardent les jetons de :root (garde visuelle à tolérance zéro).
+ * Les jetons dérivés (--background, --primary, --state-*…) sont résolus sur :root : on les redéclare ici pour
+ * qu'ils suivent la palette locale. Détail et contrastes : docs/design-review/souk-creative.md.
+ */
+.souk-paper {
+  /* Clair = papier de /decouvrir (cible principale). */
+  --fx-bg: #f3e7d3;
+  --fx-surface: #fbf4e8;
+  --fx-border: #dcc7a6;
+  --fx-text: #2e1c10;
+  --fx-text-muted: #6a4a32;
+  --fx-primary: #d39b3f;
+  --fx-primary-ink: #2e1c10;
+  --fx-accent: #9c3b25;
+  --fx-accent-ink: #fbf4e8;
+  --fx-success: #5c7f48;
+  --ink: #2e1c10;
+  --cream: #efe0c6;
+  --kraft: #d9bf94;
+  --goldink: #7f511f;
+  --glass: rgb(251 244 232 / 0.95);
+  --input: #8f7457;
+  --destructive: #a8321c;
+  --state-new: var(--fx-accent);
+  /* Langage du souk : trait et ombre pleine d'encre, plaques de rue ardoise, cadre polaroïd. */
+  --souk-line: #2e1c10;
+  --souk-sign: #2f4a66;
+  --souk-sign-ink: #f3e7d3;
+  --souk-polaroid: #fbf4e6;
+  --souk-arch: #efe0c6;
+  --souk-offset: 4px;
+}
+
+.dark .souk-paper {
+  /* Sombre = secondaire : encre plus profonde (fini le brun boueux), accents plus chauds. */
+  --fx-bg: #17110c;
+  --fx-surface: #241a13;
+  --fx-border: #3d2e23;
+  --fx-text: #f6ebdd;
+  --fx-text-muted: #d2bea4;
+  --fx-primary: #e6ad55;
+  --fx-primary-ink: #17110c;
+  --fx-accent: #d9704f;
+  --fx-accent-ink: #17110c;
+  --fx-success: #93b27c;
+  --ink: #17110c;
+  --cream: #2e2219;
+  --kraft: #d9bf94;
+  --goldink: var(--fx-primary);
+  --glass: rgb(36 26 19 / 0.95);
+  --input: #7d6250;
+  --destructive: #ff8a6a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 8px 20px -10px rgb(0 0 0 / 0.6);
+  --shadow-3: 0 18px 40px -18px rgb(0 0 0 / 0.75);
+  --state-new: color-mix(in srgb, var(--fx-accent) 55%, var(--fx-text));
+  --souk-line: #070504;
+  --souk-sign: #35546f;
+  --souk-sign-ink: #f6ebdd;
+  --souk-arch: #e9d8b9;
+}
+
+.souk-paper {
+  --harissa: var(--fx-accent);
+  --harissa-ink: var(--fx-accent-ink);
+  --thread: var(--fx-text);
+  --gold: var(--fx-primary);
+  --surface: var(--fx-surface);
+  --success: var(--fx-success);
+  --section-vd: var(--harissa);
+  /* L'ardoise est réservée aux plaques de rue : le liseré Marketplace passe à la moutarde (décor, pas du texte). */
+  --section-market: var(--fx-primary);
+  --background: var(--fx-bg);
+  --foreground: var(--fx-text);
+  --card: var(--fx-surface);
+  --card-foreground: var(--fx-text);
+  --popover: var(--fx-surface);
+  --popover-foreground: var(--fx-text);
+  --primary: var(--fx-primary);
+  --primary-foreground: var(--fx-primary-ink);
+  --secondary: var(--cream);
+  --secondary-foreground: var(--fx-text);
+  --muted: var(--cream);
+  --muted-foreground: var(--fx-text-muted);
+  --accent: var(--cream);
+  --accent-foreground: var(--fx-text);
+  --border: var(--fx-border);
+  --ring: var(--fx-primary);
+  --focus-color: var(--ring);
+  --state-available: color-mix(in srgb, var(--fx-success) 80%, var(--fx-text));
+  --state-reserved: var(--goldink);
+  --state-sold: var(--fx-text-muted);
+  --state-error: var(--destructive);
+  --state-success: var(--state-available);
+  color: var(--foreground);
+}
+
+/* Le fond de page : papier (deux teintes les plus claires), treillis en losanges et grain, sous 6 % d'opacité. */
+body:has(.souk-paper) {
+  background-color: #f3e7d3;
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 22.5px, rgb(122 74 42 / 0.05) 22.5px 24px, transparent 24px 48.08px),
+    repeating-linear-gradient(-45deg, transparent 0 22.5px, rgb(122 74 42 / 0.05) 22.5px 24px, transparent 24px 48.08px),
+    radial-gradient(rgb(46 28 16 / 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, #f3e7d3 0, #efe0c6 100%);
+  background-size: auto, auto, 6px 6px, auto;
+}
+
+.dark body:has(.souk-paper) {
+  background-color: #17110c;
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 22.5px, rgb(243 231 211 / 0.028) 22.5px 24px, transparent 24px 48.08px),
+    repeating-linear-gradient(-45deg, transparent 0 22.5px, rgb(243 231 211 / 0.028) 22.5px 24px, transparent 24px 48.08px),
+    radial-gradient(rgb(243 231 211 / 0.025) 1px, transparent 1px),
+    linear-gradient(180deg, #17110c 0, #1b140e 100%);
+}
+
+/* Plaque de rue : une par page, en ouverture. Ardoise seulement ici. */
+.souk-sign {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 16px 5px;
+  border-radius: 7px;
+  color: var(--souk-sign-ink);
+  background: var(--souk-sign);
+  box-shadow:
+    inset 0 0 0 3px var(--souk-sign),
+    inset 0 0 0 5px var(--souk-sign-ink),
+    0 3px 0 rgb(46 28 16 / 0.25);
+  line-height: 1.2;
+}
+
+.souk-sign__name {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.souk-sign__latin {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+}
+
+.vd-sign {
+  margin-bottom: var(--space-4);
+}
+
+/* Cartes : la photo d'abord, cadrée d'encre avec l'ombre pleine décalée des « portes » de /decouvrir. */
+.souk-paper :is(.pc-card__media, .mk-card__media, .pg-main) {
+  border: 2px solid var(--souk-line);
+  border-radius: var(--radius-s);
+  box-shadow: var(--souk-offset) var(--souk-offset) 0 var(--souk-line);
+}
+
+.souk-paper .pg-main {
+  --souk-offset: 6px;
+}
+
+@media (max-width: 640px) {
+  .souk-paper {
+    --souk-offset: 3px;
+  }
+}
+
+/* Sombre : l'ombre pleine se perdait sur l'encre profonde. Trait chaud de 1 px (moutarde à 40 %) et ombre douce. */
+.dark .souk-paper :is(.pc-card__media, .mk-card__media, .pg-main) {
+  border: 1px solid color-mix(in srgb, var(--fx-primary) 40%, transparent);
+  box-shadow: var(--shadow-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dark .souk-paper :is(.pc-card, .card-rise):hover :is(.pc-card__media, .mk-card__media) {
+    box-shadow: var(--shadow-3);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .souk-paper :is(.pc-card__media, .mk-card__media) {
+    transition:
+      transform 150ms var(--ease-standard),
+      box-shadow 150ms var(--ease-standard);
+  }
+
+  .souk-paper :is(.pc-card, .card-rise):hover :is(.pc-card__media, .mk-card__media) {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--souk-offset) + 2px) calc(var(--souk-offset) + 2px) 0 var(--souk-line);
+  }
+}
+
+/* Pastilles d'état en tampon : contour, papier plein (elles sont posées sur la photo), légèrement inclinées. */
+.souk-paper .fx-badge {
+  border: 2px solid currentcolor;
+  border-radius: 4px;
+  background: var(--fx-surface);
+  letter-spacing: 0.02em;
+  transform: rotate(-4deg);
+}
+
+.souk-paper .fx-badge::before {
+  display: none;
+}
+
+.souk-paper .pc-card__state {
+  box-shadow: 2px 2px 0 rgb(46 28 16 / 0.35);
+}
+
+/* Galerie de la fiche : les vignettes deviennent des polaroïds (photo sans filtre : la vraie couleur compte). */
+.souk-paper .pg-thumbs {
+  gap: var(--space-3);
+  padding: 6px 4px 12px;
+}
+
+.souk-paper .pg-thumb {
+  width: 4.5rem;
+  aspect-ratio: auto;
+  padding: 4px 4px 16px;
+  overflow: visible;
+  border: 0;
+  border-radius: 2px;
+  background: var(--souk-polaroid);
+  box-shadow: 0 6px 12px -4px rgb(20 10 4 / 0.4);
+  transform: rotate(-1.5deg);
+}
+
+.souk-paper .pg-thumb:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
+.souk-paper .pg-thumb[aria-current="true"] {
+  outline: 2px solid var(--fx-accent);
+  outline-offset: 2px;
+  transform: none;
+}
+
+.souk-paper .pg-thumb__photo {
+  position: relative;
+  display: block;
+  inset: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+/* Les « moments » : Friptex dans son arche kraft, titre en Lalezar, fleuron. */
+.souk-moment {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 2px solid var(--souk-line, var(--foreground));
+  border-radius: var(--radius-s);
+  background: var(--card);
+  box-shadow: var(--souk-offset, 4px) var(--souk-offset, 4px) 0 var(--souk-line, var(--foreground));
+}
+
+.souk-mascot {
+  display: inline-flex;
+}
+
+.souk-mascot * {
+  animation: none !important;
+}
+
+.souk-moment__stage {
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  width: 96px;
+  height: 124px;
+  overflow: hidden;
+  border: 2px solid var(--souk-line, #2e1c10);
+  border-radius: 48px 48px 10px 10px;
+  background: var(--souk-arch, #efe0c6);
+}
+
+.souk-moment__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.souk-moment__title {
+  font-family: var(--font-title), sans-serif;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-snug);
+}
+
+.souk-moment__title::after {
+  content: "✦ ✦ ✦";
+  display: block;
+  margin-top: 4px;
+  color: var(--fx-accent);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.5em;
+}
+
+.souk-moment__body {
+  max-width: 44ch;
+  margin-top: var(--space-2);
+  color: var(--muted-foreground);
+  line-height: var(--lh-body);
+}
+
+@media (max-width: 480px) {
+  .souk-moment {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: start;
+  }
+}
+
+/* Dans la page d'erreur, l'arche reprend l'étiquette suspendue (MessagePage). */
+.souk-paper .grid > .souk-moment__stage {
+  justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .souk-paper :is(.pc-card__media, .mk-card__media) {
+    transition: none;
+  }
+}
+
+/* Thème dans le pied de page (toutes largeurs) : sous 1024 px, l'en-tête cède la place du bouton à la bascule AR/FR. */
+.lx-footer__theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 12px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.lx-footer__theme:hover {
+  background: var(--muted);
+}
+
+.lx-footer__theme:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }

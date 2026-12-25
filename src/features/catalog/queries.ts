@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { parsePriceToMillimes } from "@/lib/utils/price";
@@ -167,6 +168,34 @@ export async function searchProducts(filters: CatalogFilters) {
 
   return { products: (data as unknown as RawCard[]).map(toCard), total: count ?? 0 };
 }
+
+// Bornes du curseur de prix du catalogue : le prix le plus bas et le plus haut des pièces que le catalogue peut montrer
+// (mêmes conditions de base que searchProducts, sans les filtres). Lecture seule, en cache 10 minutes ; null si le
+// catalogue est vide ou la lecture échoue : le tiroir garde alors les deux champs numériques.
+export const getPriceBounds = unstable_cache(
+  async (): Promise<{ min: number; max: number } | null> => {
+    const supabase = createPublicClient();
+    const edge = (ascending: boolean) =>
+      supabase
+        .from("products")
+        .select("price_millimes, categories!inner (section)")
+        .eq("categories.section", "mode")
+        .eq("publication_status", "published")
+        .in("status", ["available", "reserved"])
+        .not("price_millimes", "is", null)
+        .order("price_millimes", { ascending })
+        .limit(1)
+        .maybeSingle();
+
+    const [low, high] = await Promise.all([edge(true), edge(false)]);
+    const min = low.data?.price_millimes;
+    const max = high.data?.price_millimes;
+    if (low.error || high.error || min == null || max == null || max <= min) return null;
+    return { min, max };
+  },
+  ["catalog-price-bounds"],
+  { revalidate: 600 },
+);
 
 async function feed(
   order: "published_at" | "favorite_count",

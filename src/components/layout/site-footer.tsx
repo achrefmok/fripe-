@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { FooterThemeToggle } from "./header-controls";
 
 const EXPLORE_LINKS = [
   ["/catalogue", "mode"],
@@ -24,7 +25,7 @@ const LEGAL_LINKS = [
   ["/support", "support"],
 ] as const;
 
-// Le pied de page : la marque, les rubriques et l'aide. Le site parle derja : pas de choix de langue.
+// Le pied de page : la marque, les rubriques et l'aide. Le choix de langue est dans l'en-tête (bascule AR/FR), le changement de thème ici.
 export function SiteFooter() {
   const t = useTranslations("footer");
   const nav = useTranslations("nav");
@@ -35,6 +36,7 @@ export function SiteFooter() {
         <div className="lx-footer__group lx-footer__group--brand">
           <span dir="ltr" className="font-display text-[34px] leading-none">Friptex</span>
           <p className="max-w-[26ch] text-sm leading-relaxed text-muted-foreground">{t("tagline")}</p>
+          <FooterThemeToggle />
         </div>
 
         <nav className="lx-footer__group" aria-label={t("explore")}>

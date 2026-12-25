@@ -19,7 +19,7 @@ export function MarketCard({ item, className }: { item: MarketItem; className?: 
   return (
     <article className={cn("card-rise group min-w-0", className)}>
       <Link href={item.href} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-secondary">
+        <div className="mk-card__media relative aspect-[3/4] overflow-hidden bg-secondary">
           {item.imageUrl ? (
             <Image
               src={item.imageUrl}

@@ -113,3 +113,62 @@ document 421 px, accueil compris, déjà dans la référence). En-tête = PART 3
   « بيع » quitte la grappe d'icônes (la barre du bas le porte). Largeur de document 421 → 360 / 375. À 400–420 px le
   débordement reste (hors du seuil autorisé). Captures : docs/design-review/header-fix/ (avant/après, 360 et 375).
 - Garde : 6 références reprises (détail dans baseline.md), puis 3 passes 20/20.
+
+## Décisions après la Phase 3 (2026-12-23)
+
+- En-tête : correctif étendu à < 422 px (largeur naturelle de l'en-tête). Mesuré sur l'accueil : largeur du document
+  = viewport à 360, 375, 400, 414, 421 ; « بيع » revient à 422 px, inchangé au-delà. Aucune vue de la garde n'est sous
+  422 px hormis 360, où le correctif s'appliquait déjà : pas de référence à reprendre pour lui.
+- Carte vendue : plus de prix barré (réservé aux vraies remises vérifiées) ; prix normal atténué, badge « تباعت », photo grisée.
+- Garde : la fenêtre de bienvenue est posée sur l'accueil (zone figée) et non plus sur /catalogue. Toute reprise de
+  référence se demande d'abord.
+- Marketplace sans « جديد » (pas de date, pas de changement de base) ; Boutique et « suivis » gardent l'ancienne carte.
+
+## Phase 4 — Catalogue (2026-12-23)
+
+- **Pastilles de catégorie** : primitive fx-chip, rangée qui défile avec fondu du côté où il reste des pastilles
+  (ScrollChips, logique début/fin : AR et FR), pastille active amenée dans le champ. `lx-chips` reste à Boutiques.
+- **Barre d'outils** (un seul formulaire GET, paramètres inchangés) : « الفلاتر » en début de ligne (droite en arabe),
+  wilaya (appliquée au changement), tri en pastilles (liens ; rangée à part sur mobile, dans la barre dès 1024 px),
+  nombre de pièces en fin de ligne.
+- **Tiroir** (dialog natif : focus piégé, Échap, retour du focus au bouton) : du côté du bouton sur grand écran,
+  feuille du bas sur mobile ; translate + opacité (240 ms, sortie en ease-exit), fond en fondu, rien en mouvement réduit.
+  Groupes : tailles en grille carrée (XS…XXL, 38…44) + champ libre ; prix ; état ; pour qui ; marque.
+  Pied collant : « امسح الكل » (vide le tiroir) et « شوف {N} قطعة ».
+- **Prix** : double curseur sur les bornes réelles (getPriceBounds : min/max en lecture seule, unstable_cache 10 min),
+  doublé des champs prixMin / prixMax (en dinars, comme avant) ; sans bornes, les champs seuls. Curseur en butée =
+  pas de filtre. Bouton visible 28 px dans une cible de 44 px.
+- **Compte en direct** : GET /api/catalogue/compte (nouvelle route, lecture seule) → searchProducts inchangée, page 1,
+  total seul ; anti-rebond 350 ms ; plus de 1,5 s ou erreur → « طبّق ». 0 pièce → « ما لقينا شي », bouton désactivé.
+  searchProducts lit aussi les 24 cartes : une requête « head » ferait moins, mais dupliquerait la logique de filtre.
+- **Filtres actifs** : pastilles-liens qui retirent chacune leur filtre (sans JavaScript), « امسح الكل » garde
+  catégorie et tri. Recherche, taille, prix (formatPrice), état, pour qui, marque, wilaya.
+- **Aucun résultat** : titre et texte existants, filtres actifs à retirer, « امسح الكل », univers à explorer.
+- **Squelette** : même gabarit que la page (bandeau 182 px, pastilles, recherche, barre, grille éditoriale).
+- **Rythme** : pas de carte « à la une » ni de bande lookbook : aucune donnée de mise en avant ne le justifie.
+- Pagination existante (composant partagé avec l'admin) : cibles portées à 44 px dans le catalogue seulement.
+- Messages ajoutés : catalog.clearAll (« امسح الكل », approuvé), catalog.showResults (« شوف {N} قطعة », pluriels ICU
+  calqués sur catalog.results), catalog.price (« السوم », déjà employé par le tri).
+- Vérifié (dev) : 375 sombre et 1366 clair, AR et FR ; 0 débordement, 0 texte < 13 px, 0 cible < 44 px ; tiroir à
+  droite en arabe, à gauche en français ; compte 38 → 5 → 4. Ancien CSS du tiroir (lx-drawer, lx-select, lx-field,
+  lx-filter-count, catalogue seul) supprimé.
+
+## Souk papier : étapes 2+3 (2026-12-23)
+
+- **Portée** : classe `.souk-paper` sur catalogue (et son squelette), fiche produit, Vide-Dressing, Marketplace,
+  favoris, panier, layout auth, pages d'erreur et 404. Le fond de page passe par `body:has(.souk-paper)`. L'accueil,
+  /decouvrir, le dialogue de bienvenue, l'en-tête et le pied de page gardent `:root`. Mécanisme de thème inchangé (sombre par défaut).
+- **Jetons** : `--fx-*` redéfinis dans la portée, et tous les jetons dérivés (`--background`, `--primary`, `--state-*`,
+  `--focus-color`…) redéclarés, car ils sont résolus sur `:root`.
+  Clair : papier `#f3e7d3`, carte `#fbf4e8`, encre `#2e1c10`, texte secondaire `#6a4a32`, moutarde `#d39b3f` (fond seulement), brique `#9c3b25`,
+  gold-ink `#7f511f` (ajusté : 4.45 → ≥ 4.5 sur la teinte du badge), champ `#8f7457` (≥ 3:1).
+  Sombre : encre `#17110c`, carte `#241a13`, moutarde `#e6ad55`, brique `#d9704f`. Tous les textes sont ≥ 4.5:1 (script de contrôle des paires).
+- **Langage** :
+  - photo des cartes éditoriales, des cartes Marketplace et grande photo produit : trait d'encre de 2 px et ombre pleine de 4 px (3 px sous 640 px, 6 px pour la fiche) ;
+  - badges d'état en tampon (contour, papier plein, −4°) ;
+  - vignettes de galerie en polaroïd, sans filtre ;
+  - plaques de rue ardoise (une par page : catalogue, Vide-Dressing, Marketplace, panier) ; le liseré bleu de Marketplace passe à la moutarde dans la portée ;
+  - Friptex (`fx()` importée seule, immobile, dans une arche kraft) dans les états vides du catalogue, de Vide-Dressing, de Marketplace, des favoris et du panier, et sur les pages d'erreur et 404.
+- **Sans effet hors portée** : `EmptyState` et `MessagePage` gardent leur rendu sans `mood`. Les nouvelles classes
+  (`pg-*`, `mk-card__media`) n'ont aucun style hors `.souk-paper`.
+- Vérifié en dev (AR, 390 et 1280, clair et sombre) : 0 débordement, 0 texte < 13 px. Captures : `docs/design-review/souk-creative/`.

@@ -65,5 +65,8 @@ next-env.d.ts
 
 # revue de design : captures et Design Lab (jamais commités)
 /docs/design-review/**/*.png
+/docs/design-review/**/*.jpg
+/docs/design-review/**/*.jpeg
+/docs/design-review/**/*.webp
 /src/features/design-lab/
 /src/app/[[]locale]/dev/

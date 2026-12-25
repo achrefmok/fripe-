@@ -1,4 +1,6 @@
 import { ArrowRight, X } from "lucide-react";
+import { EmptyState } from "@/components/layout/empty-state";
+import { StreetSign } from "@/components/layout/street-sign";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { DressingGrid } from "@/features/dressing/components/dressing-card";
@@ -130,7 +132,8 @@ export default async function VideDressingPage({ params, searchParams }: PagePro
   return (
     <DressingFavorites next={ROUTE}>
       {browsing ? <VdTicker label={t("tickerLabel")} entries={ticker} /> : null}
-      <div className="vd-page">
+      <div className="vd-page souk-paper">
+        <StreetSign place="videDressing" className="vd-sign" />
         {browsing ? (
           <VdHero
             kicker={t("kicker")}
@@ -289,9 +292,13 @@ export default async function VideDressingPage({ params, searchParams }: PagePro
               <DressingGrid key={JSON.stringify(active) + filters.page} items={items} />
             </PiecesView>
           ) : (
-            <div className="vd-empty mt-6">
-              <h3 className="font-display text-2xl">{filtering ? market("emptyTitle") : market("emptySectionTitle")}</h3>
-              <p className="mt-2 max-w-md text-muted-foreground">{filtering ? market("emptyBody") : market("emptySectionBody")}</p>
+            <div className="mt-6">
+              <EmptyState
+                as="h3"
+                mood={filtering ? "think" : "point"}
+                title={filtering ? market("emptyTitle") : market("emptySectionTitle")}
+                body={filtering ? market("emptyBody") : market("emptySectionBody")}
+              />
             </div>
           )}
 

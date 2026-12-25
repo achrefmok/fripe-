@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const category = product.categories;
 
   return (
-    <div className="fx-type mx-auto max-w-[1200px] px-[18px] pb-24 pt-3.5 md:pb-12">
+    <div className="souk-paper fx-type mx-auto max-w-[1200px] px-[18px] pb-24 pt-3.5 md:pb-12">
       {/* Fil d'Ariane : الدار › الكاتالوغ › الصنف › la pièce. */}
       <nav aria-label={t("breadcrumb")} className="lx-crumbs">
         <ol>

@@ -2,7 +2,8 @@
 - Work on branch `ui-redesign` from `staging`. Never push. No commits unless I ask.
 - UI only: CSS/tokens, markup, messages, empty/loading states, a11y. DO NOT touch: Supabase migrations/RPC (delivery_quote, place_order, reserve_product…), auth/proxy/middleware, checkout/order logic, server actions behavior, route names/IDs.
 - Test/demo content (Live titles "sss/sqf/zddq", "Karim harrabi", "Pièce fictive de démonstration", demo shop covers, accessories/toys in the clothing catalogue) lives in the DATABASE. Do NOT edit the DB. Add graceful empty states and list DB cleanup items in `docs/todo-questions.md`.
-- Keep FR working and the FR switcher hidden. Verify RTL (ar), dark + light, 375px mobile + 1366px desktop.
+- Keep FR working. Verify RTL (ar), dark + light, 375px mobile + 1366px desktop.
+- Language switch: the old "keep the FR switcher hidden" rule is superseded for the header AR/FR toggle only (approved 2026-12-24, Souk step 4). No switcher anywhere else, never on /decouvrir.
 
 ## TARGET DESIGN SYSTEM (single source of truth in globals.css)
 Dark default. Light = warm cream, same accents.

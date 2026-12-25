@@ -8,8 +8,8 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
   const t = useTranslations("errors");
 
   return (
-    <main className="flex flex-1 flex-col pt-10">
-      <MessagePage title={t("pageTitle")} body={t("pageBody")}>
+    <main className="souk-paper flex flex-1 flex-col pt-10">
+      <MessagePage title={t("pageTitle")} body={t("pageBody")} mood="sad">
         <Button onClick={reset}>{t("retry")}</Button>
       </MessagePage>
     </main>

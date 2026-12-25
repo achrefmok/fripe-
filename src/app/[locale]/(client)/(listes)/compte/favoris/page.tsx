@@ -16,14 +16,14 @@ export default async function FavoritesPage() {
   ]);
 
   return (
-    <>
+    <div className="souk-paper">
       <h1 className="font-display text-4xl font-extrabold">{t("title")}</h1>
       <div className="mt-6 grid gap-10">
         {favorites.length || !listings.length ? (
           favorites.length ? (
             <ProductGrid products={favorites} variant="editorial" />
           ) : (
-            <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
+            <EmptyState title={t("emptyTitle")} body={t("emptyBody")} mood="love" />
           )
         ) : null}
         {listings.length ? (
@@ -33,6 +33,6 @@ export default async function FavoritesPage() {
           </section>
         ) : null}
       </div>
-    </>
+    </div>
   );
 }

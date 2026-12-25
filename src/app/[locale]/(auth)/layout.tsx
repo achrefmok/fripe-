@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <ThemeToggle />
         </div>
       </header>
-      <main id="contenu" className="mx-auto flex w-full max-w-[1200px] flex-1 flex-wrap gap-[18px] px-[18px] pt-[18px] pb-12">
+      <main id="contenu" className="souk-paper mx-auto flex w-full max-w-[1200px] flex-1 flex-wrap gap-[18px] px-[18px] pt-[18px] pb-12">
         <div className="lx-authpanel" aria-hidden="true">
           <Image src={cover} alt="" fill priority placeholder="blur" sizes="(min-width: 768px) 50vw, 100vw" className="lx-authpanel__photo" />
           <span className="lx-authpanel__veil" />

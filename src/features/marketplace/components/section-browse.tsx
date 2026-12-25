@@ -1,4 +1,6 @@
 import { Plus } from "lucide-react";
+import { EmptyState } from "@/components/layout/empty-state";
+import { StreetSign } from "@/components/layout/street-sign";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { getLocations } from "@/features/shops/queries";
@@ -67,6 +69,7 @@ export async function SectionBrowse({
               {title}
             </Link>
           ) : null}
+          {section === "marketplace" ? <StreetSign place="marketplace" className="mb-3" /> : null}
           <p className="section-band__kicker">{section === "marketplace" ? t("marketplaceKicker") : t("videDressingKicker")}</p>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="section-band__title">{heading}</h1>
@@ -120,14 +123,11 @@ export async function SectionBrowse({
         {items.length ? (
           <MarketGrid items={items} />
         ) : (
-          <div className="border-t-2 border-foreground/80 py-10">
-            <h2 className="font-display text-2xl font-extrabold">
-              {filters.q || filters.categorie || Object.keys(filters.attributes).length ? t("emptyTitle") : t("emptySectionTitle")}
-            </h2>
-            <p className="mt-2 max-w-md text-muted-foreground">
-              {filters.q || filters.categorie || Object.keys(filters.attributes).length ? t("emptyBody") : t("emptySectionBody")}
-            </p>
-          </div>
+          <EmptyState
+            mood={filters.q || filters.categorie || Object.keys(filters.attributes).length ? "think" : "point"}
+            title={filters.q || filters.categorie || Object.keys(filters.attributes).length ? t("emptyTitle") : t("emptySectionTitle")}
+            body={filters.q || filters.categorie || Object.keys(filters.attributes).length ? t("emptyBody") : t("emptySectionBody")}
+          />
         )}
 
         {pages > 1 ? (

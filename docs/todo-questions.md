@@ -52,3 +52,24 @@ Open questions, DB cleanup items and future features found during the redesign.
 - En-tête entre 400 et 420 px : la page fait encore 421 px de large (seuil du correctif fixé sous 400 px). Étendre le seuil ?
 - Marketplace : pas de date de publication dans MarketItem, donc jamais « جديد ». L'ajouter à la lecture ?
 - Boutique (/boutique/[slug]) et « suivis » gardent la carte historique : à basculer quand Boutiques entrera dans le périmètre.
+
+## Phase 4 (2026-12-23)
+
+- Compte en direct : la route appelle searchProducts (24 cartes lues pour un total). Si le trafic le demande, une
+  requête « head: true » partageant les filtres avec searchProducts (refactor, à approuver).
+- Tailles en pastilles : liste fixe (XS…XXL, 38…44) + champ libre ; une liste tirée des tailles réellement en stock
+  demanderait une requête de plus.
+- Le paramètre `taille` ne prend qu'une valeur : pas de choix multiple sans changer le contrat d'URL.
+- Pagination : composant de l'admin réutilisé ; un « charger plus » serait un changement de comportement.
+- Marketplace : jamais « جديد » (décision du 2026-12-23 : pas de changement de base).
+
+## Souk papier, étapes 2+3 (2026-12-23)
+
+- Plaques de rue : libellés composés de « نهج » + noms existants (« نهج الكاتالوغ », « نهج Vide-Dressing »,
+  « نهج الحوايج المتنوّعة », « نهج الكوفة »). À valider à l'étape 5, surtout « نهج الكوفة » et le mélange arabe/latin.
+- Favoris : pas de plaque (« نهج اللي عجبوني » sonne mal) ; une idée de libellé ?
+- Chemin pointillé numéroté du panier (proposé à l'étape 1) : non fait, il supposerait des étapes de commande que
+  l'interface ne montre pas encore. À décider avec le tunnel de commande.
+- Succès (commande envoyée) : pas de Friptex, la page de commande est hors périmètre de cette étape.
+- Sombre : l'ombre pleine des cartes (#070504) est discrète sur l'encre profonde. Assez lisible, ou passer à un trait plus chaud ?
+- Captures de docs/design-review/souk-creative/ en .jpg : non ignorées par .gitignore (seuls les .png le sont). Les ignorer ?

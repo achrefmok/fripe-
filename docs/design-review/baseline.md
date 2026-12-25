@@ -112,3 +112,31 @@ Build neuf incluant la Phase 3. Références reprises (6 sur 20), tolérance zé
   les ~220 pixels différents sont dans les 4 coins, où l'on voit le /catalogue derrière (cartes éditoriales, hors zone figée).
 /decouvrir 360 et toutes les autres vues : inchangés. Ensuite, 3 passes consécutives : 20/20, 20/20, 20/20.
 Anciennes références : scratchpad snapshots-v2.
+
+## Ré-ancrage de la fenêtre de bienvenue (2026-12-23, approuvé une fois)
+
+La fenêtre est désormais capturée sur l'accueil (zone figée) au lieu de /catalogue. Références reprises : les 4
+bienvenue-ar-{dark,light}-{360,1280}, et elles seules. Pixels différents à l'intérieur de la fenêtre (forme arrondie,
+retrait de 2 px) : 0 sur les 4 ; seuls les coins (fond de page) changent (1140 / 1140 / 898 / 897 px).
+Avant / après : docs/design-review/welcome-reanchor/. Correctif d'en-tête étendu à < 422 px : aucune référence
+reprise (à 360 px il s'appliquait déjà). Build neuf avec la Phase 4, puis 3 passes : 20/20, 20/20, 20/20.
+Désormais, toute reprise de référence est demandée avant d'être faite.
+
+## Bascule AR/FR de l'en-tête (2026-12-25, approuvé : Souk étape 4)
+
+Avant la bascule : build neuf, 3 passes 20/20 sans aucune reprise. Avec la bascule : 8 échecs, tous sur l'accueil,
+pleine hauteur (4321 / 5381 / 4409 px), écarts limités aux icônes de l'en-tête (y 10–53). Références reprises,
+et elles seules : home-ar-{dark,light}-{360,768,1280,1440}. Inchangées : les 8 /decouvrir et les 4 bienvenue.
+Sous 1024 px la bascule prend la place du bouton de thème (largeur identique) ; au-delà, +46 px dans la grappe.
+Avant / après : docs/design-review/souk-creative/toggle/. Ensuite : 20/20, 20/20, puis un échec par délai de
+chargement (/decouvrir 1440 sombre, 90 s, aucune différence de pixels) ; nouvelle série : 20/20, 20/20, 20/20.
+
+## Thème dans le pied de page, « Vendre » FR resserré (2026-12-25, approuvé)
+
+Le bouton de thème quitte l'en-tête sous 1024 px (largeur d'en-tête inchangée) et s'ajoute au pied de page, à toutes
+les largeurs, sous la phrase d'accroche (44 px de haut). Échecs : les 8 accueil, et eux seuls. 768 / 1280 / 1440 :
+même hauteur, écarts dans le bloc marque du pied de page. 360 : 5381 → 5449 px (+68, le bouton), rangées identiques
+jusqu'à 4814 (début du pied de page) et les 591 dernières. Reprises : home-ar-{dark,light}-{360,768,1280,1440}.
+/decouvrir et bienvenue : inchangés. Avant / après : docs/design-review/souk-creative/theme-footer/.
+« Vendre » (FR seulement, 422–446 px) : padding 8 px, 13 px ; l'arabe ne change pas, aucune vue de la garde touchée.
+Avant / après : docs/design-review/souk-creative/fr-vendre/ (360, 390, 422 ; largeur du document 446 → 422 à 422 px).

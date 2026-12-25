@@ -29,7 +29,7 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-l)] border bg-card">
+      <div className="pg-main relative aspect-[4/5] overflow-hidden rounded-[var(--radius-l)] border bg-card">
         {current ? (
           <Image
             src={imageUrl(current.path)}
@@ -61,7 +61,7 @@ export function ProductGallery({
         ) : null}
       </div>
       {count > 1 ? (
-        <div className="rail-scroll mt-2.5 flex gap-2 overflow-x-auto">
+        <div className="pg-thumbs rail-scroll mt-2.5 flex gap-2 overflow-x-auto">
           {images.map((image, index) => (
             <button
               key={image.id}
@@ -70,11 +70,14 @@ export function ProductGallery({
               aria-current={index === active}
               onClick={() => setActive(index)}
               className={cn(
-                "relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-[var(--radius-s)] border-2 transition-opacity",
+                "pg-thumb relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-[var(--radius-s)] border-2 transition-opacity",
                 index === active ? "border-primary" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
-              <Image src={imageUrl(image.path)} alt="" fill sizes="64px" className="object-cover" />
+              {/* Vignette en polaroïd dans les pages du souk (.souk-paper) ; ailleurs, la photo remplit le bouton comme avant. */}
+              <span className="pg-thumb__photo absolute inset-0">
+                <Image src={imageUrl(image.path)} alt="" fill sizes="64px" className="object-cover" />
+              </span>
             </button>
           ))}
         </div>

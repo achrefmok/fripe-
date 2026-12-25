@@ -6,6 +6,7 @@ import { ThemeToggle } from "./header-controls";
 import { HeaderNav } from "./header-nav";
 import { HeaderShell, HomeAwning } from "./header-shell";
 import { InstallButton } from "./install-button";
+import { LanguageToggle } from "./language-toggle";
 import { UniverseNav } from "./universe-nav";
 
 // L'en-tête : la marque, quatre rubriques (Vidéo regroupe Walk et Live), « بيع » en bouton plein,
@@ -38,7 +39,8 @@ export function SiteHeader() {
               {t("sell")}
             </Link>
             <InstallButton />
-            <ThemeToggle />
+            <LanguageToggle />
+            <ThemeToggle className="luxe-theme" />
             <Link href="/compte/favoris" aria-label={t("favorites")} className="luxe-icon-button">
               <Heart className="size-5" strokeWidth={1.6} />
             </Link>

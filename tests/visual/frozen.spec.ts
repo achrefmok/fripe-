@@ -122,14 +122,15 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
-// La fenêtre de bienvenue, sur une page du catalogue (hors zones figées), en mobile et en bureau.
+// La fenêtre de bienvenue, en mobile et en bureau. Elle est posée sur l'accueil (zone figée) : les coins de sa capture
+// laissent voir la page derrière, qui ne doit donc jamais bouger quand une phase change une page hors zone figée.
 for (const viewport of [VIEWPORTS[0], VIEWPORTS[2]]) {
   for (const theme of THEMES) {
     test(`fenêtre de bienvenue ${viewport.width}px ${theme}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 1, locale: "ar-TN", timezoneId: "Africa/Tunis" });
       const page = await context.newPage();
       await prepare(page, theme, { welcome: true });
-      await page.goto("/catalogue", { waitUntil: "networkidle" });
+      await page.goto("/", { waitUntil: "networkidle" });
       await page.addStyleTag({ content: FREEZE_MOTION });
       await page.clock.runFor(1_500);
       await page.waitForLoadState("networkidle");

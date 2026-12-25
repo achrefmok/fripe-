@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/layout/empty-state";
+import { StreetSign } from "@/components/layout/street-sign";
 import { Button } from "@/components/ui/button";
 import { CartList } from "@/features/orders/components/cart-list";
 import { getCart } from "@/features/orders/queries";
@@ -24,7 +25,8 @@ export default async function CartPage() {
   const subtotal = purchasable.reduce((sum, item) => sum + item.priceMillimes, 0);
 
   return (
-    <>
+    <div className="souk-paper">
+      <StreetSign place="cart" className="mb-3" />
       <h1 className="font-display text-[clamp(34px,5vw,54px)] font-normal">{t.rich("titleRich", { em: (chunks) => <em>{chunks}</em> })}</h1>
 
       {items.length ? (
@@ -66,13 +68,13 @@ export default async function CartPage() {
         </>
       ) : (
         <div className="mt-6">
-          <EmptyState title={t("emptyTitle")} body={t("emptyBody")}>
+          <EmptyState title={t("emptyTitle")} body={t("emptyBody")} mood="point">
             <Button asChild>
               <Link href="/catalogue">{t("browse")}</Link>
             </Button>
           </EmptyState>
         </div>
       )}
-    </>
+    </div>
   );
 }

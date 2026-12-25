@@ -60,9 +60,7 @@
     "sellers": "للبيّاعة",
     "support": "المساعدة",
     "explore": "اكتشف",
-    "help": "مساعدة ومعلومات",
-    "language": "اللغة",
-    "languageHint": "Le site est aussi disponible en français."
+    "help": "مساعدة ومعلومات"
   },
   "home": {
     "tagline": "كل قطعة عندها حكاية. اكتشف الحكاية الجاية.",
@@ -516,7 +514,10 @@
     "allSizes": "الكل",
     "sortRecentShort": "الجديد",
     "sortAscShort": "السوم ↑",
-    "sortDescShort": "السوم ↓"
+    "sortDescShort": "السوم ↓",
+    "clearAll": "امسح الكل",
+    "showResults": "شوف {count, plural, one {قطعة وحدة} two {زوز قطع} few {{count} قطع} many {{count} قطعة} other {{count} قطعة}}",
+    "price": "السوم"
   },
   "conditions": {
     "new_with_tags": "جديد بالإتيكات",
@@ -2456,5 +2457,25 @@
     "copyLink": "كوبي الرابط",
     "copied": "الرابط تكوبيا",
     "benefits": "التطبيقة تتحلّ في الشاشة الكل من الشاشة الرئيسية، أسرع وبلا ما تتعدّى على ستور."
+  },
+  "souk": {
+    "signs": {
+      "catalogue": {
+        "name": "نهج اللبسة",
+        "latin": "RUE DU CATALOGUE"
+      },
+      "videDressing": {
+        "name": "نهج الدواليب",
+        "latin": "VIDE-DRESSING"
+      },
+      "marketplace": {
+        "name": "نهج حوايج متنوّعة",
+        "latin": "RUE DE LA MARKETPLACE"
+      },
+      "cart": {
+        "name": "نهج الكوفة",
+        "latin": "RUE DU PANIER"
+      }
+    }
   }
 }

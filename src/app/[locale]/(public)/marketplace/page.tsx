@@ -10,5 +10,9 @@ export default async function MarketplacePage({ params, searchParams }: PageProp
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <SectionBrowse section="marketplace" searchParams={await searchParams} />;
+  return (
+    <div className="souk-paper">
+      <SectionBrowse section="marketplace" searchParams={await searchParams} />
+    </div>
+  );
 }
