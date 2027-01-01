@@ -2,10 +2,13 @@ allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   esbuild: true
+  puppeteer: false
   sharp: true
   supabase: true
   unrs-resolver: false
 overrides:
-  "@serwist/build>glob": 14.0.3
-  "glob>minimatch": 11.0.3
+  "@serwist/build>glob": 15.0.20
+  "glob>minimatch": 11.0.31
+  "semver@<6.3.2": 6.3.2
+  "semver@>=7 <7.8.6": 7.8.6
   zod: 4.6.7

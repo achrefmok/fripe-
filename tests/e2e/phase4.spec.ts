@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, seedProduct, unique } from "./market-helpers";
 
 async function deliveredOrder() {
@@ -74,7 +74,7 @@ test.describe("blocage", () => {
 
     expect(routes.map((route) => route.error?.message)).toEqual(["blocked", "blocked"]);
 
-    await page.goto(`/vendeur/boutique/${shop.id}/blocages`);
+    await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/blocages`));
     await expect(page.getByText("Client Bloque")).toBeVisible();
     await page.getByRole("button", { name: "Débloquer" }).click();
     await expect(page.getByText("Aucun blocage.")).toBeVisible();
@@ -102,7 +102,7 @@ test.describe("blocage", () => {
     const reply = await seller.rpc("block_client", { p_shop_id: shop.id, p_client_id: client.id, p_block: true });
     expect(reply.error?.message).toBe("forbidden");
 
-    await page.goto("/compte/blocages");
+    await page.goto(enFrancais("/compte/blocages"));
     await expect(page.getByRole("link", { name: shop.name })).toBeVisible();
     await page.getByRole("button", { name: "Débloquer" }).click();
     await expect(page.getByText("Aucun blocage.")).toBeVisible();
@@ -132,7 +132,7 @@ test.describe("signalements", () => {
     const denied = await supabase.rpc("set_user_status", { p_user_id: shop.owner.id, p_status: "suspended", p_reason: "Non" });
     expect(denied.error?.message).toBe("forbidden");
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     const { data: conversation } = await admin
       .from("conversations")
       .select("id")
@@ -145,7 +145,7 @@ test.describe("signalements", () => {
     await page.getByRole("button", { name: "Envoyer le signalement" }).click();
     await expect(page.getByText("Signalement envoyé")).toBeVisible();
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, manager.email, "/admin/signalements");
 
     const accountReport = page.getByRole("listitem").filter({ hasText: "Compte · Harcèlement" });
@@ -171,14 +171,15 @@ test.describe("signalements", () => {
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(shopReport).toHaveCount(0);
-    await expect(page.getByText("Vérification en cours")).toBeVisible();
+    await expect(page.getByText("Vérification en cours").first()).toBeVisible();
 
-    expect((await page.goto(`/boutique/${shop.slug}`))?.status()).toBe(404);
+    expect((await page.goto(enFrancais(`/boutique/${shop.slug}`)))?.status()).toBe(404);
   });
 });
 
 test.describe("avis", () => {
   test("achat livré, publication, réponse, signalement, masquage par l'administration", async ({ page }) => {
+    const comment = `Conforme à la description ${unique("avis")}`;
     const { shop, product, client, orderId } = await deliveredOrder();
     const manager = await createAdminUser();
 
@@ -187,14 +188,14 @@ test.describe("avis", () => {
     await expect(page.getByText("Choisis une note.")).toBeVisible();
 
     await page.getByRole("radio", { name: "4 sur 5" }).check({ force: true });
-    await page.getByLabel(/Commentaire/).fill("Conforme à la description");
+    await page.getByLabel(/Commentaire/).fill(comment);
     await page.getByRole("button", { name: "Publier mon avis" }).click();
     await expect(page.getByText("Avis publié")).toBeVisible();
     await expect(page.getByRole("button", { name: "Publier mon avis" })).toHaveCount(0);
 
-    await page.goto(`/boutique/${shop.slug}`);
+    await page.goto(enFrancais(`/boutique/${shop.slug}`));
     await expect(page.getByText("4 sur 5 · 1 avis")).toBeVisible();
-    await expect(page.getByText("Conforme à la description")).toBeVisible();
+    await expect(page.getByText(comment)).toBeVisible();
     await expect(page.getByText(`Achat vérifié · ${product.title}`)).toBeVisible();
     await expect(page.getByText("Salma", { exact: true })).toBeVisible();
     await expect(page.getByText("Trabelsi")).toHaveCount(0);
@@ -204,7 +205,7 @@ test.describe("avis", () => {
     await page.getByRole("button", { name: "Envoyer le signalement" }).click();
     await expect(page.getByText("Signalement envoyé")).toBeVisible();
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/avis`);
     await page.getByRole("button", { name: "Répondre" }).click();
     await page.getByLabel("Ta réponse, publique et définitive").fill("Merci pour votre achat");
@@ -212,7 +213,7 @@ test.describe("avis", () => {
     await expect(page.getByText("Merci pour votre achat")).toBeVisible();
     await expect(page.getByRole("button", { name: "Répondre" })).toHaveCount(0);
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, manager.email, "/admin/signalements");
     const report = page.getByRole("listitem").filter({ hasText: "Avis ·" });
     await report.getByRole("button", { name: "Retirer le contenu" }).click();
@@ -220,12 +221,12 @@ test.describe("avis", () => {
     await page.getByRole("button", { name: "Confirmer" }).click();
     await expect(page.getByText("Décision enregistrée")).toBeVisible();
 
-    await page.goto("/admin/avis?statut=hidden");
-    await expect(page.getByText("Conforme à la description")).toBeVisible();
+    await page.goto(enFrancais("/admin/avis?statut=hidden"));
+    await expect(page.getByText(comment)).toBeVisible();
 
-    await page.context().clearCookies();
-    await page.goto(`/boutique/${shop.slug}`);
-    await expect(page.getByText("Conforme à la description")).toHaveCount(0);
+    await forgetSession(page);
+    await page.goto(enFrancais(`/boutique/${shop.slug}`));
+    await expect(page.getByText(comment)).toHaveCount(0);
     await expect(page.getByText("Aucun avis pour le moment.")).toBeVisible();
   });
 
@@ -323,7 +324,7 @@ test.describe("fichiers", () => {
     await seller.storage.from("shop-videos").upload(`${folder}/video.webm`, webm);
     await seller.storage.from("shop-videos").upload(`${folder}/thumb.jpg`, jpeg);
 
-    const finalized = await seller.rpc("finalize_video", {
+    const finalize = () => seller.rpc("finalize_video", {
       p_video_id: videoId,
       p_video_path: `${folder}/video.webm`,
       p_thumbnail_path: `${folder}/thumb.jpg`,
@@ -331,7 +332,17 @@ test.describe("fichiers", () => {
       p_width: 360,
       p_height: 640,
     });
-    expect(finalized.error).toBeNull();
+    // Sans l'approbation du serveur, la vidéo ne se publie pas.
+    expect((await finalize()).error).not.toBeNull();
+
+    const files = admin.storage.from("shop-videos");
+    const approved = await admin.rpc("approve_video", {
+      p_video_id: videoId,
+      p_video_object: (await files.info(`${folder}/video.webm`)).data!.id,
+      p_thumbnail_object: (await files.info(`${folder}/thumb.jpg`)).data!.id,
+    });
+    expect(approved.error).toBeNull();
+    expect((await finalize()).error).toBeNull();
 
     const report = await reporter.rpc("create_report", {
       p_target_type: "video",
@@ -397,7 +408,7 @@ test.describe("administration", () => {
     const { data: audit } = await admin.from("audit_logs").select("id").eq("action", "categories.insert").eq("entity_id", parent!.id);
     expect(audit).toHaveLength(1);
 
-    await page.goto("/admin/audit?action=categories.insert");
+    await page.goto(enFrancais("/admin/audit?action=categories.insert"));
     await expect(page.getByText(parent!.id)).toBeVisible();
     await expect(page.getByText("Par Admin Test").first()).toBeVisible();
 
@@ -411,10 +422,10 @@ test.describe("administration", () => {
     expect(silent.data ?? []).toEqual([]);
 
     const used = await admin.from("categories").select("id").eq("slug", "jeans").single();
-    await page.goto("/admin/categories");
+    await page.goto(enFrancais("/admin/categories"));
     const jeans = page.locator("div").filter({ hasText: /^Jeans/ }).last();
     await jeans.getByRole("button", { name: "Supprimer" }).click();
-    await page.goto("/admin/categories");
+    await page.goto(enFrancais("/admin/categories"));
     expect((await admin.from("categories").select("id").eq("id", used.data!.id)).data).toHaveLength(1);
   });
 
@@ -457,7 +468,7 @@ test.describe("administration", () => {
     await signIn(page, shop.owner.email);
 
     for (const path of ["/admin/categories", "/admin/lieux", "/admin/avis", "/admin/audit"]) {
-      expect((await page.goto(path))?.status(), path).toBe(404);
+      expect((await page.goto(enFrancais(path)))?.status(), path).toBe(404);
     }
   });
 
@@ -471,7 +482,7 @@ test.describe("administration", () => {
     await page.getByRole("link", { name: reference }).click();
     await expect(page.getByRole("heading", { name: reference })).toBeVisible();
 
-    await page.goto("/admin/produits?vue=moderes");
+    await page.goto(enFrancais("/admin/produits?vue=moderes"));
     await expect(page.getByRole("link", { name: "Retirés par la modération" })).toHaveAttribute("aria-current", "true");
   });
 });
@@ -492,24 +503,24 @@ test.describe("conformité", () => {
   test("chaque page existe en deux langues et signale ce qui reste à valider", async ({ page }) => {
     for (const [path, title] of PAGES) {
       await page.context().clearCookies({ name: "NEXT_LOCALE" });
-      await page.goto(path);
+      await page.goto(enFrancais(path));
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(page.getByRole("note")).toBeVisible();
       expect(await page.locator("[data-legal-placeholder]").count(), path).toBeGreaterThan(0);
 
-      await page.goto(`/ar${path}`);
+      await page.goto(enFrancais(`/ar${path}`));
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       await expect(page.locator("[data-legal-placeholder]").first()).toContainText("للمصادقة");
     }
   });
 
   test("le pied de page et les parcours mènent aux pages légales", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(enFrancais("/"));
     await page.getByRole("contentinfo").getByRole("link", { name: "CGV" }).click();
     await expect(page).toHaveURL(/\/cgv$/);
 
-    await page.goto("/inscription");
-    await expect(page.getByRole("link", { name: "conditions d'utilisation" })).toHaveAttribute("href", "/cgu");
+    await page.goto(enFrancais("/inscription"));
+    await expect(page.getByRole("link", { name: "conditions d'utilisation" })).toHaveAttribute("href", "/fr/cgu");
   });
 
   test("la politique de sécurité n'interdit aucune ressource de l'application", async ({ page }) => {
@@ -522,11 +533,11 @@ test.describe("conformité", () => {
     const shop = await createApprovedShop();
     await seedProduct(shop.id);
 
-    const response = await page.goto("/");
+    const response = await page.goto(enFrancais("/"));
     expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 
     for (const path of ["/catalogue", `/boutique/${shop.slug}`, "/walk", "/stylist"]) {
-      await page.goto(path, { waitUntil: "networkidle" });
+      await page.goto(enFrancais(path), { waitUntil: "networkidle" });
     }
 
     expect(violations).toEqual([]);

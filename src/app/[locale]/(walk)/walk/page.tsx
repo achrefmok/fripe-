@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/layout/empty-state";
 import { WalkFeed } from "@/features/walk/components/walk-feed";
@@ -5,8 +6,8 @@ import { getFavoriteVideoIds, getWalkPage, getWalkVideo } from "@/features/walk/
 import { getViewer } from "@/lib/permissions/viewer";
 
 export async function generateMetadata() {
-  const t = await getTranslations("walk");
-  return { title: t("title") };
+  const [t, meta] = await Promise.all([getTranslations("walk"), getTranslations("meta.pages")]);
+  return shareMetadata({ title: t("title"), description: meta("walk") });
 }
 
 export default async function WalkPage({ searchParams }: PageProps<"/[locale]/walk">) {
@@ -32,13 +33,11 @@ export default async function WalkPage({ searchParams }: PageProps<"/[locale]/wa
   }
 
   return (
-    <div className="h-full">
       <WalkFeed
         initialItems={items}
         initialCursor={page.nextCursor}
         signedIn={Boolean(viewer)}
         favoriteIds={favoriteIds}
       />
-    </div>
   );
 }

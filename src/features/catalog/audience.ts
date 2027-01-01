@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 // « Pour qui » : le filtre Femme, Homme, Enfant de la recherche. Il lit l'attribut « genre » déjà saisi
 // par les vendeurs (catégories de mode, voir 20261108000001_mode_attributes.sql), avec la même règle
 // que la cabine (suitsGender) : une pièce mixte convient à une femme comme à un homme, pas à un enfant.
@@ -7,11 +5,6 @@ export const AUDIENCES = ["femme", "homme", "enfant"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
 export const AUDIENCE_ATTRIBUTE = "genre";
-
-const firstValue = (value: unknown) => (Array.isArray(value) ? value[0] : value);
-
-// Le paramètre « pour » de l'adresse : toute valeur inconnue est ignorée, jamais une erreur.
-export const audienceParam = z.preprocess(firstValue, z.enum(AUDIENCES).optional().catch(undefined));
 
 // Les valeurs de l'attribut « genre » retenues pour un public donné.
 export function audienceValues(audience: Audience): string[] {

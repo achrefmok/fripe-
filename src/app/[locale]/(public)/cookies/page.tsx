@@ -1,12 +1,17 @@
 import { setRequestLocale } from "next-intl/server";
-import { LegalPage, legalTitle } from "@/features/legal/legal-page";
+import { ConsentButton } from "@/features/privacy/components/consent-banner";
+import { LegalPage, legalMetadata } from "@/features/legal/legal-page";
 
 export async function generateMetadata() {
-  return { title: await legalTitle("cookies") };
+  return legalMetadata("cookies");
 }
 
 export default async function CookiesPage({ params }: PageProps<"/[locale]/cookies">) {
   setRequestLocale((await params).locale);
 
-  return <LegalPage slug="cookies" />;
+  return (
+    <LegalPage slug="cookies">
+      <ConsentButton className="min-h-11 justify-self-start rounded-full border px-5 font-semibold" />
+    </LegalPage>
+  );
 }

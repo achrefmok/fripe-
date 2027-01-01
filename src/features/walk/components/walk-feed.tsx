@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Heart, Pause, Play, Share2, ShoppingBag, Store, Volume2, VolumeX } from "lucide-react";
+import { ArrowUp, Heart, Play } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { CutPhoto } from "@/components/piece/cut-photo";
+import { FitLine } from "@/features/fit/components/fit-line";
 import { ShopMark } from "@/features/shops/components/shop-mark";
 import { ReportDialog } from "@/features/moderation/components/report-dialog";
 import { addToCart } from "@/features/orders/actions";
 import { loadWalkPage, toggleVideoFavorite } from "@/features/walk/actions";
 import type { WalkItem } from "@/features/walk/queries";
+import { refreshBadges } from "@/hooks/use-badges";
 import { Link, useRouter } from "@/i18n/navigation";
 import { localizedName } from "@/lib/utils/format";
 import { formatPrice } from "@/lib/utils/price";
@@ -17,6 +20,8 @@ import { productImageUrl, publicVideoUrl } from "@/lib/utils/storage";
 
 // Seule la vidéo visible et ses deux voisines reçoivent une source : le reste n'est jamais chargé.
 const LOADED_RADIUS = 1;
+// La couleur de la scène change avec la vidéo.
+const TONES = ["yellow", "sky", "pink", "lime", "orange"] as const;
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27,15 +32,6 @@ function canAutoplay() {
 
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   return !reducedMotion() && !connection?.saveData;
-}
-
-function HangerHook() {
-  return (
-    <svg viewBox="0 0 100 40" className="walk-piece__hook" aria-hidden="true">
-      <path d="M50 3c4 0 6 4 3 7-2 1-3 2-3 5" />
-      <path d="M50 15 8 36h84z" />
-    </svg>
-  );
 }
 
 function WalkSlide({
@@ -62,14 +58,12 @@ function WalkSlide({
 }) {
   const t = useTranslations("walk");
   const errors = useTranslations("errors");
-  const locale = useLocale();
   const router = useRouter();
   const slide = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [favorite, setFavorite] = useState(isFavorite);
   const [count, setCount] = useState(item.favoriteCount);
   const [paused, setPaused] = useState(true);
-  const [showProducts, setShowProducts] = useState(false);
   const [burst, setBurst] = useState(0);
 
   useEffect(() => {
@@ -122,7 +116,7 @@ function WalkSlide({
     }
   }
 
-  // Deux touches sur la vidéo : un cœur d'or s'élève, la vidéo rejoint les favoris (jamais l'inverse).
+  // Deux touches sur la vidéo : un cœur s'élève, la vidéo rejoint les favoris (jamais l'inverse).
   function likeFromVideo() {
     if (!signedIn) return;
     setBurst((value) => value + 1);
@@ -166,71 +160,29 @@ function WalkSlide({
           </button>
         ) : null}
 
-        <div className="walk-slide__controls">
-          <button
-            type="button"
-            aria-pressed={favorite}
-            aria-label={favorite ? t("unfavorite") : t("favorite")}
-            onClick={favoriteVideo}
-            className="walk-round flex-col text-xs"
-          >
-            <Heart className={favorite ? "size-5 fill-[oklch(0.78_0.1_82)] text-[oklch(0.78_0.1_82)]" : "size-5"} />
-            {count}
+        <div className="fx-walk__controls">
+          <button type="button" aria-pressed={favorite} onClick={favoriteVideo} className="fx-chip">
+            {t(favorite ? "liked" : "like")}
+            <span aria-hidden="true">{count}</span>
+            <span className="sr-only">{favorite ? t("unfavorite") : t("favorite")}</span>
           </button>
-          <button type="button" aria-label={t("share")} onClick={share} className="walk-round">
-            <Share2 className="size-5" />
+          <button type="button" onClick={togglePlay} className="fx-chip">
+            {t(paused ? "playShort" : "pauseShort")}
           </button>
-          <button type="button" aria-label={muted ? t("unmute") : t("mute")} onClick={onToggleMute} className="walk-round">
-            {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+          <button type="button" aria-label={t("share")} onClick={share} className="fx-chip">
+            {t("shareShort")}
           </button>
-          {paused ? null : (
-            <button type="button" aria-label={t("pause")} onClick={togglePlay} className="walk-round">
-              <Pause className="size-5" />
-            </button>
-          )}
-          {signedIn ? <ReportDialog targetType="video" targetId={item.id} variant="overlay" /> : null}
-        </div>
-
-        <div className="walk-slide__caption">
-          <Link href={`/boutique/${item.shop.slug}`} className="inline-flex items-center gap-2 font-display text-[22px]">
-            <Store className="size-4" aria-hidden="true" />
-            {item.shop.name}
-          </Link>
-          {item.description ? <p className="mt-1 line-clamp-2 max-w-[80%] text-sm opacity-85">{item.description}</p> : null}
-
-          {/* Sur grand écran, les pièces vivent dans le panneau d'à côté. */}
-          {item.products.length ? (
-            <div className="mt-2 md:hidden">
-              <button
-                type="button"
-                aria-expanded={showProducts}
-                onClick={() => setShowProducts(!showProducts)}
-                className="inline-flex items-center gap-2 rounded-full bg-[oklch(0.78_0.1_82)] px-3.5 py-1.5 text-sm font-semibold text-[oklch(0.17_0.008_60)]"
-              >
-                <ShoppingBag className="size-4" />
-                {t("pieces", { count: item.products.length })}
-              </button>
-              {showProducts ? (
-                <ul className="mt-2 grid max-w-[80%] gap-1">
-                  {item.products.map((product) => (
-                    <li key={product.id}>
-                      <Link href={`/produit/${product.id}`} className="flex justify-between gap-3 rounded-full bg-black/60 px-3.5 py-2 text-sm">
-                        <span className="truncate">{product.title}</span>
-                        <span className="shrink-0 font-semibold">{formatPrice(product.priceMillimes, locale)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ) : null}
+          <button type="button" aria-pressed={!muted} onClick={onToggleMute} className="fx-chip">
+            {t("sound")}
+          </button>
+          {signedIn ? <ReportDialog targetType="video" targetId={item.id} variant="chip" /> : null}
         </div>
       </div>
     </section>
   );
 }
 
-// Le panneau du grand écran : la boutique, les pièces suspendues à la tringle, la suite du défilé.
+// Sous la vidéo, ou à côté sur grand écran : la boutique, ses pièces, puis la suite.
 function WalkAside({
   item,
   upNext,
@@ -261,6 +213,7 @@ function WalkAside({
 
     if (result.ok) {
       setAdded((list) => [...list, productId]);
+      refreshBadges();
       toast.success(t("added"));
     } else if (result.error === "sessionExpired") {
       toast(t("signInToAdd"), {
@@ -272,83 +225,89 @@ function WalkAside({
   }
 
   return (
-    <aside className="walk-aside" aria-label={item.shop.name}>
-      <div className="flex items-center gap-3">
-        <ShopMark name={item.shop.name} logoPath={item.shop.logoPath} size="md" className="shadow-[0_0_0_2px_oklch(0.78_0.1_82)]" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-display text-[22px] leading-tight" dir="auto">{item.shop.name}</span>
-          {item.shop.city ? <span className="text-xs opacity-75">{localizedName(item.shop.city, locale)}</span> : null}
-        </span>
-        <Link href={`/boutique/${item.shop.slug}`} className="walk-pill">{t("seeShop")}</Link>
-      </div>
-
-      {item.description ? <p className="text-sm leading-relaxed opacity-80" dir="auto">{item.description}</p> : null}
-
-      <div>
-        <p className="walk-kicker">{t("inVideo")}</p>
-        {item.products.length ? (
-          <div className="walk-rack">
-            <span className="walk-rack__rod" aria-hidden="true" />
-            <ul className="walk-rack__pieces">
-              {item.products.slice(0, 4).map((product) => (
-                <li key={product.id} className="walk-piece">
-                  <HangerHook />
-                  <Link href={`/produit/${product.id}`} className="walk-piece__photo" aria-label={product.title}>
-                    {product.imagePath ? (
-                      <Image src={productImageUrl(product.imagePath)} alt="" fill sizes="10rem" className="object-cover" />
-                    ) : null}
-                  </Link>
-                  <span className="mt-2 line-clamp-1 text-center text-[13px] font-medium" dir="auto">{product.title}</span>
-                  <span className="mt-1 flex items-center gap-2">
-                    <span className="font-display text-lg text-[oklch(0.78_0.1_82)]">{formatPrice(product.priceMillimes, locale)}</span>
-                    <button
-                      type="button"
-                      className="walk-pill walk-pill--cream"
-                      onClick={() => void add(product.id)}
-                      disabled={pending === product.id || added.includes(product.id)}
-                    >
-                      {added.includes(product.id) ? t("added") : t("addToCart")}
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
+    <aside className="fx-walk__aside" aria-label={item.shop.name}>
+      <div className="grid gap-3">
+        <div className="flex items-center gap-3">
+          <ShopMark name={item.shop.name} logoPath={item.shop.logoPath} size="md" />
+          <div className="min-w-0 flex-1">
+            <Link href={`/boutique/${item.shop.slug}`} className="block truncate text-[17px] font-bold" dir="auto">{item.shop.name}</Link>
+            <p className="line-clamp-2" dir="auto">
+              {item.description ?? (item.shop.city ? localizedName(item.shop.city, locale) : null)}
+            </p>
           </div>
-        ) : (
-          <p className="text-sm opacity-70">{t("noPieces")}</p>
-        )}
+          <Link href={`/boutique/${item.shop.slug}`} className="fx-link">{t("seeShop")}</Link>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          {item.products.length ? (
+            <Link
+              href={{ pathname: "/tenues/nouvelle", query: { pieces: item.products.map((product) => product.id).join(",") } }}
+              className="fx-btn fx-btn--big min-w-0 flex-1 max-[400px]:basis-full"
+            >
+              {t("tryOutfit")}
+            </Link>
+          ) : null}
+          <button type="button" className="fx-btn fx-btn--big fx-btn--line" aria-label={t("previous")} onClick={onPrevious} disabled={!canPrevious}>
+            <ArrowUp className="size-5" aria-hidden="true" />
+          </button>
+          <button type="button" className="fx-btn fx-btn--big fx-btn--line" onClick={onNext} disabled={!canNext}>
+            {t("nextShort")}
+          </button>
+        </div>
       </div>
 
-      {upNext.length ? (
-        <div>
-          <p className="walk-kicker">{t("upNext")}</p>
-          <ul className="flex flex-col gap-2">
-            {upNext.map(({ item: next, index }) => (
-              <li key={next.id}>
-                <button type="button" className="walk-next" onClick={() => onGo(index)}>
-                  <span className="walk-next__thumb">
-                    <Image src={publicVideoUrl(next.thumbnailPath)} alt="" fill sizes="2.75rem" className="object-cover" />
+      <section>
+        <h2 className="fx-title fx-title--small">{t("inVideo")}</h2>
+        {item.products.length ? (
+          <ul className="fx-rows">
+            {item.products.map((product) => (
+              <li key={product.id}>
+                <Link href={`/produit/${product.id}`} className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <span className="fx-thumb fx-thumb--big">
+                    {product.imagePath ? <CutPhoto src={productImageUrl(product.imagePath)} alt="" sizes="10rem" /> : null}
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col text-start">
-                    <span className="truncate text-sm font-medium" dir="auto">{next.shop.name}</span>
-                    {next.description ? <span className="truncate text-xs opacity-70" dir="auto">{next.description}</span> : null}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] font-bold" dir="auto">{product.title}</span>
+                    <span className="block tabular-nums">{formatPrice(product.priceMillimes, locale)}</span>
+                    <FitLine size={product.size} family={product.family} gender={product.gender} detail={null} />
                   </span>
-                  <Play className="size-4 shrink-0 opacity-60 rtl:-scale-x-100" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  className="fx-chip"
+                  aria-label={`${t("addToCart")} : ${product.title}`}
+                  onClick={() => void add(product.id)}
+                  disabled={pending === product.id || added.includes(product.id)}
+                >
+                  {added.includes(product.id) ? t("inCart") : t("addToCart")}
                 </button>
               </li>
             ))}
           </ul>
-        </div>
-      ) : null}
+        ) : (
+          <p className="mt-2">{t("noPieces")}</p>
+        )}
+      </section>
 
-      <div className="flex gap-2.5">
-        <button type="button" className="walk-step" aria-label={t("previous")} onClick={onPrevious} disabled={!canPrevious}>
-          <ArrowUp className="size-5" aria-hidden="true" />
-        </button>
-        <button type="button" className="walk-step walk-step--gold" aria-label={t("next")} onClick={onNext} disabled={!canNext}>
-          <ArrowDown className="size-5" aria-hidden="true" />
-        </button>
-      </div>
+      {upNext.length ? (
+        <section>
+          <h2 className="fx-title fx-title--small">{t("upNext")}</h2>
+          <ul className="grid gap-3">
+            {upNext.map(({ item: next, index }) => (
+              <li key={next.id}>
+                <button type="button" className="flex w-full items-center gap-3.5 text-start" onClick={() => onGo(index)}>
+                  <span className="fx-thumb">
+                    <Image src={publicVideoUrl(next.thumbnailPath)} alt="" fill sizes="4rem" className="object-cover" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] font-bold" dir="auto">{next.shop.name}</span>
+                    {next.description ? <span className="block truncate" dir="auto">{next.description}</span> : null}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </aside>
   );
 }
@@ -394,29 +353,28 @@ export function WalkFeed({
   }
 
   function goTo(index: number) {
-    const slide = feed.current?.children[index];
-    slide?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    const slide = feed.current?.children[index] as HTMLElement | undefined;
+    if (!slide || !feed.current) return;
+    // Le fil seul défile : la page garde sa place, puis remonte si la vidéo n'est plus à l'écran.
+    const behavior = reducedMotion() ? "auto" : "smooth";
+    feed.current.scrollTo({ top: slide.offsetTop, behavior });
+    if (feed.current.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior });
   }
 
   const current = items[activeIndex] ?? items[0];
   const upNext = items.slice(activeIndex + 1, activeIndex + 4).map((item, offset) => ({ item, index: activeIndex + 1 + offset }));
 
   return (
-    <div className="walk-stage">
-      <div className="walk-stage__head">
-        <h1 className="font-display text-[clamp(32px,4.4vw,50px)] font-normal leading-none">
-          {t.rich("heading", { em: (chunks) => <em className="text-[oklch(0.78_0.1_82)]">{chunks}</em> })}
-        </h1>
-        <p className="text-[13px] opacity-75">{t("hint")}</p>
-        <div className="walk-progress" role="img" aria-label={t("progress", { current: activeIndex + 1, total: items.length })}>
+    <div className="fx-walk">
+      <h1 className="sr-only">{t("title")}</h1>
+      <div className="fx-walk__stage" data-tone={TONES[activeIndex % TONES.length]}>
+        <div className="fx-walk__progress" role="img" aria-label={t("progress", { current: activeIndex + 1, total: items.length })}>
           {items.map((item, index) => (
-            <span key={item.id} data-state={index < activeIndex ? "done" : index === activeIndex ? "active" : undefined} />
+            <span key={item.id} data-state={index <= activeIndex ? "done" : undefined} />
           ))}
         </div>
-      </div>
-
-      <div className="walk-stage__body">
-        <div ref={feed} className="walk-feed" data-testid="walk-feed">
+        <p className="sr-only">{t("hint")}</p>
+        <div ref={feed} className="walk-feed" data-testid="walk-feed" tabIndex={0} role="region" aria-label={t("feedLabel")}>
           {items.map((item, index) => (
             <WalkSlide
               key={item.id}
@@ -432,8 +390,9 @@ export function WalkFeed({
             />
           ))}
         </div>
+      </div>
 
-        <WalkAside
+      <WalkAside
           key={current.id}
           item={current}
           upNext={upNext}
@@ -443,7 +402,6 @@ export function WalkFeed({
           onPrevious={() => goTo(activeIndex - 1)}
           onNext={() => goTo(activeIndex + 1)}
         />
-      </div>
     </div>
   );
 }

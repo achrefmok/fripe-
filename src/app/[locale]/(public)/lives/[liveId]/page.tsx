@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -11,7 +12,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function generateMetadata({ params }: PageProps<"/[locale]/lives/[liveId]">) {
   const { liveId } = await params;
   const live = UUID.test(liveId) ? await getLive(liveId) : null;
-  return { title: live?.title ?? undefined, description: live?.description || undefined };
+  const meta = await getTranslations("meta.pages");
+  return shareMetadata({ title: live?.title, description: live?.description || meta("lives") });
 }
 
 export default async function LivePage({ params }: PageProps<"/[locale]/lives/[liveId]">) {

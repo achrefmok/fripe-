@@ -223,11 +223,9 @@ select throws_ok(
   '42501', null, 'B ne peut pas déposer de fichier chez A'
 );
 
-select lives_ok(
-  format(
-    $$insert into storage.objects (bucket_id, name, owner_id) values ('shop-assets', '%s/logo.png', auth.uid()::text)$$,
-    (select id from public.shops where slug = 'boutique-b' limit 1)
-  ),
+-- Le dépôt passe par le serveur, qui analyse l'image : la base dit seulement si B en a le droit.
+select ok(
+  public.can_upload_media('shop-assets', (select id from public.shops where slug = 'boutique-b' limit 1) || '/logo.png'),
   'B dépose un fichier dans sa boutique'
 );
 

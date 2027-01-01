@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { admin, createAdminUser, createConfirmedUser, PASSWORD, signIn, totp, uniqueEmail } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, PASSWORD, signIn, totp, uniqueEmail } from "./helpers";
 import { clientFor, createApprovedShop, PNG, seedProduct } from "./market-helpers";
 
 const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -19,7 +19,7 @@ function grant(email: string, fingerprint: string) {
 }
 
 async function submitPassword(page: Page, email: string) {
-  await page.goto("/connexion");
+  await page.goto(enFrancais("/connexion"));
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(PASSWORD);
   await page.getByRole("button", { name: "Se connecter" }).click();
@@ -66,18 +66,18 @@ test.describe("MFA des administrateurs", () => {
     const refused = await passwordOnly.rpc("review_shop", { p_shop_id: shop.id, p_status: "suspended", p_note: "Tentative" });
     expect(refused.error?.message).toBe("forbidden");
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await submitPassword(page, candidate.email);
     await expect(page.getByRole("heading", { name: "Second facteur" })).toBeVisible();
 
-    await page.goto("/admin");
+    await page.goto(enFrancais("/admin"));
     await expect(page).toHaveURL(/verification-mfa/);
 
     await page.getByLabel("Code à 6 chiffres").fill(totp(secret));
     await page.getByRole("button", { name: "Vérifier" }).click();
     await page.waitForURL((url) => !url.pathname.includes("verification-mfa"));
 
-    await page.goto("/admin");
+    await page.goto(enFrancais("/admin"));
     await expect(page.getByRole("heading", { name: "Vue d'ensemble" })).toBeVisible();
 
     const { data } = await admin.from("audit_logs").select("id").eq("action", "platform_admins.insert").eq("entity_id", candidate.id);
@@ -87,7 +87,7 @@ test.describe("MFA des administrateurs", () => {
   test("connexion suivante : code exigé, destination conservée, redirection externe refusée", async ({ page }) => {
     const manager = await createAdminUser();
 
-    await page.goto(`/connexion?next=${encodeURIComponent("/admin/categories")}`);
+    await page.goto(enFrancais(`/connexion?next=${encodeURIComponent("/admin/categories")}`));
     await page.getByLabel("Adresse e-mail").fill(manager.email);
     await page.getByLabel("Mot de passe").fill(PASSWORD);
     await page.getByRole("button", { name: "Se connecter" }).click();
@@ -107,8 +107,8 @@ test.describe("MFA des administrateurs", () => {
     await page.getByRole("button", { name: "Vérifier" }).click();
     await expect(page).toHaveURL(/\/admin\/categories$/);
 
-    await page.context().clearCookies();
-    await page.goto(`/connexion?next=${encodeURIComponent("https://malveillant.example")}`);
+    await forgetSession(page);
+    await page.goto(enFrancais(`/connexion?next=${encodeURIComponent("https://malveillant.example")}`));
     await page.getByLabel("Adresse e-mail").fill(manager.email);
     await page.getByLabel("Mot de passe").fill(PASSWORD);
     await page.getByRole("button", { name: "Se connecter" }).click();
@@ -116,7 +116,7 @@ test.describe("MFA des administrateurs", () => {
     expect(page.url()).not.toContain("malveillant");
     await page.getByLabel("Code à 6 chiffres").fill(totp(manager.secret));
     await page.getByRole("button", { name: "Vérifier" }).click();
-    await expect(page).toHaveURL(/localhost:3100\/compte$/);
+    await expect(page).toHaveURL(/localhost:3100\/fr\/compte$/);
   });
 
   test("un client et un vendeur ne voient aucun second facteur", async ({ page }) => {
@@ -125,9 +125,9 @@ test.describe("MFA des administrateurs", () => {
     await signIn(page, shop.owner.email, "/vendeur");
     await expect(page).toHaveURL(/\/vendeur$/);
 
-    await page.goto("/verification-mfa");
+    await page.goto(enFrancais("/verification-mfa"));
     await expect(page).not.toHaveURL(/verification-mfa/);
-    expect((await page.goto("/compte/securite"))?.status()).toBe(404);
+    expect((await page.goto(enFrancais("/compte/securite")))?.status()).toBe(404);
   });
 
   test("appareils : dernier protégé, second ajouté, retrait journalisé", async ({ page }) => {
@@ -194,7 +194,7 @@ test.describe("MFA des administrateurs", () => {
     expect((await session.rpc("admin_list_users", { p_search: "", p_limit: 1, p_offset: 0 })).error?.message).toBe("forbidden");
     expect((await session.auth.refreshSession()).error).not.toBeNull();
 
-    expect((await page.goto("/admin"))?.status()).toBe(404);
+    expect((await page.goto(enFrancais("/admin")))?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Vue d'ensemble" })).toHaveCount(0);
 
     expect((await admin.auth.admin.mfa.listFactors({ userId: manager.id })).data?.factors).toHaveLength(0);
@@ -215,7 +215,7 @@ test.describe("MFA des administrateurs", () => {
     await expect(page.getByRole("heading", { name: "Accès administrateur suspendu" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuer" })).toHaveCount(0);
 
-    await page.goto("/admin");
+    await page.goto(enFrancais("/admin"));
     await expect(page).toHaveURL(/verification-mfa/);
   });
 
@@ -241,12 +241,11 @@ test.describe("maintenance", () => {
   test("répétée, elle ne refait rien et ne touche pas aux fichiers légitimes", async ({ request }) => {
     const shop = await createApprovedShop();
     const product = await seedProduct(shop.id);
-    const seller = await clientFor(shop.owner.email);
     const legit = `${shop.id}/${product.id}/legitime.png`;
     const abandoned = `${shop.id}/${product.id}/abandonne.png`;
 
-    await seller.storage.from("product-images").upload(legit, png());
-    await seller.storage.from("product-images").upload(abandoned, png());
+    await admin.storage.from("product-images").upload(legit, png());
+    await admin.storage.from("product-images").upload(abandoned, png());
     await admin.from("product_images").insert({ product_id: product.id, path: legit });
 
     await admin.from("storage_purge_queue").insert([
@@ -372,9 +371,9 @@ test.describe("retrait de contenu", () => {
     const photo = `${shop.id}/${product.id}/illegale.png`;
     const logo = `${shop.id}/logo.png`;
 
-    await seller.storage.from("product-images").upload(photo, png());
+    await admin.storage.from("product-images").upload(photo, png());
     await admin.from("product_images").insert({ product_id: product.id, path: photo });
-    await seller.storage.from("shop-assets").upload(logo, png());
+    await admin.storage.from("shop-assets").upload(logo, png());
     await admin.from("shops").update({ logo_path: logo }).eq("id", shop.id);
 
     const { data: videoId } = await seller.rpc("create_video_draft", { p_shop_id: shop.id, p_description: "Vidéo" });
@@ -412,8 +411,8 @@ test.describe("retrait de contenu", () => {
     const republish = await seller.rpc("set_products_publication", { p_product_ids: [product.id], p_status: "published" });
     expect(republish.data?.[0]?.problem).toBe("moderated");
 
-    await page.context().clearCookies();
-    expect((await page.goto(`/produit/${product.id}`))?.status()).toBe(404);
+    await forgetSession(page);
+    expect((await page.goto(enFrancais(`/produit/${product.id}`)))?.status()).toBe(404);
   });
 
   test("vidéo retirée directement, sans signalement", async ({ page }) => {
@@ -446,11 +445,11 @@ test.describe("retrait de contenu", () => {
     const seller = await clientFor(shop.owner.email);
     const photo = `${shop.id}/${product.id}/masquee.png`;
 
-    await seller.storage.from("product-images").upload(photo, png());
+    await admin.storage.from("product-images").upload(photo, png());
     await admin.from("product_images").insert({ product_id: product.id, path: photo });
     await seller.rpc("set_products_publication", { p_product_ids: [product.id], p_status: "archived" });
 
-    expect((await page.goto(`/produit/${product.id}`))?.status()).toBe(404);
+    expect((await page.goto(enFrancais(`/produit/${product.id}`)))?.status()).toBe(404);
     expect((await fetch(publicUrl("product-images", photo))).ok).toBe(true);
 
     const { count } = await admin.from("storage_purge_queue").select("id", { count: "exact", head: true }).eq("path", photo);

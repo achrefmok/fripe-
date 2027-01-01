@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, createConfirmedUser, signIn } from "./helpers";
 
 test("le manifest décrit une application installable", async ({ request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
@@ -12,7 +12,7 @@ test("le manifest décrit une application installable", async ({ request }) => {
 });
 
 test("le service worker couvre le site et sert la page hors ligne", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto(enFrancais("/"));
   const scope = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
     return registration.scope;
@@ -21,7 +21,7 @@ test("le service worker couvre le site et sert la page hors ligne", async ({ pag
 
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
-  await page.goto("/confidentialite");
+  await page.goto(enFrancais("/confidentialite"));
   await expect(page.getByRole("heading", { name: "Pas de réseau" })).toBeVisible();
   await context.setOffline(false);
 });
@@ -30,7 +30,7 @@ test("aucune page authentifiée n'est mise en cache", async ({ page }) => {
   const { email } = await createConfirmedUser("cache", "Donnée Privée");
   await signIn(page, email);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  await page.goto("/compte");
+  await page.goto(enFrancais("/compte"));
   await expect(page.getByRole("heading", { name: "Salut Donnée Privée" })).toBeVisible();
 
   const cached = await page.evaluate(async () => {
@@ -49,12 +49,12 @@ test("aucune page authentifiée n'est mise en cache", async ({ page }) => {
 });
 
 test("la page hors ligne suit la langue de l'utilisateur", async ({ page, context }) => {
-  await page.goto("/ar");
+  await page.goto(enFrancais("/ar"));
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
   await context.setOffline(true);
-  await page.goto("/ar/confidentialite");
+  await page.goto(enFrancais("/ar/confidentialite"));
   await expect(page.getByRole("heading", { name: "لا توجد شبكة" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await context.setOffline(false);
@@ -62,8 +62,8 @@ test("la page hors ligne suit la langue de l'utilisateur", async ({ page, contex
 
 test.describe("bouton d'installation", () => {
   test("Android : la fenêtre d'installation du navigateur s'ouvre au clic", async ({ page }) => {
-    await page.goto("/catalogue");
-    await expect(page.getByTestId("install-button")).toBeVisible();
+    await page.goto(enFrancais("/catalogue"));
+    await expect(page.getByTestId("install-button").filter({ visible: true })).toBeVisible();
 
     // Chrome émet cet événement quand l'application est installable ; on le simule ici.
     await page.evaluate(() => {
@@ -75,7 +75,7 @@ test.describe("bouton d'installation", () => {
       window.dispatchEvent(event);
     });
 
-    await page.getByTestId("install-button").click();
+    await page.getByTestId("install-button").filter({ visible: true }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __prompted?: boolean }).__prompted)).toBe(true);
     // Aucune notice : la fenêtre du navigateur a pris le relais.
     await expect(page.locator("[data-platform]")).toHaveCount(0);
@@ -88,8 +88,8 @@ test.describe("bouton d'installation", () => {
       window.matchMedia = (query: string) =>
         query === "(display-mode: standalone)" ? ({ ...original(query), matches: true, addEventListener() {}, removeEventListener() {} } as MediaQueryList) : original(query);
     });
-    await page.goto("/catalogue");
-    await expect(page.getByRole("navigation", { name: "Rubriques" })).toBeVisible();
+    await page.goto(enFrancais("/catalogue"));
+    await expect(page.getByRole("search")).toBeVisible();
     await expect(page.getByTestId("install-button")).toHaveCount(0);
   });
 
@@ -100,18 +100,18 @@ test.describe("bouton d'installation", () => {
     });
 
     test("les gestes du menu Partager, dans l'écran, en français et en arabe", async ({ page }) => {
-      await page.goto("/catalogue");
+      await page.goto(enFrancais("/catalogue"));
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
-      await page.getByRole("button", { name: "Installer l'application FRIPE" }).click();
-      const sheet = page.getByRole("dialog", { name: "Installer FRIPE" });
+      await page.getByRole("button", { name: "Installer l'application Friptex" }).click();
+      const sheet = page.getByRole("dialog", { name: "Installer Friptex" });
       await expect(sheet.getByText("Sur l'écran d'accueil", { exact: false })).toBeVisible();
       await expect(sheet.locator("[data-platform=ios]")).toBeVisible();
       await sheet.getByRole("button", { name: "Fermer" }).click();
       await expect(sheet).toHaveCount(0);
 
-      await page.goto("/ar/catalogue");
-      await page.getByRole("button", { name: "تثبيت تطبيق FRIPE" }).click();
+      await page.goto(enFrancais("/ar/catalogue"));
+      await page.getByRole("button", { name: "تثبيت تطبيق Friptex" }).click();
       await expect(page.getByRole("dialog").getByText("إضافة إلى الشاشة الرئيسية", { exact: false })).toBeVisible();
     });
   });
@@ -120,11 +120,27 @@ test.describe("bouton d'installation", () => {
     test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0.0" });
 
     test("invite à ouvrir le vrai navigateur et propose de copier le lien", async ({ page }) => {
-      await page.goto("/catalogue");
-      await page.getByTestId("install-button").click();
+      await page.goto(enFrancais("/catalogue"));
+      await page.getByTestId("install-button").filter({ visible: true }).click();
       const sheet = page.getByRole("dialog");
       await expect(sheet.locator("[data-platform=inapp]")).toBeVisible();
       await expect(sheet.getByRole("button", { name: "Copier le lien" })).toBeVisible();
     });
   });
+});
+
+// Régression : servi par le service worker, le fil de détourage perdait ses paramètres dès la deuxième visite.
+test("le fil de détourage démarre aussi quand le service worker contrôle la page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto(enFrancais("/catalogue"));
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
+
+  const started = page.waitForEvent("worker");
+  await page.reload();
+  await page.mouse.wheel(0, 600);
+  await started;
+  await expect(page.locator(".fx-cut:not([data-state=pending])").first()).toBeVisible();
+  expect(errors).toEqual([]);
 });

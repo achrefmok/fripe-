@@ -1,12 +1,11 @@
 // Chaque dressing a sa matière, tirée de son identifiant : la même personne garde toujours la même
 // teinte, sans rien stocker. Le texte posé dessus dépasse 4,5:1.
 const TONES = [
-  { surface: "oklch(0.36 0.09 22)", ink: "oklch(0.96 0.015 85)" }, // garance
-  { surface: "oklch(0.3 0.05 250)", ink: "oklch(0.96 0.015 85)" }, // denim
-  { surface: "oklch(0.38 0.06 135)", ink: "oklch(0.96 0.015 85)" }, // olive
-  { surface: "oklch(0.44 0.09 55)", ink: "oklch(0.97 0.012 85)" }, // cuir
-  { surface: "oklch(0.34 0.07 320)", ink: "oklch(0.96 0.015 85)" }, // prune
-  { surface: "oklch(0.24 0.012 60)", ink: "oklch(0.96 0.015 85)" }, // nuit
+  { surface: "#c5e86c", ink: "#14130f" }, // citron vert
+  { surface: "#ffc8dc", ink: "#14130f" }, // rose
+  { surface: "#a6d2ff", ink: "#14130f" }, // ciel
+  { surface: "#ff8c5a", ink: "#14130f" }, // orange
+  { surface: "#ffd748", ink: "#14130f" }, // jaune
 ] as const;
 
 export type DressingTone = (typeof TONES)[number];

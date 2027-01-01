@@ -145,7 +145,9 @@ export function useLiveViewerVideo(liveId: string, enabled: boolean) {
     // Chemins de la boutique arrivés avant sa réponse.
     let early: RTCIceCandidateInit[] = [];
 
-    const requests = supabase.channel(requestsTopic(liveId), { config: { private: true, broadcast: { self: false } } });
+    // On y écrit sans jamais le rejoindre : les demandes contiennent l'adresse réseau de chaque
+    // spectateur, seule la boutique peut les lire.
+    const requests = supabase.channel(requestsTopic(liveId), { config: { private: true } });
     const shop = supabase.channel(shopTopic(liveId), { config: { private: true } });
     const broken = (error?: unknown) => {
       note(`erreur : ${error instanceof Error ? error.message : String(error ?? "coupure du canal")}`);
@@ -187,7 +189,7 @@ export function useLiveViewerVideo(liveId: string, enabled: boolean) {
       const openTrickle = trickle(
         current,
         (candidates) => {
-          if (connection === current) void requests.send({ type: "broadcast", event: "candidates", payload: { key, id, candidates } });
+          if (connection === current) void requests.httpSend("candidates", { key, id, candidates }).catch(() => note("chemins non envoyés"));
         },
         (type) => note(`chemin local : ${type}`),
       );
@@ -222,8 +224,8 @@ export function useLiveViewerVideo(liveId: string, enabled: boolean) {
       await current.setLocalDescription(await current.createOffer());
       if (cancelled || connection !== current) return;
 
-      const sent = await requests.send({ type: "broadcast", event: "offer", payload: { key, id, sdp: current.localDescription?.sdp } });
-      note(`demande envoyée (${sent})`);
+      await requests.httpSend("offer", { key, id, sdp: current.localDescription?.sdp });
+      note("demande envoyée");
       openTrickle();
       // Sans réponse, la boutique n'a peut-être pas encore ouvert sa caméra : on redemande un peu
       // plus tard. Une fois la réponse reçue, c'est le délai de liaison qui prend le relais.
@@ -282,9 +284,9 @@ export function useLiveViewerVideo(liveId: string, enabled: boolean) {
     (async () => {
       // Les canaux privés s'ouvrent avec la session du visiteur, ou la clé publique sans session.
       await supabase.realtime.setAuth();
-      await Promise.all([join(requests, broken), join(shop, broken)]);
+      await join(shop, broken);
       if (cancelled) return;
-      note("canaux ouverts");
+      note("canal ouvert");
       setState("waiting");
       await ask();
     })().catch(broken);

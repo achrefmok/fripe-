@@ -35,7 +35,7 @@ export default async function MyOrderPage({
 
   return (
     <>
-      <OrderDetail order={order} />
+      <OrderDetail order={order} as="h1" />
       <ShipmentTracking orderId={order.id} fulfillment={order.fulfillment} tracking={tracking} />
       {order.status === "pending" ? (
         <div className="mt-6">

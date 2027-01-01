@@ -1,4 +1,4 @@
-/* Accueil « Pop Fripe » : des aplats francs, des pièces collées comme des autocollants. */
+/* Accueil : des aplats francs et des pièces détourées, posées dessus. */
 
 .pp-root {
   --pp-pink: var(--pop-pink, #f7b3cf);
@@ -17,9 +17,32 @@
 
 .pp-wrap {
   width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
   padding-inline: 18px;
+}
+
+/* Les carreaux vont d'un bord à l'autre de la page. */
+.pp-bleed {
+  margin-inline: -18px;
+}
+
+@media (min-width: 48rem) {
+  .pp-wrap {
+    padding-inline: 24px;
+  }
+
+  .pp-bleed {
+    margin-inline: -24px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .pp-wrap {
+    padding-inline: 32px;
+  }
+
+  .pp-bleed {
+    margin-inline: -32px;
+  }
 }
 
 .pp-section {
@@ -39,14 +62,25 @@
   overflow: hidden;
   aspect-ratio: 4 / 5;
   border: 5px solid #fff;
-  border-radius: 14px;
+  border-radius: 0;
   background: #fff;
-  box-shadow: 0 18px 26px -16px rgb(61 11 33 / 0.6);
+  box-shadow: 0 12px 18px -12px rgb(20 19 15 / 0.5);
+}
+
+/* Une pièce détourée n'a plus besoin de son cadre. */
+.pp-sticker:has([data-state="cut"]) {
+  overflow: visible;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.pp-sticker [data-state="cut"] {
+  inset: 0;
 }
 
 .pp-sticker--big {
   border-width: 7px;
-  border-radius: 18px;
 }
 
 /* Boutons et pilules */
@@ -65,7 +99,9 @@
 }
 
 .pp-btn:hover {
-  transform: translateY(-2px) rotate(-1.5deg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .pp-btn:active {
@@ -75,13 +111,11 @@
 .pp-btn--maroon {
   color: #fff;
   background: var(--pp-maroon);
-  box-shadow: 0 6px 0 rgb(0 0 0 / 0.18);
 }
 
 .pp-btn--orange {
   color: var(--pp-ink);
   background: var(--pp-orange);
-  box-shadow: 0 5px 0 rgb(0 0 0 / 0.2);
 }
 
 .pp-chip {
@@ -134,17 +168,14 @@
 .pp-hero {
   position: relative;
   color: var(--pp-ink);
-  background:
-    radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.35), transparent 40%),
-    var(--pp-pink);
+  margin-top: clamp(36px, 6vw, 64px);
+  background: var(--pp-yellow);
 }
 
 .pp-hero__inner {
   position: relative;
-  max-width: 1200px;
   min-height: clamp(470px, 62vw, 640px);
-  margin-inline: auto;
-  padding: 30px 18px 0;
+  padding: 30px clamp(18px, 2.5vw, 32px) 0;
 }
 
 .pp-hero__copy {
@@ -156,14 +187,14 @@
 
 .pp-hero__title {
   color: var(--pp-maroon);
-  font-size: clamp(56px, 10.5vw, 132px);
-  line-height: 0.86;
+  font-size: clamp(34px, 9.4vw, 84px);
+  line-height: 1;
   text-wrap: balance;
 }
 
 html[dir="rtl"] .pp-hero__title {
   line-height: 1.15;
-  font-size: clamp(52px, 9.5vw, 118px);
+  font-size: clamp(40px, 9vw, 84px);
 }
 
 .pp-hero__lead {
@@ -182,16 +213,17 @@ html[dir="rtl"] .pp-hero__title {
   gap: 8px;
   width: min(300px, 44vw);
   padding: 14px;
-  border-radius: 18px;
+  border: 2px solid var(--pp-ink);
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 22px 40px -24px rgb(61 11 33 / 0.6);
   animation: pp-pop-in 0.55s var(--pp-spring) both;
 }
 
 .pp-tag__kicker {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--muted-foreground);
+  /* L'étiquette reste blanche en sombre : sa couleur ne suit pas le thème. */
+  color: #57544b;
 }
 
 .pp-tag__row {
@@ -228,6 +260,32 @@ html[dir="rtl"] .pp-hero__title {
   height: 58%;
 }
 
+/* Sur grand écran, le tas a sa propre bande sous le texte : aucune photo ne passe derrière les mots. */
+@media (min-width: 48rem) {
+  .pp-hero__inner {
+    min-height: 0;
+  }
+
+  /* Le titre tient sur deux lignes, à gauche de l'étiquette : le tas reste visible sans défiler. */
+  .pp-hero__copy {
+    min-height: 190px;
+    max-width: calc(100% - min(300px, 44vw) - 32px);
+  }
+
+  .pp-hero__title,
+  html[dir="rtl"] .pp-hero__title {
+    font-size: clamp(40px, 5.6vw, 84px);
+  }
+
+  .pp-pile {
+    position: relative;
+    inset-inline: 0;
+    bottom: -6px;
+    height: clamp(300px, 28vw, 350px);
+    margin-top: 40px;
+  }
+}
+
 .pp-pile__piece {
   position: absolute;
   inset-inline-start: var(--x);
@@ -262,7 +320,7 @@ html[dir="rtl"] .pp-hero__title {
 }
 
 .pp-pile__piece[aria-pressed="true"] .pp-sticker {
-  border-color: var(--pp-yellow);
+  border-color: var(--pp-ink);
 }
 
 .pp-pile__piece:focus-visible {
@@ -281,9 +339,7 @@ html[dir="rtl"] .pp-hero__title {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding: 14px 18px;
+  padding: 14px clamp(18px, 2.5vw, 32px);
 }
 
 .pp-chips {
@@ -316,14 +372,15 @@ html[dir="rtl"] .pp-hero__title {
 /* ---------- Titres de section ---------- */
 .pp-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
   margin-bottom: 18px;
 }
 
 .pp-head__title {
-  font-size: clamp(28px, 3.4vw, 40px);
+  font-size: clamp(23px, 6vw, 34px);
   line-height: 1.05;
   color: var(--pp-ink);
 }
@@ -336,7 +393,9 @@ html[dir="rtl"] .pp-hero__title {
   flex-shrink: 0;
   font-size: 14px;
   font-weight: 700;
-  color: var(--harissa);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 .pp-head__link:hover {
@@ -344,89 +403,7 @@ html[dir="rtl"] .pp-hero__title {
   text-underline-offset: 4px;
 }
 
-/* ---------- Tout juste déballé ---------- */
-.pp-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 14px;
-}
-
-@media (min-width: 768px) {
-  .pp-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 30px 18px;
-  }
-}
-
-.pp-card {
-  position: relative;
-  min-width: 0;
-}
-
-.pp-card__tile {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1 / 1.08;
-  padding: 12% 14%;
-  border-radius: 22px;
-  background: var(--tone);
-  transition: border-radius 0.4s ease;
-}
-
-.pp-card__tile .pp-sticker {
-  width: 100%;
-  transform: rotate(-3deg);
-  transition: transform 0.5s var(--pp-spring);
-}
-
-.pp-card:nth-child(even) .pp-card__tile .pp-sticker {
-  transform: rotate(3deg);
-}
-
-.pp-card:hover .pp-card__tile .pp-sticker,
-.pp-card:focus-within .pp-card__tile .pp-sticker {
-  transform: rotate(0deg) scale(1.08) translateY(-4px);
-}
-
-.pp-card:hover .pp-card__tile {
-  border-radius: 30px;
-}
-
-.pp-card__heart {
-  position: absolute;
-  inset-inline-end: 10px;
-  top: 10px;
-}
-
-.pp-card__text {
-  display: grid;
-  gap: 2px;
-  margin-top: 10px;
-}
-
-.pp-card__name {
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pp-card__meta {
-  overflow: hidden;
-  font-size: 12px;
-  color: var(--muted-foreground);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pp-card__price {
-  margin-top: 2px;
-  font-family: var(--font-title);
-  font-size: 17px;
-  font-weight: 800;
-}
-
+/* ---------- Aplats ---------- */
 [data-tone="pink"] { --tone: var(--pp-pink); }
 [data-tone="yellow"] { --tone: var(--pp-yellow); }
 [data-tone="sky"] { --tone: var(--pp-sky); }
@@ -443,7 +420,6 @@ html[dir="rtl"] .pp-hero__title {
   overflow: hidden;
   min-height: 240px;
   padding: 30px clamp(20px, 4vw, 44px);
-  border-radius: 28px;
   color: var(--pp-ink);
   background: var(--pp-yellow);
 }
@@ -462,7 +438,7 @@ html[dir="rtl"] .pp-hero__title {
 
 .pp-spot__title {
   font-family: var(--font-title);
-  font-size: clamp(30px, 4.4vw, 52px);
+  font-size: clamp(24px, 3.2vw, 42px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
@@ -496,7 +472,7 @@ html[dir="rtl"] .pp-spot__title {
   margin-top: 64px;
   padding: 44px 0 52px;
   color: var(--pp-ink);
-  background: linear-gradient(180deg, var(--pp-sky), #dff1f9);
+  background: var(--pp-sky);
 }
 
 .pp-line__head {
@@ -509,7 +485,7 @@ html[dir="rtl"] .pp-spot__title {
 
 .pp-line .pp-head__title {
   color: var(--pp-ink);
-  font-size: clamp(32px, 4.6vw, 56px);
+  font-size: clamp(25px, 3.6vw, 44px);
 }
 
 .pp-line__lead {
@@ -522,7 +498,7 @@ html[dir="rtl"] .pp-spot__title {
   height: 30px;
   margin-top: 26px;
   background: radial-gradient(120% 60px at 50% -30px, transparent 98%, #fff 99% 100%, transparent 101%);
-  filter: drop-shadow(0 2px 1px rgb(61 11 33 / 0.25));
+  filter: drop-shadow(0 2px 1px rgb(20 19 15 / 0.25));
 }
 
 .pp-line__items {
@@ -613,7 +589,7 @@ html[dir="rtl"] .pp-spot__title {
 .pp-color__title {
   max-width: 13ch;
   color: #fff;
-  font-size: clamp(32px, 4.6vw, 56px);
+  font-size: clamp(25px, 3.6vw, 44px);
   line-height: 1;
 }
 
@@ -726,14 +702,13 @@ html[dir="rtl"] .pp-color__title {
   gap: 2px;
   height: 100%;
   padding: 16px;
-  border-radius: 22px;
   color: var(--pp-ink);
   background: var(--tone);
   transition: transform 0.4s var(--pp-spring);
 }
 
 .pp-shop:hover {
-  transform: translateY(-4px) rotate(-1deg);
+  transform: translateY(-4px);
 }
 
 .pp-shop__art {
@@ -793,7 +768,7 @@ html[dir="rtl"] .pp-color__title {
 .pp-outfit__title {
   max-width: 12ch;
   color: var(--pp-ink);
-  font-size: clamp(36px, 5.4vw, 68px);
+  font-size: clamp(27px, 4vw, 52px);
   line-height: 0.98;
 }
 
@@ -803,7 +778,7 @@ html[dir="rtl"] .pp-outfit__title {
 
 .pp-outfit__price {
   font-family: var(--font-title);
-  font-size: clamp(48px, 8vw, 96px);
+  font-size: clamp(38px, 6vw, 76px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -851,7 +826,6 @@ html[dir="rtl"] .pp-outfit__title {
   overflow: hidden;
   width: clamp(160px, 22vw, 230px);
   aspect-ratio: 9 / 14;
-  border-radius: 20px;
   background: var(--cream);
 }
 
@@ -888,7 +862,7 @@ html[dir="rtl"] .pp-outfit__title {
 }
 
 .pp-video__shop {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.7;
 }
 
@@ -899,16 +873,29 @@ html[dir="rtl"] .pp-outfit__title {
   align-items: center;
   justify-content: space-between;
   gap: 22px 30px;
-  margin-bottom: 40px;
-  padding: clamp(28px, 4vw, 48px);
-  border-radius: 28px;
+  margin-inline: -18px;
+  padding: clamp(28px, 4vw, 48px) 18px;
   color: var(--pp-ink);
   background: var(--pp-orange);
 }
 
+@media (min-width: 48rem) {
+  .pp-sell {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .pp-sell {
+    margin-inline: -32px;
+    padding-inline: 32px;
+  }
+}
+
 .pp-sell__title {
   color: var(--pp-ink);
-  font-size: clamp(32px, 4.6vw, 56px);
+  font-size: clamp(25px, 3.6vw, 44px);
   line-height: 1;
 }
 
@@ -942,8 +929,12 @@ html[dir="rtl"] .pp-sell__title {
     inset: auto;
     width: 100%;
     margin-top: 16px;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+  }
+
+  .pp-tag__row {
+    min-width: 0;
   }
 
   .pp-tag__kicker {
@@ -957,7 +948,7 @@ html[dir="rtl"] .pp-sell__title {
   .pp-pile__piece {
     min-width: 78px;
     width: calc(var(--w) * 1.5);
-    inset-inline-start: calc(var(--x) * 0.84);
+    inset-inline-start: calc(var(--x) * 0.78);
   }
 
   .pp-hero__bar-inner {
@@ -987,6 +978,13 @@ html[dir="rtl"] .pp-sell__title {
 
   .pp-spot__piece {
     width: 110px;
+  }
+}
+
+/* Petits téléphones : le bouton de l'étiquette passe sous le prix, il ne sort plus de l'écran. */
+@media (max-width: 359px) {
+  .pp-tag {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1052,7 +1050,7 @@ html[dir="rtl"] .pp-sell__title {
   height: 88%;
   object-fit: cover;
   border-radius: 6px;
-  box-shadow: 0 24px 30px -18px rgb(61 11 33 / 0.55);
+  box-shadow: 0 24px 30px -18px rgb(20 19 15 / 0.55);
   transition: opacity 0.6s ease;
 }
 
@@ -1065,7 +1063,7 @@ html[dir="rtl"] .pp-sell__title {
   inset: 0;
   width: 100% !important;
   height: 100% !important;
-  filter: drop-shadow(0 24px 22px rgb(61 11 33 / 0.35));
+  filter: drop-shadow(0 24px 22px rgb(20 19 15 / 0.35));
 }
 
 .pp-fabric__label {
@@ -1078,7 +1076,7 @@ html[dir="rtl"] .pp-sell__title {
   border-radius: 999px;
   color: var(--pp-ink);
   background: #fff;
-  box-shadow: 0 10px 20px -14px rgb(61 11 33 / 0.6);
+  box-shadow: 0 10px 20px -14px rgb(20 19 15 / 0.6);
 }
 
 .pp-fabric__name {

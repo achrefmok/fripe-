@@ -93,11 +93,11 @@ export default async function ShopOverviewPage({
           <h3 id={group.id} className="luxe-kicker">{group.title}</h3>
           <dl className="seller-kpis mt-2">
             {group.figures.map((figure) => (
-              <div key={figure.label}>
-                <Link href={figure.href} className="seller-kpi">
-                  <dt>{figure.label}</dt>
-                  <dd>{figure.value}</dd>
-                </Link>
+              <div key={figure.label} className="seller-kpi relative">
+                <dt>
+                  <Link href={figure.href} aria-label={`${figure.label} ${figure.value}`} className="after:absolute after:inset-0">{figure.label}</Link>
+                </dt>
+                <dd>{figure.value}</dd>
               </div>
             ))}
           </dl>

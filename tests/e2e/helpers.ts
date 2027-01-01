@@ -11,6 +11,13 @@ export const admin = createClient(
   { auth: { persistSession: false } },
 );
 
+// L'arabe est servi à la racine : ces tests, écrits en français, visent donc /fr.
+// Les adresses déjà préfixées, les API et les fichiers restent tels quels.
+export function enFrancais(path: string) {
+  if (!path.startsWith("/") || /^\/(ar|fr|api|auth)(\/|\?|#|$)/.test(path) || /^[^?#]*\.[a-z]+($|[?#])/.test(path)) return path;
+  return path === "/" ? "/fr" : `/fr${path}`;
+}
+
 export function uniqueEmail(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}@test.local`;
 }
@@ -49,7 +56,7 @@ export async function mailCount(email: string) {
 }
 
 export async function signUpInUi(page: Page, email: string, name = "Lina Test") {
-  await page.goto("/inscription");
+  await page.goto(enFrancais("/inscription"));
   await page.getByLabel("Ton nom").fill(name);
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(PASSWORD);
@@ -118,7 +125,9 @@ export async function createAdminUser() {
 }
 
 export async function signIn(page: Page, email: string, next?: string) {
-  await page.goto(next ? `/connexion?next=${encodeURIComponent(next)}` : "/connexion");
+  // Une page arabe s'ouvre après la connexion : ces formulaires sont remplis en français.
+  const arabic = next?.startsWith("/ar/") ? next : undefined;
+  await page.goto(enFrancais(next && !arabic ? `/connexion?next=${encodeURIComponent(next)}` : "/connexion"));
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(PASSWORD);
   await page.getByRole("button", { name: "Se connecter" }).click();
@@ -132,10 +141,17 @@ export async function signIn(page: Page, email: string, next?: string) {
     await page.getByRole("button", { name: "Vérifier" }).click();
     await page.waitForURL((url) => !url.pathname.includes("verification-mfa"));
   }
+
+  if (arabic) await page.goto(arabic);
+}
+
+// Déconnecte sans effacer les choix du visiteur (accueil déjà vu, mesure d'audience refusée).
+export async function forgetSession(page: Page) {
+  await page.context().clearCookies({ name: /^sb-/ });
 }
 
 export async function fillShopForm(page: Page, name: string) {
-  await page.goto("/vendeur/creer-boutique");
+  await page.goto(enFrancais("/vendeur/creer-boutique"));
   await page.getByLabel("Nom de la boutique").fill(name);
   await page.getByRole("combobox", { name: "Gouvernorat" }).click();
   await page.getByRole("option", { name: "Sfax" }).click();

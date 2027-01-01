@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { getTranslations } from "next-intl/server";
 import { listRackProducts } from "@/features/catalog/queries";
 import { RackSwipe } from "@/features/home/components/rack-swipe";
@@ -5,8 +6,8 @@ import { RackSwipe } from "@/features/home/components/rack-swipe";
 export const revalidate = 60;
 
 export async function generateMetadata() {
-  const t = await getTranslations("chine");
-  return { title: t("title") };
+  const [t, meta] = await Promise.all([getTranslations("chine"), getTranslations("meta.pages")]);
+  return shareMetadata({ title: t("title"), description: meta("chine") });
 }
 
 // Le portant à chiner : les dernières pièces, cintre par cintre.

@@ -7,6 +7,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { addToCart } from "@/features/orders/actions";
+import { setCartPanel } from "@/features/orders/cart-panel-store";
+import { refreshBadges } from "@/hooks/use-badges";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils/price";
@@ -43,7 +45,7 @@ export function LiveComments({
 }) {
   const t = useTranslations("live");
   const errors = useTranslations("errors");
-  const feed = useRef<HTMLOListElement>(null);
+  const feed = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
   const [body, setBody] = useState("");
   const [pending, startTransition] = useTransition();
@@ -80,7 +82,7 @@ export function LiveComments({
 
   return (
     <section className="live-chat" aria-label={t("commentsTitle")}>
-      <ol
+      <div
         ref={feed}
         className="live-chat__feed"
         role="log"
@@ -93,7 +95,7 @@ export function LiveComments({
       >
         {comments.length ? (
           comments.map((comment) => (
-            <li key={comment.id} className={cn("live-chat__item", comment.hidden && "is-hidden")}>
+            <div key={comment.id} className={cn("live-chat__item", comment.hidden && "is-hidden")}>
               <p className="min-w-0 flex-1" dir="auto">
                 <span className="live-chat__name">{comment.authorName}</span> {comment.body}
                 {comment.hidden ? <span className="live-chat__flag">{t("commentHidden")}</span> : null}
@@ -109,12 +111,12 @@ export function LiveComments({
                   {comment.hidden ? <Eye className="size-4" aria-hidden="true" /> : <EyeOff className="size-4" aria-hidden="true" />}
                 </button>
               ) : null}
-            </li>
+            </div>
           ))
         ) : (
-          <li className="live-chat__empty">{open ? t("commentsEmpty") : t("commentsClosed")}</li>
+          <p className="live-chat__empty">{open ? t("commentsEmpty") : t("commentsClosed")}</p>
         )}
-      </ol>
+      </div>
 
       {open ? (
         signedIn ? (
@@ -185,7 +187,8 @@ export function LiveProductRow({
   return (
     <div className={cn("live-piece", pinned && "is-pinned")}>
       {onOpen ? (
-        <button type="button" className="live-piece__main" onClick={onOpen} aria-label={`${t("details")} : ${product.title}`}>
+        <button type="button" className="live-piece__main" onClick={onOpen}>
+          <span className="sr-only">{t("details")}</span>
           {body}
         </button>
       ) : (
@@ -224,8 +227,9 @@ export function LiveProductSheet({
     startTransition(async () => {
       const result = await addToCart(productId);
       if (result.ok) {
+        refreshBadges();
         setAdded((list) => [...list, productId]);
-        toast.success(t("added"), { action: { label: t("openCart"), onClick: () => router.push("/panier") } });
+        toast.success(t("added"), { action: { label: t("openCart"), onClick: () => setCartPanel(true) } });
       } else {
         toast.error(t("addFailed"));
       }

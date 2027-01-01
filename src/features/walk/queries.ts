@@ -1,11 +1,13 @@
 import "server-only";
+import { familiesOf } from "@/features/catalog/pieces";
+import { getCategories } from "@/features/catalog/queries";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 export const WALK_PAGE_SIZE = 5;
 
 const FEED_COLUMNS =
-  "id, description, video_path, thumbnail_path, favorite_count, published_at, shops!inner (id, name, slug, logo_path, cities (name_fr, name_ar)), video_products (position, products (id, title, price_millimes, status, publication_status, product_images (path, position)))";
+  "id, description, video_path, thumbnail_path, favorite_count, published_at, shops!inner (id, name, slug, logo_path, cities (name_fr, name_ar)), video_products (position, products (id, title, size, attributes, category_id, price_millimes, status, publication_status, product_images (path, position)))";
 
 type RawVideo = {
   id: string;
@@ -20,6 +22,9 @@ type RawVideo = {
     products: {
       id: string;
       title: string | null;
+      size: string | null;
+      attributes: Record<string, unknown> | null;
+      category_id: string | null;
       price_millimes: number | null;
       status: string;
       publication_status: string;
@@ -28,7 +33,9 @@ type RawVideo = {
   }[];
 };
 
-function toFeedItem(video: RawVideo) {
+type Families = ReturnType<typeof familiesOf>;
+
+function toFeedItem(video: RawVideo, families: Families) {
   return {
     id: video.id,
     description: video.description,
@@ -51,6 +58,9 @@ function toFeedItem(video: RawVideo) {
               {
                 id: product.id,
                 title: product.title ?? "",
+                size: product.size,
+                family: families.get(product.category_id ?? "") ?? null,
+                gender: typeof product.attributes?.genre === "string" ? product.attributes.genre : null,
                 priceMillimes: product.price_millimes ?? 0,
                 imagePath: [...product.product_images].sort((a, b) => a.position - b.position)[0]?.path ?? null,
               },
@@ -76,11 +86,11 @@ export async function getWalkPage(cursor: string | null, excludeId?: string) {
   if (cursor) query = query.lt("published_at", cursor);
   if (excludeId) query = query.neq("id", excludeId);
 
-  const { data, error } = await query;
+  const [{ data, error }, families] = await Promise.all([query, getCategories().then(familiesOf)]);
   if (error) throw error;
 
   const rows = data as unknown as RawVideo[];
-  const items = rows.slice(0, WALK_PAGE_SIZE).map(toFeedItem);
+  const items = rows.slice(0, WALK_PAGE_SIZE).map((row) => toFeedItem(row, families));
 
   return {
     items,
@@ -90,14 +100,12 @@ export async function getWalkPage(cursor: string | null, excludeId?: string) {
 
 export async function getWalkVideo(videoId: string) {
   const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("videos")
-    .select(FEED_COLUMNS)
-    .eq("id", videoId)
-    .eq("status", "published")
-    .maybeSingle();
+  const [{ data }, families] = await Promise.all([
+    supabase.from("videos").select(FEED_COLUMNS).eq("id", videoId).eq("status", "published").maybeSingle(),
+    getCategories().then(familiesOf),
+  ]);
 
-  return data ? toFeedItem(data as unknown as RawVideo) : null;
+  return data ? toFeedItem(data as unknown as RawVideo, families) : null;
 }
 
 export async function getFavoriteVideoIds(userId: string) {

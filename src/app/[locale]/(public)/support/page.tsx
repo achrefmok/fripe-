@@ -1,12 +1,19 @@
 import { setRequestLocale } from "next-intl/server";
-import { LegalPage, legalTitle } from "@/features/legal/legal-page";
+import { HelpLinks } from "@/components/layout/site-footer";
+import { LegalPage, legalMetadata } from "@/features/legal/legal-page";
 
 export async function generateMetadata() {
-  return { title: await legalTitle("support") };
+  return legalMetadata("support");
 }
 
 export default async function SupportPage({ params }: PageProps<"/[locale]/support">) {
   setRequestLocale((await params).locale);
 
-  return <LegalPage slug="support" />;
+  return (
+    <LegalPage slug="support">
+      <div className="fx-only-app fx-foot fx-foot--inpage">
+        <HelpLinks />
+      </div>
+    </LegalPage>
+  );
 }

@@ -97,7 +97,7 @@ export function PreferencesForm({
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"
-          className="size-4 accent-[var(--harissa)]"
+          className="size-4 accent-[var(--line)]"
           checked={inAppEnabled}
           onChange={(event) => setInAppEnabled(event.target.checked)}
         />
@@ -203,7 +203,7 @@ export function AlertForm({
             <label key={category.id} className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                className="size-4 accent-[var(--harissa)]"
+                className="size-4 accent-[var(--line)]"
                 checked={categoryIds.includes(category.id)}
                 onChange={() => setCategoryIds(toggle(categoryIds, category.id))}
               />
@@ -220,7 +220,7 @@ export function AlertForm({
               <label key={shop.id} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  className="size-4 accent-[var(--harissa)]"
+                  className="size-4 accent-[var(--line)]"
                   checked={shopIds.includes(shop.id)}
                   onChange={() => setShopIds(toggle(shopIds, shop.id))}
                 />
@@ -233,7 +233,7 @@ export function AlertForm({
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"
-          className="size-4 accent-[var(--harissa)]"
+          className="size-4 accent-[var(--line)]"
           checked={values.followedOnly}
           onChange={(event) => setValues({ ...values, followedOnly: event.target.checked })}
         />

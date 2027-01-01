@@ -9,7 +9,7 @@ const MOODS: Record<string, Mood> = { doors: "hello", steps: "talk", tour: "poin
 const POKES = ["poke1", "poke2", "poke3"] as const;
 
 // Friptex suit la visite en bas de l'écran et commente chaque partie ; on peut le fermer.
-// Il attend qu'on quitte l'accroche, où il est déjà dans l'étal, pour ne pas cacher le bouton d'entrée.
+// Il attend qu'on quitte l'accroche, pour ne pas cacher le bouton d'entrée.
 export function SimpleDock() {
   const t = useTranslations("discover.dock");
   const [sec, setSec] = useState("hero");
@@ -26,7 +26,7 @@ export function SimpleDock() {
         }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    document.querySelectorAll(".sl-root [data-sec]").forEach((el) => io.observe(el));
+    document.querySelectorAll(".wl [data-sec]").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 

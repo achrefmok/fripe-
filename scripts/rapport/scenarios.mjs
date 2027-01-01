@@ -33,7 +33,7 @@ export const SCENARIOS = [
       const useTabbar = mobile && (await tabbar.isVisible().catch(() => false));
       const nav = useTabbar ? tabbar : page.getByRole("navigation", { name: m.nav.mainLabel });
       check("La navigation est visible", await nav.first().isVisible());
-      const [target, path] = useTabbar ? [m.nav.chine, "/chine"] : [m.nav.videDressing, "/vide-dressing"];
+      const [target, path] = useTabbar ? [m.nav.sections.cabin, "/tenues/nouvelle"] : [m.nav.sections.bales, "/lives"];
       await nav.first().getByRole("link", { name: target }).first().click();
       await page.waitForURL((url) => url.pathname.endsWith(path), { timeout: 30_000 }).catch(() => {});
       check(`Le lien « ${target} » mène à sa page`, page.url().includes(path), page.url());
@@ -46,10 +46,10 @@ export const SCENARIOS = [
       const switcher = page.getByRole("link", { name: m.common.languageLabel }).or(page.getByRole("button", { name: m.common.languageLabel })).first();
       check("Le bouton de langue existe", await switcher.isVisible());
       await switcher.click();
-      await page.waitForURL((url) => (locale === "fr" ? url.pathname.startsWith("/ar") : !url.pathname.startsWith("/ar")), { timeout: 30_000 }).catch(() => {});
+      await page.waitForURL((url) => (locale === "ar" ? url.pathname.startsWith("/fr") : !url.pathname.startsWith("/fr")), { timeout: 30_000 }).catch(() => {});
       await page.waitForLoadState("networkidle");
       const dir = await page.evaluate(() => document.documentElement.dir);
-      check("La langue change et le sens suit", locale === "fr" ? dir === "rtl" && page.url().includes("/ar/") : dir === "ltr" && !page.url().includes("/ar/"), `${page.url()} dir=${dir}`);
+      check("La langue change et le sens suit", locale === "fr" ? dir === "rtl" && !page.url().includes("/fr/") : dir === "ltr" && page.url().includes("/fr/"), `${page.url()} dir=${dir}`);
       check("On reste sur la même page", page.url().includes("/catalogue"), page.url());
     },
   },
@@ -72,7 +72,7 @@ export const SCENARIOS = [
     name: "Rechercher et filtrer le catalogue",
     async run({ page, go, m, check }) {
       await go("/catalogue");
-      const search = page.getByRole("searchbox").or(page.getByLabel(m.catalog.searchLabel)).first();
+      const search = page.locator("#q:visible, input[type=search]:visible").first();
       await search.fill("veste");
       await search.press("Enter");
       await page.waitForURL(/q=veste/, { timeout: 15_000 }).catch(() => {});
@@ -236,7 +236,7 @@ export async function runScenarios({ site, shots, revive, log = console.log }) {
       const context = await browser.newContext({ ...run.context, locale: run.locale === "ar" ? "ar-TN" : "fr-FR" });
       await context.route(/contentsquare\.(net|com)/, (route) => route.abort());
       // Le cookie « déjà vu » de la page Découvrir : sans lui, « / » y redirige (src/features/landing/intro.ts).
-      await context.addCookies([{ name: "fripe_decouvert", value: "1", url: site }, { name: "fripe_bienvenue", value: "1", url: site }]);
+      await context.addCookies([{ name: "fripe_decouvert", value: "1", url: site }, { name: "fripe_bienvenue", value: "1", url: site }, { name: "fripe_mesure", value: "non", url: site }]);
       if (scenario.auth) await context.addCookies([{ name: "sb-localhost-auth-token", value: `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`, url: site }]);
       const page = await context.newPage();
       const errors = [];
@@ -244,7 +244,7 @@ export async function runScenarios({ site, shots, revive, log = console.log }) {
       const m = messages[run.locale];
       const steps = [];
       const check = (name, ok, detail = "") => steps.push({ name, ok: Boolean(ok), detail: String(detail ?? "") });
-      const open = (path) => page.goto(`${site}${run.locale === "ar" ? "/ar" : ""}${path === "/" && run.locale === "ar" ? "" : path}`, { waitUntil: "networkidle", timeout: 90_000 });
+      const open = (path) => page.goto(`${site}${run.locale === "fr" ? "/fr" : ""}${path === "/" && run.locale === "fr" ? "" : path}`, { waitUntil: "networkidle", timeout: 90_000 });
       const go = (path) =>
         open(path).catch(async (error) => {
           if (!revive || !/Timeout/.test(error.message)) throw error;

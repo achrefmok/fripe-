@@ -4,7 +4,8 @@ import { Languages, Moon, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { useLocaleSwitch } from "@/i18n/use-locale-switch";
 
 export function ThemeToggle() {
   const t = useTranslations("common");
@@ -27,21 +28,21 @@ export function ThemeToggle() {
 export function LocaleSwitch({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("common");
   const locale = useLocale();
-  const pathname = usePathname();
+  const { pathname, onSwitch } = useLocaleSwitch();
   const other = locale === "ar" ? "fr" : "ar";
 
-  // Dans l'en-tête public : une icône de la taille des autres, la langue cible en infobulle.
+  // Dans l'en-tête public : la langue cible en toutes lettres, plus claire qu'une icône.
   if (compact) {
     return (
-      <Link href={pathname} locale={other} hrefLang={other} aria-label={t("languageLabel")} title={t("language")} prefetch={false} className="luxe-icon-button">
-        <Languages className="size-[19px]" strokeWidth={1.8} />
+      <Link href={pathname} locale={other} hrefLang={other} aria-label={`${t("language")}, ${t("languageLabel")}`} prefetch={false} onClick={(event) => onSwitch(event, other)} className="fx-lang">
+        <span lang={other} aria-hidden="true">{t("language")}</span>
       </Link>
     );
   }
 
   return (
     <Button variant="ghost" asChild className="px-3">
-      <Link href={pathname} locale={other} hrefLang={other} aria-label={t("languageLabel")} prefetch={false}>
+      <Link href={pathname} locale={other} hrefLang={other} prefetch={false} onClick={(event) => onSwitch(event, other)}>
         <Languages />
         <span lang={other}>{t("language")}</span>
       </Link>

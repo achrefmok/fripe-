@@ -1,7 +1,15 @@
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CardFavorite } from "@/features/catalog/components/card-favorite";
+import { Suspense } from "react";
+import { CutPhoto } from "@/components/piece/cut-photo";
+import { ProductCard } from "@/features/catalog/components/product-card";
+import { searchPieces } from "@/features/catalog/pieces";
 import { getHomeFeed, type ProductCardData } from "@/features/catalog/queries";
+import { catalogFiltersSchema } from "@/features/catalog/schemas";
+import { DressingFavorites } from "@/features/dressing/components/favorites";
+import { PieceCard } from "@/features/home/preview/piece-card";
+import { Rayons } from "@/features/home/rayons/rayons";
+import { YourSize } from "@/features/home/rayons/your-size";
 import { getWalkPage } from "@/features/walk/queries";
 import { Link } from "@/i18n/navigation";
 import { localizedName } from "@/lib/utils/format";
@@ -74,46 +82,27 @@ function SectionHead({ id, title, href, link }: { id: string; title: string; hre
   );
 }
 
-function PopCard({ product, tone, locale, unique }: { product: ProductCardData; tone: string; locale: string; unique: string }) {
-  const meta = [product.size, product.brand].filter(Boolean).join(" · ") || unique;
-  return (
-    <article className="pp-card" data-tone={tone}>
-      <Link prefetch={false} href={`/produit/${product.id}`} className="pp-card__tile">
-        {product.imagePath ? (
-          <span className="pp-sticker">
-            <Image src={productImageUrl(product.imagePath)} alt={product.title} fill sizes="(min-width: 1024px) 240px, 45vw" className="object-cover" />
-          </span>
-        ) : null}
-      </Link>
-      <CardFavorite productId={product.id} title={product.title} className="pp-card__heart" />
-      <Link prefetch={false} href={`/produit/${product.id}`} tabIndex={-1} className="pp-card__text">
-        <span className="pp-card__name" dir="auto">{product.title}</span>
-        <span className="pp-card__meta" dir="auto">{meta}</span>
-        <span className="pp-card__price">{formatPrice(product.priceMillimes, locale)}</span>
-      </Link>
-    </article>
-  );
-}
-
-// L'accueil « Pop Fripe » : le tas à fouiller, les arrivages en aplats de couleur, la corde à linge,
-// la couleur du jour, les friperies, la cabine, les vidéos et l'appel à vendre.
+// L'accueil : les rayons, les pièces à ta taille, puis le tas à fouiller, les arrivages, la friperie de la
+// semaine, la corde à linge, la couleur du jour, les friperies, la cabine, les vidéos et l'appel à vendre.
 export async function PopHome() {
-  const [t, nav, home, product, locale] = await Promise.all([
+  const [t, nav, home, shop, locale] = await Promise.all([
     getTranslations("pop"),
     getTranslations("nav"),
     getTranslations("home"),
-    getTranslations("product"),
+    getTranslations("homeShop"),
     getLocale(),
   ]);
 
   // L'accueil reste affichable si la base est momentanément injoignable.
-  const [feed, walk, picks] = await Promise.all([
+  const [feed, walk, picks, latest] = await Promise.all([
     getHomeFeed().catch((error) => {
       console.error("Accueil : flux indisponible", error);
       return EMPTY_FEED;
     }),
     getWalkPage(null).catch(() => ({ items: [], nextCursor: null })),
     getColorPicks().catch(() => []),
+    // Friperies et particuliers mêlés, comme dans le catalogue.
+    searchPieces(catalogFiltersSchema.parse({})).catch(() => ({ pieces: [] })),
   ]);
 
   const withPhoto = [...feed.arrivals, ...feed.recent, ...feed.popular].filter(
@@ -146,174 +135,197 @@ export async function PopHome() {
   ];
 
   return (
-    <PopMotion>
-      <PileHero
-        pieces={pile}
-        labels={{ title: t("heroTitle"), lead: t("heroLead"), shuffle: t("shuffle"), featured: t("featuredLabel"), seePiece: t("seePiece") }}
-      >
-        <nav aria-label={t("chipsLabel")} className="pp-chips">
-          {chips.map((chip, index) => (
-            <Link key={chip.href} prefetch={false} href={chip.href} className="pp-chip" aria-current={index === 0 ? "true" : undefined}>
-              {chip.label}
-            </Link>
-          ))}
-        </nav>
-      </PileHero>
-
-      {fresh.length ? (
-        <section className="pp-wrap pp-section" aria-labelledby="pp-new">
-          <SectionHead id="pp-new" title={t("newTitle")} href="/catalogue" link={home("seeAll")} />
-          <div className="pp-grid">
-            {fresh.slice(0, 8).map((item, index) => (
-              <PopCard key={item.id} product={item} tone={TONES[index % TONES.length]} locale={locale} unique={product("unique")} />
-            ))}
-          </div>
-        </section>
-      ) : (
-        <section className="pp-wrap pp-section">
-          <h2 className="pp-head__title">{home("emptyTitle")}</h2>
-          <p className="mt-2 max-w-md text-muted-foreground">{home("emptyBody")}</p>
-        </section>
-      )}
-
-      {spotlight ? (
-        <section className="pp-wrap pp-section" aria-labelledby="pp-spot">
-          <Link prefetch={false} href={`/boutique/${spotlight.slug}`} className="pp-spot">
-            <span className="pp-spot__copy">
-              <span className="pp-pill">{t("shopSpotKicker")}</span>
-              <span id="pp-spot" className="pp-spot__title" dir="auto">{t("shopSpotTitle", { shop: spotlight.name })}</span>
-              <span className="pp-btn pp-btn--maroon">{t("shopSpotGo")}</span>
-            </span>
-            <span className="pp-spot__art" aria-hidden="true">
-              {spotlight.previews.slice(0, 3).map((path, index) => (
-                <span key={path} className="pp-sticker pp-spot__piece" style={{ "--i": index } as React.CSSProperties}>
-                  <Image src={productImageUrl(path)} alt="" fill sizes="220px" className="object-cover" />
-                </span>
-              ))}
-            </span>
-          </Link>
-        </section>
+    <DressingFavorites next="/">
+      <header className="fx-pad pb-5">
+        <h1 className="fx-title">{shop("title")}</h1>
+        <p className="fx-lead">{shop("lead")}</p>
+      </header>
+      <Rayons />
+      {latest.pieces.length ? (
+        <YourSize
+          tiles={latest.pieces.map((piece, index) => ({
+            key: `${piece.kind}-${piece.id}`,
+            size: piece.size,
+            family: piece.family ?? null,
+            gender: piece.gender ?? null,
+            tile: <PieceCard piece={piece} eager={index < 2} />,
+          }))}
+        />
       ) : null}
+      {/* Une limite à part : le haut de page s'active sans attendre les blocs du dessous. */}
+      <Suspense>
+        <PopMotion>
+          <PileHero
+            pieces={pile}
+            labels={{ title: t("heroTitle"), lead: t("heroLead"), shuffle: t("shuffle"), featured: t("featuredLabel"), seePiece: t("seePiece") }}
+          >
+            <nav aria-label={t("chipsLabel")} className="pp-chips">
+              {chips.map((chip, index) => (
+                <Link key={chip.href} prefetch={false} href={chip.href} className="pp-chip" aria-current={index === 0 ? "true" : undefined}>
+                  {chip.label}
+                </Link>
+              ))}
+            </nav>
+          </PileHero>
 
-      {line.length >= 3 ? (
-        <section className="pp-line" aria-labelledby="pp-line-titre">
-          <div className="pp-wrap">
-            <div className="pp-line__top">
-              <div className="pp-line__head">
-                <h2 id="pp-line-titre" className="pp-head__title">{t("lineTitle")}</h2>
-                <p className="pp-line__lead">{t("lineLead")}</p>
-                <Link prefetch={false} href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
+          {fresh.length ? (
+            <section className="pp-wrap pp-section" aria-labelledby="pp-new">
+              <SectionHead id="pp-new" title={t("newTitle")} href="/catalogue" link={home("seeAll")} />
+              <ul className="luxe-grid pp-bleed">
+                {fresh.slice(0, 8).map((item) => (
+                  <li key={item.id}>
+                    <ProductCard product={item} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : (
+            <section className="pp-wrap pp-section">
+              <h2 className="pp-head__title">{home("emptyTitle")}</h2>
+              <p className="mt-2 max-w-md text-muted-foreground">{home("emptyBody")}</p>
+            </section>
+          )}
+
+          {spotlight ? (
+            <section className="pp-wrap pp-section" aria-labelledby="pp-spot">
+              <Link prefetch={false} href={`/boutique/${spotlight.slug}`} className="pp-spot">
+                <span className="pp-spot__copy">
+                  <span className="pp-pill">{t("shopSpotKicker")}</span>
+                  <span id="pp-spot" className="pp-spot__title" dir="auto">{t("shopSpotTitle", { shop: spotlight.name })}</span>
+                  <span className="pp-btn pp-btn--maroon">{t("shopSpotGo")}</span>
+                </span>
+                <span className="pp-spot__art" aria-hidden="true">
+                  {spotlight.previews.slice(0, 3).map((path, index) => (
+                    <span key={path} className="pp-sticker pp-spot__piece" style={{ "--i": index } as React.CSSProperties}>
+                      <CutPhoto src={productImageUrl(path)} alt="" sizes="220px" />
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </section>
+          ) : null}
+
+          {line.length >= 3 ? (
+            <section className="pp-line" aria-labelledby="pp-line-titre">
+              <div className="pp-wrap">
+                <div className="pp-line__top">
+                  <div className="pp-line__head">
+                    <h2 id="pp-line-titre" className="pp-head__title">{t("lineTitle")}</h2>
+                    <p className="pp-line__lead">{t("lineLead")}</p>
+                    <Link prefetch={false} href="/chine" className="pp-btn pp-btn--maroon">{t("lineGo")}</Link>
+                  </div>
+                  {fabric?.imagePath ? (
+                    <FabricCloth
+                      href={`/produit/${fabric.id}`}
+                      imageUrl={optimizedImage(productImageUrl(fabric.imagePath), 828)}
+                      title={fabric.title}
+                      price={formatPrice(fabric.priceMillimes, locale)}
+                    />
+                  ) : null}
+                </div>
+                <div className="pp-line__rope" aria-hidden="true" />
+                <ul className="pp-line__items">
+                  {line.map((item, index) => (
+                    <li key={item.id} style={{ "--i": index } as React.CSSProperties}>
+                      <Link prefetch={false} href={`/produit/${item.id}`} className="pp-line__item">
+                        <span className="pp-line__peg" aria-hidden="true" />
+                        <span className="pp-sticker pp-line__photo">
+                          <CutPhoto src={productImageUrl(item.imagePath!)} alt="" sizes="(min-width: 768px) 220px, 40vw" />
+                        </span>
+                        <span className="pp-line__name" dir="auto">{item.title}</span>
+                        <span className="pp-line__price">{formatPrice(item.priceMillimes, locale)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              {fabric?.imagePath ? (
-                <FabricCloth
-                  href={`/produit/${fabric.id}`}
-                  imageUrl={optimizedImage(productImageUrl(fabric.imagePath), 828)}
-                  title={fabric.title}
-                  price={formatPrice(fabric.priceMillimes, locale)}
-                />
+            </section>
+          ) : null}
+
+          {swatches.length ? <ColorOfDay title={t("colorTitle")} label={t("colorLabel")} swatches={swatches} /> : null}
+
+          {feed.shops.length ? (
+            <section className="pp-wrap pp-section" aria-labelledby="pp-shops">
+              <SectionHead id="pp-shops" title={t("shopsTitle")} href="/boutiques" link={t("shopsAll")} />
+              <ul className="pp-shops">
+                {feed.shops.slice(0, 4).map((shop, index) => (
+                  <li key={shop.id}>
+                    <Link prefetch={false} href={`/boutique/${shop.slug}`} className="pp-shop" data-tone={TONES[index % TONES.length]}>
+                      <span className="pp-shop__art" aria-hidden="true">
+                        {shop.previews.slice(0, 3).map((path, pieceIndex) => (
+                          <span key={path} className="pp-sticker pp-shop__piece" style={{ "--i": pieceIndex } as React.CSSProperties}>
+                            <CutPhoto src={productImageUrl(path)} alt="" sizes="160px" />
+                          </span>
+                        ))}
+                      </span>
+                      <span className="pp-shop__name" dir="auto">{shop.name}</span>
+                      <span className="pp-shop__meta">
+                        {localizedName({ name_fr: shop.city_fr, name_ar: shop.city_ar }, locale)} · {home("shopPieces", { count: shop.product_count })}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section className="pp-outfit" aria-labelledby="pp-outfit-titre">
+            <div className="pp-wrap pp-outfit__inner">
+              <div className="pp-outfit__copy">
+                <h2 id="pp-outfit-titre" className="pp-outfit__title">{t("outfitTitle")}</h2>
+                {cheapest ? <p className="pp-outfit__price">{t("outfitFrom", { price: formatPrice(cheapest.priceMillimes, locale) })}</p> : null}
+                <Link prefetch={false} href="/tenues/nouvelle" className="pp-btn pp-btn--maroon">{t("outfitGo")}</Link>
+                <nav className="pp-outfit__tools" aria-label={home("atelierLabel")}>
+                  <Link prefetch={false} href="/stylist" className="pp-chip pp-chip--light">{nav("aiStylist")}</Link>
+                  <Link prefetch={false} href="/chine" className="pp-chip pp-chip--light">{nav("chine")}</Link>
+                  <Link prefetch={false} href="/walk" className="pp-chip pp-chip--light">{nav("walk")}</Link>
+                  <Link prefetch={false} href="/lives" className="pp-chip pp-chip--light">{home("livesTitle")}</Link>
+                </nav>
+              </div>
+              {outfitPiece?.imagePath ? (
+                <Link prefetch={false} href={`/produit/${outfitPiece.id}`} className="pp-outfit__art" aria-label={outfitPiece.title}>
+                  <span className="pp-sticker pp-sticker--big pp-outfit__piece">
+                    <CutPhoto src={productImageUrl(outfitPiece.imagePath)} alt="" sizes="(min-width: 768px) 360px, 70vw" />
+                  </span>
+                </Link>
               ) : null}
             </div>
-            <div className="pp-line__rope" aria-hidden="true" />
-            <ul className="pp-line__items">
-              {line.map((item, index) => (
-                <li key={item.id} style={{ "--i": index } as React.CSSProperties}>
-                  <Link prefetch={false} href={`/produit/${item.id}`} className="pp-line__item">
-                    <span className="pp-line__peg" aria-hidden="true" />
-                    <span className="pp-sticker pp-line__photo">
-                      <Image src={productImageUrl(item.imagePath!)} alt="" fill sizes="(min-width: 768px) 220px, 40vw" className="object-cover" />
-                    </span>
-                    <span className="pp-line__name" dir="auto">{item.title}</span>
-                    <span className="pp-line__price">{formatPrice(item.priceMillimes, locale)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
+          </section>
 
-      {swatches.length ? <ColorOfDay title={t("colorTitle")} label={t("colorLabel")} swatches={swatches} /> : null}
-
-      {feed.shops.length ? (
-        <section className="pp-wrap pp-section" aria-labelledby="pp-shops">
-          <SectionHead id="pp-shops" title={t("shopsTitle")} href="/boutiques" link={t("shopsAll")} />
-          <ul className="pp-shops">
-            {feed.shops.slice(0, 4).map((shop, index) => (
-              <li key={shop.id}>
-                <Link prefetch={false} href={`/boutique/${shop.slug}`} className="pp-shop" data-tone={TONES[index % TONES.length]}>
-                  <span className="pp-shop__art" aria-hidden="true">
-                    {shop.previews.slice(0, 3).map((path, pieceIndex) => (
-                      <span key={path} className="pp-sticker pp-shop__piece" style={{ "--i": pieceIndex } as React.CSSProperties}>
-                        <Image src={productImageUrl(path)} alt="" fill sizes="160px" className="object-cover" />
+          {walk.items.length ? (
+            <section className="pp-wrap pp-section" aria-labelledby="pp-videos">
+              <SectionHead id="pp-videos" title={t("videosTitle")} href="/walk" link={t("videosAll")} />
+              <ul className="pp-videos rail-scroll">
+                {walk.items.slice(0, 8).map((item) => (
+                  <li key={item.id}>
+                    <Link prefetch={false} href={{ pathname: "/walk", query: { v: item.id } }} className="pp-video">
+                      <Image src={publicVideoUrl(item.thumbnailPath)} alt="" fill sizes="220px" className="object-cover" />
+                      <span className="pp-video__label">
+                        <span className="pp-video__title" dir="auto">{item.description?.split("\n")[0] || item.shop.name}</span>
+                        <span className="pp-video__shop" dir="auto">{item.shop.name}</span>
                       </span>
-                    ))}
-                  </span>
-                  <span className="pp-shop__name" dir="auto">{shop.name}</span>
-                  <span className="pp-shop__meta">
-                    {localizedName({ name_fr: shop.city_fr, name_ar: shop.city_ar }, locale)} · {home("shopPieces", { count: shop.product_count })}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="pp-outfit" aria-labelledby="pp-outfit-titre">
-        <div className="pp-wrap pp-outfit__inner">
-          <div className="pp-outfit__copy">
-            <h2 id="pp-outfit-titre" className="pp-outfit__title">{t("outfitTitle")}</h2>
-            {cheapest ? <p className="pp-outfit__price">{t("outfitFrom", { price: formatPrice(cheapest.priceMillimes, locale) })}</p> : null}
-            <Link prefetch={false} href="/tenues/nouvelle" className="pp-btn pp-btn--maroon">{t("outfitGo")}</Link>
-            <nav className="pp-outfit__tools" aria-label={home("atelierLabel")}>
-              <Link prefetch={false} href="/stylist" className="pp-chip pp-chip--light">{nav("aiStylist")}</Link>
-              <Link prefetch={false} href="/chine" className="pp-chip pp-chip--light">{nav("chine")}</Link>
-              <Link prefetch={false} href="/walk" className="pp-chip pp-chip--light">{nav("walk")}</Link>
-              <Link prefetch={false} href="/lives" className="pp-chip pp-chip--light">{home("livesTitle")}</Link>
-            </nav>
-          </div>
-          {outfitPiece?.imagePath ? (
-            <Link prefetch={false} href={`/produit/${outfitPiece.id}`} className="pp-outfit__art" aria-label={outfitPiece.title}>
-              <span className="pp-sticker pp-sticker--big pp-outfit__piece">
-                <Image src={productImageUrl(outfitPiece.imagePath)} alt="" fill sizes="(min-width: 768px) 360px, 70vw" className="object-cover" />
-              </span>
-            </Link>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
-        </div>
-      </section>
 
-      {walk.items.length ? (
-        <section className="pp-wrap pp-section" aria-labelledby="pp-videos">
-          <SectionHead id="pp-videos" title={t("videosTitle")} href="/walk" link={t("videosAll")} />
-          <ul className="pp-videos rail-scroll">
-            {walk.items.slice(0, 8).map((item) => (
-              <li key={item.id}>
-                <Link prefetch={false} href={{ pathname: "/walk", query: { v: item.id } }} className="pp-video">
-                  <Image src={publicVideoUrl(item.thumbnailPath)} alt="" fill sizes="220px" className="object-cover" />
-                  <span className="pp-video__label">
-                    <span className="pp-video__title" dir="auto">{item.description?.split("\n")[0] || item.shop.name}</span>
-                    <span className="pp-video__shop" dir="auto">{item.shop.name}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="pp-wrap pp-section" aria-labelledby="pp-sell">
-        <div className="pp-sell">
-          <div>
-            <h2 id="pp-sell" className="pp-sell__title">{t("sellTitle")}</h2>
-            <p className="pp-sell__lead">{t("sellLead")}</p>
-          </div>
-          <div className="pp-sell__actions">
-            <Link prefetch={false} href="/vendre" className="pp-btn pp-btn--maroon">{t("sellGo")}</Link>
-            <Link prefetch={false} href="/vide-dressing" className="pp-chip pp-chip--light">{nav("videDressing")}</Link>
-            <Link prefetch={false} href="/marketplace" className="pp-chip pp-chip--light">{nav("marketplace")}</Link>
-          </div>
-        </div>
-      </section>
-    </PopMotion>
+          <section className="pp-wrap pp-section" aria-labelledby="pp-sell">
+            <div className="pp-sell">
+              <div>
+                <h2 id="pp-sell" className="pp-sell__title">{t("sellTitle")}</h2>
+                <p className="pp-sell__lead">{t("sellLead")}</p>
+              </div>
+              <div className="pp-sell__actions">
+                <Link prefetch={false} href="/vendre" className="pp-btn pp-btn--maroon">{t("sellGo")}</Link>
+                <Link prefetch={false} href="/vide-dressing" className="pp-chip pp-chip--light">{nav("videDressing")}</Link>
+                <Link prefetch={false} href="/marketplace" className="pp-chip pp-chip--light">{nav("marketplace")}</Link>
+              </div>
+            </div>
+          </section>
+        </PopMotion>
+      </Suspense>
+    </DressingFavorites>
   );
 }

@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import type { CSSProperties } from "react";
+import { CutPhoto } from "@/components/piece/cut-photo";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { localizedName } from "@/lib/utils/format";
@@ -38,7 +38,7 @@ export function DressingCard({ item, index = 0, showSeller = true, className }: 
       <div className="vd-card__media">
         <Link href={`/annonce/${item.id}`} className="vd-card__link" aria-label={`${item.brand ? `${item.brand} · ` : ""}${item.title} · ${formatPrice(item.priceMillimes, locale)}`}>
           {item.imageUrl ? (
-            <Image src={item.imageUrl} alt="" fill sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw" className="vd-card__photo" />
+            <CutPhoto src={item.imageUrl} alt="" sizes="(min-width: 1024px) 22vw, (min-width: 640px) 33vw, 50vw" />
           ) : (
             <PhotoPlaceholder label={market("noPhoto")} />
           )}

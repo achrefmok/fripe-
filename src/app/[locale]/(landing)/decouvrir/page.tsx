@@ -1,3 +1,4 @@
+import { SHARE_IMAGE } from "@/components/seo/share-metadata";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SimpleLanding } from "@/features/landing/simple/simple-landing";
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/decouvri
     title: { absolute: t("metaTitle") },
     description: t("metaDescription"),
     alternates: { languages: { ar: "/decouvrir", fr: "/fr/decouvrir" } },
-    openGraph: { title: t("metaTitle"), description: t("metaDescription"), type: "website" },
+    openGraph: { siteName: "Friptex", title: t("metaTitle"), description: t("metaDescription"), type: "website", images: [SHARE_IMAGE] },
   };
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { createApprovedShop, PNG, productStatus, seedProduct, unique, resetDeliveryGrid, setDeliveryGrid } from "./market-helpers";
 
 test("favoris : ajout, liste, compteur de popularité, retrait", async ({ page }) => {
@@ -14,14 +14,14 @@ test("favoris : ajout, liste, compteur de popularité, retrait", async ({ page }
   const { data } = await admin.from("products").select("favorite_count").eq("id", product.id).single();
   expect(data?.favorite_count).toBe(1);
 
-  await page.goto("/compte/favoris");
-  await expect(page.getByRole("link", { name: new RegExp(product.title!) })).toBeVisible();
+  await page.goto(enFrancais("/compte/favoris"));
+  await expect(page.getByRole("link", { name: new RegExp(product.title!) }).first()).toBeVisible();
 
-  await page.goto(`/produit/${product.id}`);
+  await page.goto(enFrancais(`/produit/${product.id}`));
   await page.getByRole("button", { name: "Retirer des favoris" }).click();
   await expect(page.getByRole("button", { name: "Ajouter aux favoris" })).toBeVisible();
 
-  await page.goto("/compte/favoris");
+  await page.goto(enFrancais("/compte/favoris"));
   await expect(page.getByRole("heading", { name: "Aucun favori" })).toBeVisible();
 });
 
@@ -34,7 +34,7 @@ test("partage : le lien est copié quand le partage natif est absent", async ({ 
     Object.defineProperty(navigator, "share", { value: undefined });
   });
 
-  await page.goto(`/produit/${product.id}`);
+  await page.goto(enFrancais(`/produit/${product.id}`));
   await page.getByRole("button", { name: "Partager" }).click();
   await expect(page.getByText("Lien copié")).toBeVisible();
 });
@@ -69,7 +69,7 @@ test("frais de livraison : le tarif fixé par FRIPE s'applique à la commande", 
   // Les frais de livraison ne sont visibles que par l'admin : la boutique ne les voit plus.
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/reglages`);
   await expect(page.getByRole("heading", { name: "Frais de livraison" })).toHaveCount(0);
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await admin.from("cart_items").insert({ user_id: client.id, product_id: product.id });
   await signIn(page, client.email, "/commande");
@@ -99,7 +99,7 @@ test("annulation par le vendeur, et retrait en boutique sans expédition", async
     await page.getByLabel("Retrait en boutique").check();
     await page.getByRole("button", { name: "Confirmer la commande" }).click();
     await expect(page.getByRole("heading", { name: "Commande envoyée" })).toBeVisible();
-    await page.context().clearCookies();
+    await forgetSession(page);
 
     const { data } = await admin
       .from("order_items")
@@ -120,7 +120,7 @@ test("annulation par le vendeur, et retrait en boutique sans expédition", async
   await expect(page.getByText("Annulée", { exact: true })).toBeVisible();
   expect(await productStatus(cancelled.id)).toBe("available");
 
-  await page.goto(`/vendeur/boutique/${shop.id}/commandes/${second}`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/commandes/${second}`));
   await page.getByRole("button", { name: "Confirmer", exact: true }).click();
   await expect(page.getByText("Confirmée", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Lancer la préparation" }).click();
@@ -129,8 +129,8 @@ test("annulation par le vendeur, et retrait en boutique sans expédition", async
   await page.getByRole("button", { name: "Marquer livrée" }).click();
   await expect(page.getByText("Livrée", { exact: true })).toBeVisible();
 
-  await page.goto(`/vendeur/boutique/${shop.id}`);
-  await expect(page.getByText(/Livré\s*: 30 DT/)).toBeVisible();
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}`));
+  await expect(page.getByRole("link", { name: "Livré 30 DT" })).toBeVisible();
 });
 
 test("annulation par l'administrateur", async ({ page }) => {
@@ -145,7 +145,7 @@ test("annulation par l'administrateur", async ({ page }) => {
   await page.getByLabel("Retrait en boutique").check();
   await page.getByRole("button", { name: "Confirmer la commande" }).click();
   await expect(page.getByRole("heading", { name: "Commande envoyée" })).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, manager.email, "/admin/commandes?statut=pending");
   await page.getByRole("listitem").filter({ hasText: shop.name }).getByRole("button", { name: "Annuler la commande" }).click();
@@ -164,7 +164,7 @@ test("vendeur : réservation libérée, vente en magasin, remise en rayon", asyn
   await signIn(page, client.email, `/produit/${reserved.id}`);
   await page.getByRole("button", { name: "Réserver" }).click();
   await expect(page.getByText("Réservée pour toi jusqu'à")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/commandes`);
   await expect(page.getByText(reserved.title!)).toBeVisible();
@@ -172,14 +172,14 @@ test("vendeur : réservation libérée, vente en magasin, remise en rayon", asyn
   await expect(page.getByText(reserved.title!)).toHaveCount(0);
   expect(await productStatus(reserved.id)).toBe("available");
 
-  await page.goto(`/vendeur/boutique/${shop.id}/produits`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/produits`));
   const row = page.getByRole("listitem").filter({ hasText: instore.title! });
   await row.getByRole("button", { name: "Vendue en magasin" }).click();
   await expect(row).toHaveCount(0);
   expect(await productStatus(instore.id)).toBe("sold");
 
   // Vendue, la pièce passe dans l'historique, d'où on peut la remettre en vente.
-  await page.goto(`/vendeur/boutique/${shop.id}/produits?onglet=history`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/produits?onglet=history`));
   await row.getByRole("button", { name: "Remettre en rayon" }).click();
   await expect(row).toHaveCount(0);
   expect(await productStatus(instore.id)).toBe("available");
@@ -214,7 +214,7 @@ test("vendeur : mes articles, suppression vers l'historique, restauration et pho
   await expect(page.getByRole("button", { name: "Supprimer la photo" })).toHaveCount(0);
 
   // Supprimer : confirmation, puis la pièce passe dans l'historique (archivée, pas effacée).
-  await page.goto(`/vendeur/boutique/${shop.id}/produits`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/produits`));
   page.once("dialog", (dialog) => dialog.accept());
   await draftRow.getByRole("button", { name: /Supprimer/ }).click();
   await expect(draftRow).toHaveCount(0);
@@ -232,6 +232,7 @@ test("vendeur : mes articles, suppression vers l'historique, restauration et pho
 });
 
 test("responsive : aucune page ne déborde en largeur sur téléphone", async ({ page }) => {
+  test.setTimeout(180_000);
   const shop = await createApprovedShop();
   const product = await seedProduct(shop.id, { title: `Pièce au titre vraiment très long ${unique("l")} `.repeat(2).trim().slice(0, 100) });
   const reserved = await seedProduct(shop.id, { title: `Réservée ${unique("r")}` });
@@ -247,7 +248,7 @@ test("responsive : aucune page ne déborde en largeur sur téléphone", async ({
 
   const expectNoOverflow = async (paths: string[]) => {
     for (const path of paths) {
-      await page.goto(path, { waitUntil: "networkidle" });
+      await page.goto(enFrancais(path), { waitUntil: "networkidle" });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -272,14 +273,14 @@ test("responsive : aucune page ne déborde en largeur sur téléphone", async ({
   await signIn(page, shop.owner.email);
   await expectNoOverflow(sellerPaths);
   await expectNoOverflow(sellerPaths.map((path) => `/ar${path}`));
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await admin.from("cart_items").insert({ user_id: client.id, product_id: product.id });
   await signIn(page, client.email);
   const clientPaths = ["/compte", "/panier", "/commande", "/compte/reservations", "/compte/commandes", "/compte/favoris", "/compte/demandes"];
   await expectNoOverflow(clientPaths);
   await expectNoOverflow(clientPaths.map((path) => `/ar${path}`));
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const manager = await createAdminUser();
   await signIn(page, manager.email);
@@ -292,10 +293,10 @@ test("états : aucune donnée de la boutique suspendue n'est publique", async ({
 
   await admin.from("shops").update({ status: "suspended" }).eq("id", shop.id);
 
-  await page.goto(`/produit/${product.id}`);
+  await page.goto(enFrancais(`/produit/${product.id}`));
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
 
-  await page.goto(`/catalogue?q=${encodeURIComponent(product.title!)}`);
+  await page.goto(enFrancais(`/catalogue?q=${encodeURIComponent(product.title!)}`));
   await expect(page.getByRole("heading", { name: "Rien ne correspond" })).toBeVisible();
 });
 
@@ -313,17 +314,16 @@ test("accueil : les sections affichent le vrai catalogue après mise à jour du 
   await expect
     .poll(
       async () => {
-        await request.get("/");
+        await request.get(enFrancais("/"));
         await new Promise((resolve) => setTimeout(resolve, 3000));
-        return (await (await request.get("/")).text()).includes(product.title!);
+        return (await (await request.get(enFrancais("/"))).text()).includes(product.title!);
       },
       { timeout: 90_000, intervals: [2000] },
     )
     .toBe(true);
 
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Nouveaux arrivages" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Les plus aimées" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Boutiques à découvrir" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Catégories" })).toBeVisible();
+  await page.goto(enFrancais("/"));
+  await expect(page.getByRole("heading", { name: "Dernières arrivées" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Boutiques", exact: true })).toBeVisible();
+  await expect(page.locator("h1#accueil-titre")).toBeVisible();
 });

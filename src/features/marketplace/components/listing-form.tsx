@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { sectionAttributes } from "@/features/catalog/audience";
 import { CONDITIONS } from "@/features/catalog/constants";
 import { useRouter } from "@/i18n/navigation";
+import { focusFirstError } from "@/lib/utils/focus-first-error";
 import { createListing, updateListing } from "../actions";
 import type { CategoryAttribute } from "../queries";
 import type { ListingSection } from "../schemas";
@@ -57,6 +58,11 @@ export function ListingForm({
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (Object.keys(fields).length) focusFirstError(form.current);
+  }, [fields]);
   const label = (option: { nameFr: string; nameAr: string }) => (locale === "ar" ? option.nameAr : option.nameFr);
 
   const roots = categories.filter((category) => !category.parentId);
@@ -80,6 +86,7 @@ export function ListingForm({
 
   return (
     <form
+      ref={form}
       className="grid gap-5"
       noValidate
       onSubmit={(event) => {

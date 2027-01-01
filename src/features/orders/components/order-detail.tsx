@@ -12,9 +12,12 @@ type Order = NonNullable<Awaited<ReturnType<typeof getOrder>>>;
 export function OrderDetail({
   order,
   references,
+  as: Title = "h2",
 }: {
   order: Order;
   references?: Map<string, string>;
+  // Titre principal de la page quand la commande est affichée seule.
+  as?: "h1" | "h2";
 }) {
   const t = useTranslations("orders");
   const checkout = useTranslations("checkout");
@@ -24,7 +27,7 @@ export function OrderDetail({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-display text-2xl font-bold" dir="ltr">{group?.reference}</h2>
+        <Title className="font-display text-2xl font-bold" dir="ltr">{group?.reference}</Title>
         <OrderStatusTag status={order.status} />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">{formatDateTime(order.created_at, locale)}</p>

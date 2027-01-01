@@ -32,7 +32,7 @@ export default async function MyListingsPage() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-display text-4xl font-extrabold">{t("myTitle")}</h1>
-        <Link href="/vendre" className="inline-flex h-11 items-center gap-2 bg-primary px-4 font-semibold text-primary-foreground">
+        <Link href="/vendre" className="fx-btn">
           <Plus className="size-4" aria-hidden="true" />
           {t("publish")}
         </Link>
@@ -42,7 +42,7 @@ export default async function MyListingsPage() {
         <ul className="mt-6 divide-y border-y">
           {listings.map((listing) => (
             <li key={listing.id} className="flex gap-3 py-4">
-              <Link href={`/compte/annonces/${listing.id}`} className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden bg-secondary">
+              <Link href={`/compte/annonces/${listing.id}`} aria-hidden="true" tabIndex={-1} className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden bg-secondary">
                 {listing.imageUrl ? <Image src={listing.imageUrl} alt="" fill sizes="80px" className="object-cover" /> : null}
               </Link>
               <div className="grid min-w-0 flex-1 content-start gap-1.5">

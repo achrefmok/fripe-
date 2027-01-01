@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CrushDeck } from "@/features/dressing/components/crush-deck";
 import { DressingFavorites } from "@/features/dressing/components/favorites";
@@ -7,8 +8,8 @@ import { Link } from "@/i18n/navigation";
 export const revalidate = 600;
 
 export async function generateMetadata() {
-  const t = await getTranslations("dressing");
-  return { title: t("crushMode") };
+  const [t, meta] = await Promise.all([getTranslations("dressing"), getTranslations("meta.pages")]);
+  return shareMetadata({ title: t("crushMode"), description: meta("coupDeFoudre") });
 }
 
 // Le mode Coup de foudre : cinq pièces du jour, une à une, à garder ou à passer d'un geste.

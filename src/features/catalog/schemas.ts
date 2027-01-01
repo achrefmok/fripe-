@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { PIECE_COLORS } from "./colors";
 import { parsePriceToMillimes } from "@/lib/utils/price";
-import { audienceParam } from "./audience";
+import { audienceParam } from "./audience-param";
 import { CONDITIONS, SORTS } from "./constants";
 
 const optionalText = (max: number) =>
@@ -83,6 +84,12 @@ export const catalogFiltersSchema = z.object({
   etat: z.preprocess(firstValue, z.enum(CONDITIONS).optional().catch(undefined)),
   gouvernorat: text(40),
   pour: audienceParam,
+  // Friperies et particuliers dans une même liste ; ce filtre n'en garde qu'un des deux.
+  vendeur: z.preprocess(firstValue, z.enum(["pro", "particulier"]).optional().catch(undefined)),
+  // La penderie de l'accueil : voir colors.ts.
+  couleur: z.preprocess(firstValue, z.enum(PIECE_COLORS).optional().catch(undefined)),
+  // « À ma taille » : voir encodeFit dans features/fit/size.ts.
+  mataille: text(40),
   prixMin: text(10),
   prixMax: text(10),
   tri: z.preprocess(firstValue, z.enum(SORTS).catch("recent").default("recent")),

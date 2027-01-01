@@ -58,8 +58,8 @@
   --harissa: oklch(0.56 0.13 40);
   --harissa-ink: oklch(0.96 0.015 85);
   --thread: oklch(0.17 0.008 60);
-  --kraft: oklch(0.74 0.1 80);
-  --gold: oklch(0.74 0.1 80);
+  --kraft: oklch(0.875 0.155 121);
+  --gold: oklch(0.875 0.155 121);
   --goldink: oklch(0.5 0.09 72);
   --cream: oklch(0.94 0.02 82);
   --surface: oklch(0.995 0.004 85);
@@ -95,9 +95,9 @@
   --harissa: oklch(0.68 0.13 42);
   --harissa-ink: oklch(0.14 0.006 60);
   --thread: oklch(0.95 0.015 85);
-  --kraft: oklch(0.78 0.1 82);
-  --gold: oklch(0.78 0.1 82);
-  --goldink: oklch(0.8 0.1 82);
+  --kraft: oklch(0.875 0.155 121);
+  --gold: oklch(0.875 0.155 121);
+  --goldink: oklch(0.875 0.155 121);
   --cream: oklch(0.23 0.01 60);
   --surface: oklch(0.19 0.008 60);
   --glass: oklch(0.14 0.006 60 / 0.86);
@@ -149,7 +149,7 @@
   }
 
   ::selection {
-    background: oklch(0.78 0.1 82 / 0.4);
+    background: oklch(0.875 0.155 121 / 0.4);
     color: inherit;
   }
 
@@ -226,7 +226,7 @@
     height: 1.5rem;
     padding-inline: 0.65rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -458,7 +458,7 @@
     margin-inline: auto;
     overflow: hidden;
     border-radius: var(--radius-card);
-    background: var(--ink);
+    background: var(--night);
     color: oklch(0.97 0.012 85);
   }
 
@@ -1434,7 +1434,7 @@
     justify-content: center;
     gap: 3px;
     color: var(--muted-foreground);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.03em;
   }
@@ -1468,7 +1468,7 @@
 
   /* Le kicker : petite capitale espacée, en or, au-dessus des grands titres. */
   .luxe-kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -1655,7 +1655,7 @@
     position: absolute;
     inset: 0;
     z-index: 0;
-    background: radial-gradient(420px circle at var(--mx, 72%) var(--my, 30%), oklch(0.78 0.1 82 / 0.22), transparent 62%);
+    background: radial-gradient(420px circle at var(--mx, 72%) var(--my, 30%), oklch(0.875 0.155 121 / 0.22), transparent 62%);
     pointer-events: none;
   }
 
@@ -1689,7 +1689,7 @@
   }
 
   .lx-hero__kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
@@ -1705,7 +1705,7 @@
   }
 
   .lx-hero__title em {
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .lx-hero__lead {
@@ -1756,7 +1756,7 @@
   }
 
   .lx-tag--gold {
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .lx-tag--cream {
@@ -1798,7 +1798,7 @@
 
   .arch {
     --door-ease: cubic-bezier(0.65, 0, 0.25, 1);
-    --gold-line: oklch(0.78 0.1 82);
+    --gold-line: oklch(0.875 0.155 121);
     position: relative;
     width: min(100%, 360px);
     transform-style: preserve-3d;
@@ -1811,7 +1811,7 @@
     aspect-ratio: 360 / 470;
     border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px;
     background: oklch(0.3 0.035 55);
-    box-shadow: inset 0 0 0 1.5px oklch(0.78 0.1 82 / 0.7);
+    box-shadow: inset 0 0 0 1.5px oklch(0.875 0.155 121 / 0.7);
     transform-style: preserve-3d;
   }
 
@@ -1851,7 +1851,7 @@
     height: 4px;
     margin: 0 6px;
     border-radius: 2px;
-    background: linear-gradient(oklch(0.86 0.09 82), oklch(0.6 0.09 72));
+    background: var(--line);
   }
 
   .arch__rack {
@@ -1897,7 +1897,7 @@
 
   .arch__name {
     margin-top: -4px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.06em;
     white-space: nowrap;
@@ -1997,7 +1997,7 @@
 
   .arch__trim {
     position: absolute;
-    border: 1px solid oklch(0.78 0.1 82 / 0.7);
+    border: 1px solid oklch(0.875 0.155 121 / 0.7);
   }
 
   .arch__door--left .arch__trim {
@@ -2015,7 +2015,7 @@
     top: 34%;
     bottom: 26px;
     width: 4px;
-    background: radial-gradient(circle, oklch(0.78 0.1 82) 1.6px, transparent 2.2px) 0 0 / 4px 14px repeat-y;
+    background: radial-gradient(circle, oklch(0.875 0.155 121) 1.6px, transparent 2.2px) 0 0 / 4px 14px repeat-y;
   }
 
   .arch__door--left .arch__hinge {
@@ -2032,8 +2032,8 @@
     width: 9px;
     height: 9px;
     border-radius: 999px;
-    background: oklch(0.78 0.1 82);
-    box-shadow: 0 14px 0 -2px oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
+    box-shadow: 0 14px 0 -2px oklch(0.875 0.155 121);
   }
 
   .arch__door--left .arch__knob {
@@ -2061,7 +2061,7 @@
     width: 20px;
     height: 10px;
     border-radius: 0 0 4px 4px;
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   /* Le portant à chiner et la cabine d'essayage */
@@ -2101,7 +2101,7 @@
     border-radius: 999px;
     color: oklch(0.96 0.015 85);
     background: var(--harissa);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -2150,7 +2150,7 @@
     top: 8px;
     height: 4px;
     border-radius: 2px;
-    background: linear-gradient(oklch(0.86 0.09 82), oklch(0.6 0.09 72));
+    background: var(--line);
   }
 
   .lx-rack__hangers {
@@ -2270,7 +2270,7 @@
     height: 84px;
     padding: 2px;
     border-radius: 999px 999px 10px 10px;
-    background: linear-gradient(160deg, oklch(0.78 0.1 82), oklch(0.56 0.13 40));
+    background: linear-gradient(160deg, oklch(0.875 0.155 121), oklch(0.56 0.13 40));
   }
 
   .lx-story__frame {
@@ -2286,7 +2286,7 @@
   .lx-story__label {
     max-width: 74px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -2332,7 +2332,7 @@
     border-radius: 999px;
     color: oklch(0.96 0.015 85);
     background: var(--harissa);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     rotate: 8deg;
@@ -2359,11 +2359,11 @@
   .lx-round--gold {
     border: 0;
     color: oklch(0.17 0.008 60);
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .lx-round:focus-visible {
-    outline: 2px solid oklch(0.78 0.1 82);
+    outline: 2px solid oklch(0.875 0.155 121);
     outline-offset: 2px;
   }
 
@@ -2448,7 +2448,7 @@
     width: 6px;
     height: 3px;
     border-radius: 2px;
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
     opacity: 0.35;
     transition: all 0.5s;
   }
@@ -2587,11 +2587,11 @@
   }
 
   .lx-section__kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .lx-section__title {
@@ -2756,7 +2756,7 @@
   }
 
   .lx-band__kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -2919,7 +2919,7 @@
   }
 
   .lx-flip__key {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--muted-foreground);
@@ -2984,7 +2984,7 @@
     width: 72px !important;
     height: 72px !important;
     font-size: 26px !important;
-    box-shadow: 0 0 0 3px oklch(0.78 0.1 82);
+    box-shadow: 0 0 0 3px oklch(0.875 0.155 121);
   }
 
   /* Marketplace et Vide-Dressing : un bandeau arrondi dans la colonne. */
@@ -3005,11 +3005,11 @@
   }
 
   .section-band__kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .section-band__title {
@@ -3081,7 +3081,7 @@
   .lx-sell-rod {
     height: 3px;
     border-radius: 2px;
-    background: linear-gradient(90deg, oklch(0.56 0.13 40), oklch(0.86 0.09 82), oklch(0.6 0.09 72));
+    background: linear-gradient(90deg, oklch(0.56 0.13 40), oklch(0.875 0.155 121), oklch(0.6 0.09 72));
   }
 
   .lx-sell-list {
@@ -3140,7 +3140,7 @@
 
   .lx-sell--gold .lx-sell__tag {
     color: oklch(0.17 0.008 60);
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .lx-sell__eyelet {
@@ -3152,7 +3152,7 @@
     margin-left: -6px;
     border-radius: 999px;
     background: var(--background);
-    box-shadow: 0 0 0 2px oklch(0.78 0.1 82);
+    box-shadow: 0 0 0 2px oklch(0.875 0.155 121);
   }
 
   .lx-sell__name {
@@ -3188,7 +3188,7 @@
     height: 64px;
     border-radius: 999px;
     color: oklch(0.96 0.015 85);
-    background: linear-gradient(160deg, oklch(0.78 0.1 82), oklch(0.56 0.13 40));
+    background: linear-gradient(160deg, oklch(0.875 0.155 121), oklch(0.56 0.13 40));
     font-family: var(--font-title);
     font-size: 26px;
   }
@@ -3262,7 +3262,7 @@
     width: 1px;
     height: 60px;
     margin: 0 auto;
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .lx-authpanel__label {
@@ -3286,7 +3286,7 @@
     height: 8px;
     margin-left: -4px;
     border-radius: 999px;
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .lx-authpanel__title {
@@ -3297,7 +3297,7 @@
   }
 
   .lx-authpanel__title em {
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .lx-authform .field-line,
@@ -3407,7 +3407,7 @@
     border-radius: 999px;
     color: var(--foreground);
     background: var(--surface);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -3492,7 +3492,7 @@
     top: 22px;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(oklch(0.86 0.09 82), oklch(0.6 0.09 72));
+    background: var(--line);
     box-shadow: 0 2px 0 oklch(0.4 0.06 55 / 0.3);
   }
 
@@ -3670,7 +3670,7 @@
 /* Friptex Luxe : le défilé des nouveaux arrivages */
 @layer components {
   .lx-runway__title em {
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .lx-runway {
@@ -3700,7 +3700,7 @@
   }
 
   .lx-runway__kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
@@ -3761,7 +3761,7 @@
   font-family: var(--font-title);
   font-size: clamp(48px, 9vw, 110px);
   font-weight: 500;
-  color: oklch(0.78 0.1 82);
+  color: oklch(0.875 0.155 121);
   animation: lx-curtain-word 0.6s ease both;
 }
 
@@ -3865,7 +3865,7 @@
     justify-content: center;
     border-radius: 999px;
     color: oklch(0.17 0.008 60);
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .walk-slide__controls {
@@ -3909,7 +3909,7 @@
     width: 110px;
     height: 110px;
     margin: -55px 0 0 -55px;
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
     fill: currentColor;
     pointer-events: none;
     animation: walk-heart 0.8s ease-out forwards;
@@ -3921,11 +3921,11 @@
 
   .walk-kicker {
     margin: 0 0 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: oklch(0.78 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .walk-pill {
@@ -3970,7 +3970,7 @@
     display: block;
     height: 4px;
     border-radius: 2px;
-    background: linear-gradient(oklch(0.86 0.09 82), oklch(0.6 0.09 72));
+    background: var(--line);
   }
 
   .walk-rack__pieces {
@@ -4050,7 +4050,7 @@
   .walk-step--gold {
     border-color: transparent;
     color: oklch(0.17 0.008 60);
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .walk-step:disabled {
@@ -4063,7 +4063,7 @@
   .walk-step:focus-visible,
   .walk-piece__photo:focus-visible,
   .walk-slide__play:focus-visible {
-    outline: 2px solid oklch(0.78 0.1 82);
+    outline: 2px solid oklch(0.875 0.155 121);
     outline-offset: 2px;
   }
 
@@ -4101,11 +4101,11 @@
     }
 
     .walk-progress span[data-state="done"] {
-      background: oklch(0.78 0.1 82 / 0.55);
+      background: oklch(0.875 0.155 121 / 0.55);
     }
 
     .walk-progress span[data-state="active"] {
-      background: oklch(0.78 0.1 82);
+      background: oklch(0.875 0.155 121);
     }
 
     .walk-stage__body {
@@ -4125,7 +4125,7 @@
       inset: 6px;
       border-radius: 999px 999px 22px 22px;
       background: oklch(0.2 0.01 55);
-      box-shadow: 0 0 0 2px oklch(0.78 0.1 82);
+      box-shadow: 0 0 0 2px oklch(0.875 0.155 121);
     }
 
     .walk-slide__video {
@@ -4234,7 +4234,7 @@
     display: block;
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(oklch(0.86 0.09 82), oklch(0.6 0.09 72));
+    background: var(--line);
   }
 
   .lx-cabrail__row {
@@ -4325,7 +4325,7 @@
   .lx-cabbtn--gold:hover {
     border-color: transparent;
     color: oklch(0.17 0.008 60);
-    background: oklch(0.78 0.1 82);
+    background: oklch(0.875 0.155 121);
     font-weight: 600;
   }
 
@@ -4494,7 +4494,7 @@
   }
 
   .lx-footer__title {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -4638,7 +4638,7 @@
   }
 
   .lx-rackswipe__hanger[data-current] .lx-rackswipe__photo {
-    box-shadow: 0 34px 56px -28px oklch(0.17 0.008 60 / 0.7), 0 0 0 1px oklch(0.74 0.1 80 / 0.5);
+    box-shadow: 0 34px 56px -28px oklch(0.17 0.008 60 / 0.7), 0 0 0 1px oklch(0.875 0.155 121 / 0.5);
   }
 
   .lx-rackswipe__tag {
@@ -4881,7 +4881,7 @@
   }
 
   .lx-mirror__kicker {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -4901,7 +4901,7 @@
   :root {
     --vd: oklch(0.36 0.09 22);
     --vd-ink: oklch(0.96 0.015 85);
-    --vd-gold: oklch(0.84 0.1 82);
+    --vd-gold: oklch(0.875 0.155 121);
     --vd-gold-ink: oklch(0.2 0.03 20);
     --vd-paper: oklch(0.95 0.02 85);
     --vd-paper-ink: oklch(0.2 0.02 40);
@@ -5002,7 +5002,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(38% 52% at var(--mx) var(--my), oklch(0.86 0.09 82 / 0.16), transparent 70%);
+    background: radial-gradient(38% 52% at var(--mx) var(--my), oklch(0.875 0.155 121 / 0.16), transparent 70%);
     pointer-events: none;
   }
 
@@ -5017,7 +5017,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -5100,12 +5100,12 @@
   }
 
   .vd-hero__ghost {
-    border: 1px solid oklch(0.84 0.1 82 / 0.7);
+    border: 1px solid oklch(0.875 0.155 121 / 0.7);
     color: inherit;
   }
 
   .vd-hero__ghost:hover {
-    background: oklch(0.84 0.1 82 / 0.14);
+    background: oklch(0.875 0.155 121 / 0.14);
   }
 
   .vd-hero__cta:active,
@@ -5165,7 +5165,7 @@
     flex-direction: column;
     overflow: hidden;
     padding: 14px 10px 0;
-    border: 1px solid oklch(0.84 0.1 82 / 0.28);
+    border: 1px solid oklch(0.875 0.155 121 / 0.28);
     border-radius: 8px;
     background:
       linear-gradient(oklch(0 0 0 / 0.25), transparent 30%),
@@ -5185,7 +5185,7 @@
   }
 
   :lang(ar) .vd-wardrobe__sign {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0;
   }
 
@@ -5201,7 +5201,7 @@
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(55% 45% at 50% 22%, oklch(0.86 0.09 82 / 0.3), transparent 70%),
+      radial-gradient(55% 45% at 50% 22%, oklch(0.875 0.155 121 / 0.3), transparent 70%),
       linear-gradient(90deg, transparent 46%, oklch(0.96 0.03 85 / 0.16) 50%, transparent 54%);
     opacity: 0;
     pointer-events: none;
@@ -5249,7 +5249,7 @@
     aspect-ratio: 3 / 4.6;
     margin-top: -2px;
     overflow: hidden;
-    border: 1px solid oklch(0.84 0.1 82 / 0.3);
+    border: 1px solid oklch(0.875 0.155 121 / 0.3);
     border-radius: 7px;
     background: oklch(0.3 0.05 30);
     box-shadow: 0 16px 24px -14px oklch(0 0 0 / 0.9);
@@ -5262,7 +5262,7 @@
     border-radius: 999px;
     color: var(--vd-paper-ink);
     background: var(--vd-paper);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -5273,7 +5273,7 @@
     bottom: -1px;
     width: 50%;
     padding: 0;
-    border: 1px solid oklch(0.84 0.1 82 / 0.26);
+    border: 1px solid oklch(0.875 0.155 121 / 0.26);
     background:
       linear-gradient(100deg, oklch(1 0 0 / 0.07), transparent 40%),
       linear-gradient(160deg, oklch(0.42 0.1 22), oklch(0.32 0.08 20));
@@ -5295,17 +5295,17 @@
   }
 
   .vd-wardrobe[data-open] .vd-wardrobe__door--left {
-    transform: rotateY(-112deg);
+    transform: rotateY(-111deg);
   }
 
   .vd-wardrobe[data-open] .vd-wardrobe__door--right {
-    transform: rotateY(112deg);
+    transform: rotateY(111deg);
   }
 
   .vd-wardrobe__panel {
     position: absolute;
     inset: 9% 14%;
-    border: 1px solid oklch(0.84 0.1 82 / 0.28);
+    border: 1px solid oklch(0.875 0.155 121 / 0.28);
     border-radius: 5px;
     box-shadow: inset 0 0 0 5px oklch(0 0 0 / 0.08);
   }
@@ -5422,7 +5422,7 @@
 
   .vd-chip__count {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     opacity: 0.65;
   }
@@ -5503,7 +5503,7 @@
   }
 
   .vd-explore__row dt {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -5555,7 +5555,7 @@
   .vd-story[data-new] .vd-story__ring::before {
     position: absolute;
     inset: -20%;
-    background: conic-gradient(oklch(0.9 0.08 85), oklch(0.62 0.09 72), oklch(0.84 0.1 82), oklch(0.55 0.08 60), oklch(0.9 0.08 85));
+    background: conic-gradient(oklch(0.9 0.08 85), oklch(0.62 0.09 72), oklch(0.875 0.155 121), oklch(0.55 0.08 60), oklch(0.9 0.08 85));
     animation: vd-spin 5s linear infinite;
     content: "";
   }
@@ -5588,7 +5588,7 @@
     max-width: 100%;
     margin-top: -6px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--muted-foreground);
@@ -5611,7 +5611,7 @@
   }
 
   .vd-story--yours .vd-story__meta {
-    color: oklch(0.6 0.13 30);
+    color: var(--goldink);
   }
 
   /* Chiner par envie */
@@ -5651,7 +5651,7 @@
   }
 
   .vd-mood__kicker {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -5831,7 +5831,7 @@
   }
 
   .vd-placeholder__label {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.26em;
     text-transform: uppercase;
   }
@@ -5853,7 +5853,7 @@
     align-items: center;
     padding: 0 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     pointer-events: none;
   }
@@ -5898,9 +5898,50 @@
   .vd-heart__ring {
     position: absolute;
     inset: 4px;
-    border: 2px solid oklch(0.74 0.1 80);
+    border: 2px solid oklch(0.875 0.155 121);
     border-radius: 999px;
+    opacity: 0;
     pointer-events: none;
+    animation: vd-heart-ring 0.55s ease-out;
+  }
+
+  .vd-heart__icon {
+    display: grid;
+    place-items: center;
+    animation: vd-heart-pop 0.4s ease-out;
+  }
+
+  @keyframes vd-heart-pop {
+    0% {
+      transform: scale(0.6);
+    }
+    45% {
+      transform: scale(1.18);
+    }
+    75% {
+      transform: scale(0.95);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes vd-heart-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vd-heart__icon,
+    .vd-heart__ring {
+      animation: none;
+    }
   }
 
   .vd-card__body {
@@ -5923,7 +5964,7 @@
   .vd-card__brand {
     min-width: 0;
     overflow: hidden;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.16em;
     text-overflow: ellipsis;
@@ -5946,7 +5987,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted-foreground);
   }
 
@@ -6035,7 +6076,7 @@
     width: clamp(84px, 11vw, 138px);
     height: clamp(84px, 11vw, 138px);
     font-size: clamp(32px, 4.4vw, 56px);
-    box-shadow: 0 0 0 6px oklch(0.84 0.1 82 / 0.16);
+    box-shadow: 0 0 0 6px oklch(0.875 0.155 121 / 0.16);
   }
 
   .vd-empty {
@@ -6262,7 +6303,7 @@
     border-color: var(--gold);
     box-shadow:
       0 0 0 1px var(--gold),
-      0 28px 44px -26px oklch(0.74 0.1 80 / 0.55);
+      0 28px 44px -26px oklch(0.875 0.155 121 / 0.55);
     translate: 0 -8px;
   }
 
@@ -6311,7 +6352,7 @@
     border-radius: 999px;
     color: var(--vd-paper-ink);
     background: oklch(0.97 0.012 85 / 0.94);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
   }
 
@@ -6407,7 +6448,7 @@
   }
 
   .vd-lot__kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.22em;
     text-transform: uppercase;
@@ -6763,7 +6804,6 @@
     font-size: clamp(22px, 6vw, 34px);
     font-weight: 400;
     line-height: 1.05;
-    white-space: nowrap;
   }
 
   .vd-crush__heading em {
@@ -6784,7 +6824,7 @@
     gap: 6px;
     padding: 0 14px;
     border-radius: 999px;
-    color: var(--vd-gold);
+    color: var(--fx-lime);
     background: var(--vd);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -6891,7 +6931,7 @@
 
   .vd-crush__stamp--like {
     left: 18px;
-    color: var(--vd-gold);
+    color: var(--fx-lime);
     rotate: -14deg;
   }
 
@@ -6976,9 +7016,9 @@
   .vd-crush__btn--like {
     width: 76px;
     height: 76px;
-    color: var(--vd);
-    background: var(--vd-gold);
-    box-shadow: 0 18px 40px -16px oklch(0.84 0.1 82 / 0.7);
+    color: var(--fx-ink);
+    background: var(--fx-lime);
+    box-shadow: 0 18px 40px -16px oklch(0.875 0.155 121 / 0.7);
   }
 
   /* Petits écrans (iPhone SE) : tout tient au-dessus de la barre du bas. */
@@ -7196,7 +7236,7 @@
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .vd-pieces[data-view="grid"] .vd-card:hover,
     .vd-rail .vd-card:hover {
-      border-color: oklch(0.74 0.1 80 / 0.5);
+      border-color: oklch(0.875 0.155 121 / 0.5);
       box-shadow: 0 30px 46px -30px oklch(0.17 0.008 60 / 0.6);
       transform: translateY(-6px);
     }
@@ -7245,7 +7285,7 @@
     }
 
     .vd-wardrobe__door:hover .vd-wardrobe__knob {
-      box-shadow: 0 0 14px oklch(0.84 0.1 82 / 0.8);
+      box-shadow: 0 0 14px oklch(0.875 0.155 121 / 0.8);
     }
   }
 
@@ -7522,7 +7562,7 @@
     min-height: 4.25rem;
     padding: 0.5rem 0.2rem;
     border-radius: 18px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;
   }
@@ -7539,7 +7579,7 @@
     border-radius: 999px;
     color: var(--harissa-ink);
     background: var(--harissa);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -7973,11 +8013,11 @@
    le fil), un studio clair et lisible pour la boutique. */
 @layer components {
   .live-kicker {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: oklch(0.82 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   :lang(ar) .live-kicker {
@@ -7995,7 +8035,7 @@
     border-radius: 999px;
     color: oklch(0.98 0.01 85);
     background: oklch(0.55 0.2 27);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -8073,7 +8113,7 @@
   }
 
   .lives-hero__title em {
-    color: oklch(0.82 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .lives-hero__lead {
@@ -8189,7 +8229,7 @@
     border-radius: 26px;
     color: oklch(0.96 0.015 85);
     background: oklch(0.2 0.012 55);
-    box-shadow: 0 0 0 2px oklch(0.78 0.1 82 / 0.7);
+    box-shadow: 0 0 0 2px oklch(0.875 0.155 121 / 0.7);
   }
 
   .live-room__cover {
@@ -8261,7 +8301,7 @@
     padding: 0 20px;
     border-radius: 999px;
     color: oklch(0.17 0.008 60);
-    background: oklch(0.82 0.1 82);
+    background: oklch(0.875 0.155 121);
     font-size: 14px;
     font-weight: 600;
     translate: -50% -50%;
@@ -8307,7 +8347,7 @@
   }
 
   .live-piece__flag {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -8315,7 +8355,7 @@
   }
 
   :lang(ar) .live-piece__flag {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0;
   }
 
@@ -8361,12 +8401,12 @@
 
   .live-chat__name {
     font-weight: 600;
-    color: oklch(0.82 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   .live-chat__flag {
     margin-inline-start: 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-style: italic;
   }
 
@@ -8398,7 +8438,7 @@
   }
 
   .live-chat__form:focus-within {
-    border-color: oklch(0.82 0.1 82);
+    border-color: oklch(0.875 0.155 121);
   }
 
   .live-chat__input {
@@ -8422,7 +8462,7 @@
     place-items: center;
     border-radius: 999px;
     color: oklch(0.17 0.008 60);
-    background: oklch(0.82 0.1 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .live-chat__send:disabled {
@@ -8464,7 +8504,7 @@
   }
 
   .live-piece.is-pinned {
-    border-color: oklch(0.74 0.1 80);
+    border-color: oklch(0.875 0.155 121);
   }
 
   .live-piece__main {
@@ -8479,7 +8519,7 @@
 
   .live-room__side .live-piece__flag,
   .studio__panel--night .live-piece__flag {
-    color: oklch(0.82 0.1 82);
+    color: oklch(0.875 0.155 121);
   }
 
   /* La feuille de détail d'une pièce */
@@ -8607,8 +8647,8 @@
     padding: 2px 8px;
     border-radius: 999px;
     color: oklch(0.2 0.03 20);
-    background: oklch(0.86 0.09 82);
-    font-size: 10px;
+    background: oklch(0.875 0.155 121);
+    font-size: 12px;
     font-weight: 600;
   }
 
@@ -8815,7 +8855,7 @@
   .studio__pin[aria-pressed="true"] {
     border-color: transparent;
     color: oklch(0.2 0.03 20);
-    background: oklch(0.86 0.09 82);
+    background: oklch(0.875 0.155 121);
   }
 
   .studio__edit {
@@ -8854,7 +8894,7 @@
   .studio__cta:focus-visible,
   .studio__pin:focus-visible,
   .studio__edit > summary:focus-visible {
-    outline: 2px solid oklch(0.74 0.1 80);
+    outline: 2px solid oklch(0.875 0.155 121);
     outline-offset: 2px;
   }
 
@@ -9008,11 +9048,11 @@
   }
 
   .lx-mirror__piece.is-active .lx-garment[data-state="cut"] img {
-    filter: drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 5px oklch(0.78 0.11 82 / 0.55)) drop-shadow(0 14px 14px oklch(0.17 0.008 60 / 0.3));
+    filter: drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 5px oklch(0.875 0.155 121 / 0.55)) drop-shadow(0 14px 14px oklch(0.17 0.008 60 / 0.3));
   }
 
   .lx-mirror__piece.is-active .lx-garment[data-state="plain"] {
-    filter: drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 5px oklch(0.78 0.11 82 / 0.55)) drop-shadow(0 12px 12px oklch(0.17 0.008 60 / 0.3));
+    filter: drop-shadow(0 0 1px var(--gold)) drop-shadow(0 0 5px oklch(0.875 0.155 121 / 0.55)) drop-shadow(0 12px 12px oklch(0.17 0.008 60 / 0.3));
   }
 
   .lx-mirror__piece:focus-visible {
@@ -9339,7 +9379,7 @@
     border-radius: 22px;
     background: transparent;
     color: var(--muted-foreground);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 500;
   }
 
@@ -9505,7 +9545,7 @@
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
   }
 

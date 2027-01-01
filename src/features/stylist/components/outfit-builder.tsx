@@ -1,34 +1,31 @@
 "use client";
 
-import { Check, Dices, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { type CSSProperties, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { CutPhoto } from "@/components/piece/cut-photo";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { FitDialog } from "@/features/fit/components/fit-chip";
+import { FitLine } from "@/features/fit/components/fit-line";
+import { suitsFit } from "@/features/fit/size";
+import { useFit } from "@/features/fit/use-fit";
 import { addItemsToCart, saveOutfit, searchSlotItems, suggestCheaperOutfit } from "@/features/stylist/actions";
 import { GENDERS, outfitTotal, SLOTS, type Slot, type StyleItem, wearPiece } from "@/features/stylist/engine";
-import { useRouter } from "@/i18n/navigation";
+import { refreshBadges } from "@/hooks/use-badges";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { formatPrice, parsePriceToMillimes } from "@/lib/utils/price";
 import { productImageUrl } from "@/lib/utils/storage";
 import { setMannequinChoice, useMannequinChoice } from "../tryon/mannequin-choice";
 import { TryOnButton } from "../tryon/tryon-button";
 import { FittingBooth } from "./fitting-booth";
+import { FAMILY_OF_SLOT } from "./worn";
 
 // Le curseur du budget, en dinars : de quoi couvrir une tenue de friperie, du petit au grand budget.
 const RANGE_MIN = 30;
 const RANGE_MAX = 300;
-
-function HangerHook() {
-  return (
-    <svg viewBox="0 0 100 40" className="lx-hook lx-cabrail__hook" aria-hidden="true">
-      <path d="M50 3c4 0 6 4 3 7-2 1-3 2-3 5" />
-      <path d="M50 15 8 36h84z" />
-    </svg>
-  );
-}
 
 export function OutfitBuilder({
   signedIn,
@@ -49,6 +46,7 @@ export function OutfitBuilder({
   initialPublic?: boolean;
 }) {
   const t = useTranslations("outfits");
+  const fitText = useTranslations("fit");
   const errors = useTranslations("errors");
   const locale = useLocale();
   const router = useRouter();
@@ -65,6 +63,8 @@ export function OutfitBuilder({
   const [pending, startTransition] = useTransition();
   // Pour qui : le même choix que le mannequin de la cabine. Les pièces mixtes ou sans précision restent visibles.
   const { gender } = useMannequinChoice();
+  const { profile, sizes, labels, known } = useFit();
+  const [fitOpen, setFitOpen] = useState(false);
   // Seule la dernière recherche compte : une réponse plus ancienne n'écrase jamais la nouvelle.
   const request = useRef(0);
 
@@ -72,8 +72,11 @@ export function OutfitBuilder({
   const total = outfitTotal(selected);
   const budgetMillimes = budget ? parsePriceToMillimes(budget) : null;
   const overBudget = budgetMillimes !== null && total > budgetMillimes;
-  const ratio = budgetMillimes ? Math.min(1, total / budgetMillimes) : 0;
   const rangeValue = Math.min(RANGE_MAX, Math.max(RANGE_MIN, budgetMillimes ? Math.round(budgetMillimes / 1000) : RANGE_MIN));
+
+  const fits = (item: StyleItem) => known && suitsFit({ size: item.size, family: FAMILY_OF_SLOT[item.slot], gender: item.gender }, labels, profile.gender);
+  // Ce qui va à la personne passe devant ; le reste garde son ordre.
+  const ordered = known && rail ? [...rail].sort((a, b) => Number(fits(b)) - Number(fits(a))) : rail;
 
   async function loadRail(target: Slot, term: string, forWhom = gender) {
     const id = ++request.current;
@@ -169,7 +172,10 @@ export function OutfitBuilder({
 
     startTransition(async () => {
       const result = await addItemsToCart(selected.map((item) => item.id));
-      if (result.ok) toast.success(t("addedToCart"));
+      if (result.ok) {
+        toast.success(t("addedToCart"));
+        refreshBadges();
+      }
       else setError(result.error);
     });
   }
@@ -201,44 +207,35 @@ export function OutfitBuilder({
   }
 
   return (
-    <div className="flex flex-wrap items-start gap-[30px]">
-      <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5">
-        <div role="radiogroup" aria-label={t("forWhom")} className="lx-cabfor">
-          <span className="lx-cabfor__label" aria-hidden="true">{t("forWhom")}</span>
-          {[null, ...GENDERS].map((value) => (
-            <button
-              key={value ?? "all"}
-              type="button"
-              role="radio"
-              aria-checked={gender === value}
-              className={cn("lx-cabchip", gender === value && "is-active")}
-              onClick={() => {
-                setMannequinChoice({ gender: value });
-                void loadRail(slot, search, value);
-              }}
-            >
-              {t(`forWhomOptions.${value ?? "all"}`)}
-            </button>
-          ))}
+    <div className="fx-cabin">
+      <FittingBooth pieces={pieces} activeSlot={slot} onSelect={choose} onRemove={remove} height={profile.height}>
+        <button type="button" className="fx-btn fx-btn--big fx-btn--line flex-[1_1_120px]" onClick={randomLook} disabled={pending}>
+          {t("random")}
+        </button>
+        {tryOn ? <TryOnButton pieces={pieces} className="fx-btn fx-btn--line flex-[1_1_100%]" /> : null}
+      </FittingBooth>
+
+      <div className="flex flex-col gap-5 px-[18px] md:ps-0">
+        <div className="flex items-center justify-between gap-3 text-[17px]">
+          <p className="font-bold">{known ? fitText("summary", { top: sizes.top, bottom: sizes.bottom }) : t("sizeRow")}</p>
+          <button type="button" className="fx-chip" onClick={() => setFitOpen(true)}>{fitText(known ? "change" : "give")}</button>
+          <FitDialog open={fitOpen} onOpenChange={setFitOpen} />
         </div>
 
-        <div role="group" aria-label={t("lookLabel")} className="flex flex-wrap gap-2">
-          {SLOTS.map((key) => {
-            const label = t(`slots.${key}`);
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={slot === key}
-                aria-label={`${pieces[key] ? t("replace") : t("choose")} ${label}`}
-                onClick={() => choose(key)}
-                className={cn("lx-cabchip", slot === key && "is-active")}
-              >
-                {pieces[key] ? <Check className="size-3.5" aria-hidden="true" /> : null}
-                {label}
-              </button>
-            );
-          })}
+        <div role="group" aria-label={t("lookLabel")} className="fx-chips fx-chips--wrap">
+          {SLOTS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={slot === key}
+              aria-label={`${pieces[key] ? t("replace") : t("choose")} ${t(`slots.${key}`)}`}
+              onClick={() => choose(key)}
+              className="fx-chip"
+            >
+              {pieces[key] ? <Check className="size-4" aria-hidden="true" /> : null}
+              {t(`slots.${key}`)}
+            </button>
+          ))}
         </div>
 
         <form
@@ -249,55 +246,97 @@ export function OutfitBuilder({
             void loadRail(slot, search);
           }}
         >
-          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <Search className="size-4 shrink-0" aria-hidden="true" />
           <input
             type="search"
             aria-label={t("search")}
             placeholder={t("search")}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            className="min-w-0 flex-1 bg-transparent outline-none"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
           <button type="submit" className="lx-cabsearch__go" disabled={railLoading}>{t("searchSubmit")}</button>
         </form>
 
-        <div className="lx-cabrail" aria-busy={railLoading}>
-          <span className="lx-cabrail__rod" aria-hidden="true" />
-          {rail?.length ? (
-            <ul className="lx-cabrail__row rail-scroll" aria-label={t("railLabel", { slot: t(`slots.${slot}`) })}>
-              {rail.map((item) => {
+        <div role="radiogroup" aria-label={t("forWhom")} className="flex flex-wrap items-center gap-2">
+          {[null, ...GENDERS].map((value) => (
+            <button
+              key={value ?? "all"}
+              type="button"
+              role="radio"
+              aria-checked={gender === value}
+              className="fx-chip"
+              onClick={() => {
+                setMannequinChoice({ gender: value });
+                void loadRail(slot, search, value);
+              }}
+            >
+              {t(`forWhomOptions.${value ?? "all"}`)}
+            </button>
+          ))}
+        </div>
+
+        <div aria-busy={railLoading} className="-mx-[18px] md:mx-0">
+          {ordered?.length ? (
+            <ul className="fx-picks rail-scroll" aria-label={t("railLabel", { slot: t(`slots.${slot}`) })}>
+              {ordered.map((item) => {
                 const chosen = pieces[slot]?.id === item.id;
+                const price = formatPrice(item.priceMillimes, locale);
+                const note = fits(item) ? fitText("yours") : item.size ? fitText("size", { size: item.size }) : null;
                 return (
                   <li key={item.id}>
                     <button
                       type="button"
-                      className="lx-cabrail__piece"
-                      data-chosen={chosen ? "" : undefined}
+                      className="fx-pick"
                       aria-pressed={chosen}
-                      aria-label={`${item.title} ${formatPrice(item.priceMillimes, locale)}`}
                       onClick={() => pick(item)}
                     >
-                      <HangerHook />
-                      <span className="lx-cabrail__photo">
-                        {item.imagePath ? <Image src={productImageUrl(item.imagePath)} alt="" fill sizes="6rem" className="object-cover" /> : null}
+                      <span className="fx-pick__photo">
+                        {item.imagePath ? <CutPhoto src={productImageUrl(item.imagePath)} alt="" sizes="14rem" /> : null}
                       </span>
-                      <span className="mt-1.5 text-xs font-semibold tabular-nums">{formatPrice(item.priceMillimes, locale)}</span>
+                      <span className="sr-only">{item.title}, </span>
+                      <span className="font-bold tabular-nums">{price}</span>{" "}
+                      {note ? <span>{note}</span> : null}
                     </button>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="px-1 pb-4 pt-6 text-sm text-muted-foreground">{railLoading ? t("loading") : t("noPieces")}</p>
+            <p className="px-[18px] py-6 md:px-0">{railLoading ? t("loading") : t("noPieces")}</p>
           )}
         </div>
 
-        <div className="lx-cabbudget">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="luxe-kicker">{t("budgetKicker")}</span>
-            <span className="font-display text-[28px] leading-none">{budgetMillimes ? formatPrice(budgetMillimes, locale) : t("noBudget")}</span>
+        <section aria-label={t("worn")}>
+          {selected.length ? (
+            <ul className="fx-rows">
+              {selected.map((item) => (
+                <li key={item.slot} className="gap-3">
+                  <span className="min-w-0 flex-1">
+                    <Link href={`/produit/${item.id}`} className="block truncate text-[17px] font-bold" dir="auto">{item.title}</Link>
+                    <span className="block text-[15px]">
+                      {t(`slots.${item.slot}`)}
+                      <FitLine size={item.size} family={FAMILY_OF_SLOT[item.slot]} gender={item.gender ?? null} detail={null} />
+                    </span>
+                  </span>
+                  <span className="font-bold tabular-nums">{formatPrice(item.priceMillimes, locale)}</span>
+                  <button type="button" className="fx-link" aria-label={`${t("remove")} ${t(`slots.${item.slot}`)}`} onClick={() => remove(item.slot)}>
+                    {t("remove")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("nothingWorn")}</p>
+          )}
+        </section>
+
+        <div className="grid gap-3">
+          <div className="flex items-baseline justify-between gap-3 text-[17px] font-semibold">
+            <span>{t("budgetKicker")}</span>
+            <span className="tabular-nums">{budgetMillimes ? formatPrice(budgetMillimes, locale) : t("noBudget")}</span>
           </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-end gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_7rem] items-end gap-4">
             <input
               type="range"
               min={RANGE_MIN}
@@ -306,70 +345,48 @@ export function OutfitBuilder({
               value={rangeValue}
               aria-label={t("budgetRange")}
               onChange={(event) => setBudget(event.target.value)}
-              className="h-9 w-full accent-[var(--harissa)]"
+              className="fx-range mb-2"
+              style={{ "--p": (rangeValue - RANGE_MIN) / (RANGE_MAX - RANGE_MIN) } as CSSProperties}
             />
             <Field id="outfit-budget" label={t("budget")} error={fields.budget}>
               <Input id="outfit-budget" inputMode="decimal" value={budget} onChange={(event) => setBudget(event.target.value)} />
             </Field>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-cream" aria-hidden="true">
-            <div
-              className="h-full rounded-full transition-[width,background-color] duration-500"
-              style={{ width: `${Math.round(ratio * 100)}%`, background: overBudget ? "var(--destructive)" : "var(--gold)" }}
-            />
-          </div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2.5 text-sm">
-            <span>
-              {t("lookTotal")}{" "}
-              <strong data-testid="outfit-total" className={cn("font-display text-xl font-medium", overBudget && "text-destructive")}>
-                {formatPrice(total, locale)}
-              </strong>
-            </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p>
+            <span className="sr-only">{t("lookTotal")}{" "}</span>
+            <strong data-testid="outfit-total" className={cn("fx-display block text-[34px] leading-tight", overBudget && "text-destructive")}>
+              {formatPrice(total, locale)}
+            </strong>
             {overBudget ? (
               <span role="alert" className="font-semibold text-destructive">{t("overBudget")}</span>
-            ) : budgetMillimes && selected.length ? (
-              <span className="font-semibold text-goldink">{t("withinBudget")}</span>
-            ) : null}
-          </div>
+            ) : (
+              <span>{budgetMillimes && selected.length ? t("inBudget") : t("pieces", { count: selected.length })}</span>
+            )}
+          </p>
+          <button type="button" className="fx-btn fx-btn--big" onClick={addLookToCart} disabled={pending || !selected.length}>
+            {t("takeAll")}
+          </button>
         </div>
-      </div>
+        <button type="button" className="fx-link justify-self-start self-start" disabled={pending || !selected.length} onClick={findCheaper}>
+          {t("cheaper")}
+        </button>
 
-      <div className="flex min-w-0 flex-[1_1_340px] flex-col items-center gap-5">
-        <FittingBooth
-          pieces={pieces}
-          activeSlot={slot}
-          onSelect={choose}
-          onRemove={remove}
-          summary={`${t("pieces", { count: selected.length })} · ${formatPrice(total, locale)}`}
-        >
-          <button type="button" className="lx-cabbtn flex-[1_1_120px]" onClick={randomLook} disabled={pending}>
-            <Dices className="size-4" aria-hidden="true" />
-            {t("random")}
-          </button>
-          {tryOn ? <TryOnButton pieces={pieces} className="lx-cabbtn flex-[1_1_120px]" /> : null}
-          <button type="button" className="lx-cabbtn lx-cabbtn--gold flex-[1_1_100%]" onClick={addLookToCart} disabled={pending || !selected.length}>
-            {t("addToCart")}
-          </button>
-        </FittingBooth>
-
-        <div className="lx-cabsave">
-          <p className="luxe-kicker">{t("saveKicker")}</p>
+        <div className="grid gap-3 border-t-2 border-[var(--line)] pt-5">
+          <h2 className="text-[17px] font-bold">{t("saveKicker")}</h2>
           <Field id="outfit-name" label={t("name")} error={fields.name}>
             <Input id="outfit-name" value={name} onChange={(event) => setName(event.target.value)} />
           </Field>
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" className="size-4 accent-[var(--harissa)]" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} />
+          <label className="flex min-h-11 items-center gap-2.5">
+            <input type="checkbox" className="size-5 accent-[var(--fx-ink)]" checked={isPublic} onChange={(event) => setIsPublic(event.target.checked)} />
             {t("public")}
           </label>
           <FormError error={error ? (errors.has(error) ? error : "unexpected") : null} />
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="lx-cabbtn lx-cabbtn--ink" disabled={pending || !selected.length} onClick={save}>
-              {t("save")}
-            </button>
-            <button type="button" className="lx-cabbtn" disabled={pending || !selected.length} onClick={findCheaper}>
-              {t("cheaper")}
-            </button>
-          </div>
+          <button type="button" className="fx-btn fx-btn--big fx-btn--line justify-self-start" disabled={pending || !selected.length} onClick={save}>
+            {t("save")}
+          </button>
         </div>
       </div>
     </div>

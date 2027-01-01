@@ -44,8 +44,8 @@ $$;
 
 select is(
   (select count(*)::int from public.categories where parent_id is null and section = 'marketplace'),
-  10,
-  'dix rubriques Marketplace'
+  12,
+  'douze rubriques Marketplace'
 );
 
 select is(

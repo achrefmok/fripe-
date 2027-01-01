@@ -1,3 +1,5 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
+import { listingImageUrl } from "@/lib/utils/storage";
 import { ShieldCheck, UserRound } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -20,7 +22,13 @@ const UUID = /^[0-9a-f-]{36}$/i;
 export async function generateMetadata({ params }: PageProps<"/[locale]/annonce/[listingId]">) {
   const { listingId } = await params;
   const listing = UUID.test(listingId) ? await getListing(listingId) : null;
-  return { title: listing?.title ?? undefined };
+  if (!listing) return {};
+  const meta = await getTranslations("meta.pages");
+  return shareMetadata({
+    title: listing.title,
+    description: listing.description || meta("listing", { title: listing.title }),
+    image: listing.images[0] ? listingImageUrl(listing.images[0].path) : null,
+  });
 }
 
 export default async function ListingPage({ params }: PageProps<"/[locale]/annonce/[listingId]">) {
@@ -103,7 +111,7 @@ export default async function ListingPage({ params }: PageProps<"/[locale]/annon
           {notice ? <p className="mb-3 bg-secondary px-3 py-2 text-sm font-medium" role="status">{notice}</p> : null}
 
           <h1 className="font-display text-3xl leading-tight font-extrabold break-words md:text-4xl">{listing.title}</h1>
-          <p className="mt-2 font-display text-3xl font-extrabold text-harissa">{formatPrice(listing.price_millimes, locale)}</p>
+          <p className="mt-2 font-display text-3xl">{formatPrice(listing.price_millimes, locale)}</p>
           {listing.status === "reserved" ? <p className="mt-1 text-sm font-semibold">{t("reserved")}</p> : null}
 
           <div className="seller-card mt-5">

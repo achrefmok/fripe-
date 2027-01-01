@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, seedProduct } from "./market-helpers";
 
 // Navigateur Chromium automatisé, à 320 et 360 px : ces tests ne remplacent pas un vrai téléphone.
@@ -7,9 +7,11 @@ import { clientFor, createApprovedShop, seedProduct } from "./market-helpers";
 const WIDTHS = [320, 360];
 
 async function auditPage(page: Page, path: string) {
+  // On mesure la page posée : à l'accueil, les vêtements tombent pendant une seconde.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   // Le cookie de langue redirigerait sinon les pages françaises vers leur version arabe.
   await page.context().clearCookies({ name: "NEXT_LOCALE" });
-  await page.goto(path, { waitUntil: "load" });
+  await page.goto(enFrancais(path), { waitUntil: "load" });
 
   const report = await page.evaluate(() => {
     const viewport = document.documentElement.clientWidth;
@@ -123,7 +125,7 @@ test("navigation : tous les onglets mobiles répondent, en arabe aussi", async (
   await page.setViewportSize({ width: 320, height: 640 });
 
   for (const prefix of ["", "/ar"]) {
-    await page.goto(`${prefix}/catalogue`);
+    await page.goto(enFrancais(`${prefix}/catalogue`));
     const tabs = page.getByRole("navigation").last().getByRole("link");
     const count = await tabs.count();
     expect(count).toBe(5);
@@ -145,8 +147,8 @@ test("commande complète au téléphone, paiement à la livraison, clavier simul
   await signIn(page, client.email, `/produit/${product.id}`);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("link", { name: "Voir le panier" })).toBeVisible();
-  await page.goto("/commande");
+  await expect(page.getByRole("main").getByRole("button", { name: "Voir le panier" })).toBeVisible();
+  await page.goto(enFrancais("/commande"));
 
   // Simule le clavier virtuel : la hauteur utile tombe de moitié, le champ actif doit rester visible.
   await page.setViewportSize({ width: 320, height: 320 });
@@ -235,7 +237,7 @@ test("formulaires : envoi de photo et de vidéo utilisables à 320 px", async ({
   await page.setViewportSize({ width: 320, height: 568 });
 
   for (const path of ["produits/nouveau", "videos"]) {
-    await page.goto(`/vendeur/boutique/${shop.id}/${path}`);
+    await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/${path}`));
     const input = page.locator("input[type=file]").first();
     await expect(input).toHaveCount(1);
     expect(await input.getAttribute("accept")).toBeTruthy();

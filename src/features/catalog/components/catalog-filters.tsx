@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { PIECE_COLORS } from "@/features/catalog/colors";
 import { AUDIENCES } from "@/features/catalog/audience";
 import { CONDITIONS } from "@/features/catalog/constants";
 import type { CatalogFilters } from "@/features/catalog/schemas";
 import { Link } from "@/i18n/navigation";
-import { rememberSearch, SearchSuggest } from "./search-suggest";
 
 type Option = { value: string; nameFr: string; nameAr: string };
 
@@ -28,43 +28,39 @@ export function CatalogFiltersForm({
   const conditions = useTranslations("conditions");
   const audience = useTranslations("audience");
   const locale = useLocale();
-  const hasFilters = Boolean(
-    filters.categorie ||
-      filters.pour ||
-      filters.taille ||
-      filters.marque ||
-      filters.etat ||
-      filters.gouvernorat ||
-      filters.prixMin ||
-      filters.prixMax,
-  );
-  const [open, setOpen] = useState(hasFilters);
+  const active = [
+    filters.categorie,
+    filters.pour,
+    filters.couleur,
+    filters.vendeur,
+    filters.taille,
+    filters.marque,
+    filters.etat,
+    filters.gouvernorat,
+    filters.prixMin,
+    filters.prixMax,
+  ].filter(Boolean).length;
+  // Les pièces passent d'abord : les filtres restent repliés, avec le nombre de ceux qui sont actifs.
+  const [open, setOpen] = useState(false);
 
   const label = (option: Option) => (locale === "ar" ? option.nameAr : option.nameFr);
 
   return (
-    <form
-      action=""
-      method="get"
-      onSubmit={(event) => rememberSearch(String(new FormData(event.currentTarget).get("q") ?? ""))}
-    >
-      <div className="flex items-end gap-2">
-        <div className="flex-1">
-          <SearchSuggest defaultValue={filters.q ?? ""} placeholder={t("searchPlaceholder")} label={t("searchLabel")} />
-        </div>
-        <Button type="submit">{t("search")}</Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label={t("filters")}
-          aria-expanded={open}
-          aria-controls="catalog-filters"
-          onClick={() => setOpen(!open)}
-        >
-          <SlidersHorizontal />
-        </Button>
-      </div>
+    <form action="" method="get">
+      {/* La recherche est dans l'en-tête ; les filtres gardent son texte et « À ma taille ». */}
+      {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
+      {filters.mataille ? <input type="hidden" name="mataille" value={filters.mataille} /> : null}
+      <button
+        type="button"
+        className="fx-btn fx-btn--line"
+        aria-expanded={open}
+        aria-controls="catalog-filters"
+        onClick={() => setOpen(!open)}
+      >
+        <SlidersHorizontal className="size-4" aria-hidden="true" />
+        {t("filters")}
+        {active ? <span className="tabular-nums">({active})</span> : null}
+      </button>
 
       <div
         id="catalog-filters"
@@ -86,6 +82,23 @@ export function CatalogFiltersForm({
             <option value="">{audience("all")}</option>
             {AUDIENCES.map((value) => (
               <option key={value} value={value}>{audience(value)}</option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div>
+          <Label htmlFor="vendeur" className="text-[0.8rem] font-semibold">{t("seller")}</Label>
+          <NativeSelect id="vendeur" name="vendeur" defaultValue={filters.vendeur ?? ""}>
+            <option value="">{t("all")}</option>
+            <option value="pro">{t("sellerPro")}</option>
+            <option value="particulier">{t("sellerPerson")}</option>
+          </NativeSelect>
+        </div>
+        <div>
+          <Label htmlFor="couleur" className="text-[0.8rem] font-semibold">{t("colorLabel")}</Label>
+          <NativeSelect id="couleur" name="couleur" defaultValue={filters.couleur ?? ""}>
+            <option value="">{t("all")}</option>
+            {PIECE_COLORS.map((color) => (
+              <option key={color} value={color}>{t(`colors.${color}`)}</option>
             ))}
           </NativeSelect>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { placeOrder, quoteDelivery } from "@/features/orders/actions";
 import type { LocationOption } from "@/features/shops/queries";
 import { Link, useRouter } from "@/i18n/navigation";
+import { focusFirstError } from "@/lib/utils/focus-first-error";
 import { formatPrice } from "@/lib/utils/price";
 
 type Item = { id: string; title: string; priceMillimes: number; shopId: string; shopName: string };
@@ -38,6 +39,12 @@ export function CheckoutForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const form = useRef<HTMLFormElement>(null);
+  const hasFieldErrors = Object.keys(fieldErrors).length > 0;
+
+  useEffect(() => {
+    if (hasFieldErrors) focusFirstError(form.current);
+  }, [fieldErrors, hasFieldErrors]);
 
   const needsAddress = shops.some(([shopId]) => !pickup.has(shopId));
   const cities = locations.find((location) => String(location.id) === governorateId)?.cities ?? [];
@@ -80,6 +87,7 @@ export function CheckoutForm({
 
   return (
     <form
+      ref={form}
       noValidate
       className="grid grid-cols-[minmax(0,1fr)] gap-7"
       onSubmit={(event) => {
@@ -148,7 +156,7 @@ export function CheckoutForm({
                   <input
                     type="radio"
                     name={`method-${shopId}`}
-                    className="size-5 accent-[var(--harissa)]"
+                    className="size-5 accent-[var(--line)]"
                     checked={delivered}
                     aria-describedby={`price-${shopId}`}
                     onChange={() => setMethod(shopId, false)}
@@ -159,7 +167,7 @@ export function CheckoutForm({
                   <input
                     type="radio"
                     name={`method-${shopId}`}
-                    className="size-5 accent-[var(--harissa)]"
+                    className="size-5 accent-[var(--line)]"
                     checked={!delivered}
                     aria-describedby={`pickup-${shopId}`}
                     onChange={() => setMethod(shopId, true)}
@@ -183,7 +191,7 @@ export function CheckoutForm({
         <section className="grid gap-4">
           <h2 className="font-display text-xl font-bold">{t("address")}</h2>
           <div className="grid grid-cols-2 gap-4">
-            <Field id="governorate" label={t("governorate")}>
+            <Field id="governorate" label={t("governorate")} error={fieldErrors.governorateId}>
               <NativeSelect
                 id="governorate"
                 value={governorateId}
@@ -238,11 +246,11 @@ export function CheckoutForm({
                 ? t("free")
                 : feesKnown
                   ? formatPrice(deliveryTotal, locale)
-                  : t("deliveryFeePending")}
+                  : t(governorateId && !pending ? "deliveryFeeUnknown" : "deliveryFeePending")}
             </dd>
           </div>
           <div className="flex justify-between text-lg font-bold">
-            <dt>{t("total")}</dt>
+            <dt>{t(feesKnown ? "total" : "totalWithoutDelivery")}</dt>
             <dd>{formatPrice(subtotal + deliveryTotal, locale)}</dd>
           </div>
         </dl>
@@ -255,6 +263,9 @@ export function CheckoutForm({
         </p>
       </section>
 
+      {hasFieldErrors ? (
+        <p role="alert" className="bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{t("errorSummary")}</p>
+      ) : null}
       <FormError error={error} />
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {t("submit")}

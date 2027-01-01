@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, admin, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, unique } from "./market-helpers";
 
 async function categoryId(slug: string) {
@@ -49,7 +49,7 @@ async function seedDressing(name: string) {
 test("l'accueil du Vide-Dressing : héros, armoire, envies et bascule grille / portant", async ({ page }) => {
   const { pieces } = await seedDressing("Karim Testeur");
 
-  await page.goto("/vide-dressing");
+  await page.goto(enFrancais("/vide-dressing"));
   await expect(page.getByRole("heading", { level: 1, name: /Les dressings/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Les dernières arrivées" })).toBeVisible();
 
@@ -79,7 +79,7 @@ test("l'accueil du Vide-Dressing : héros, armoire, envies et bascule grille / p
   await expect(page).toHaveURL(/etat=new_with_tags/);
 
   // La recherche retrouve une pièce du dressing, avec son bouton d'offre.
-  await page.goto(`/vide-dressing?q=${encodeURIComponent(pieces[0].title)}`);
+  await page.goto(enFrancais(`/vide-dressing?q=${encodeURIComponent(pieces[0].title)}`));
   const card = page.locator(".vd-card", { has: page.getByRole("heading", { level: 3, name: pieces[0].title }) });
   await expect(card).toBeVisible();
   await expect(card.getByRole("link", { name: "Faire une offre" })).toHaveAttribute("href", /\/annonce\/[0-9a-f-]{36}#contact$/);

@@ -1,9 +1,8 @@
 "use client";
 
-import { Clock, Search, Tag, X } from "lucide-react";
+import { ChevronDown, Clock, Search, Tag, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "@/i18n/navigation";
 import type { Suggestions } from "../suggestions";
 
@@ -33,13 +32,28 @@ export function rememberSearch(query: string) {
 
 type Option = { key: string; label: string; kind: "recent" | "category" | "brand" | "piece"; go: () => void };
 
-// Le champ de recherche du catalogue, avec suggestions et recherches récentes. Sans JavaScript ou si
-// les suggestions ne répondent pas, c'est un champ de recherche ordinaire : le formulaire part tel quel.
-export function SearchSuggest({ defaultValue, placeholder, label }: { defaultValue: string; placeholder: string; label: string }) {
+// Le champ de recherche de l'en-tête. Vide, il montre les catégories (panel) et les recherches récentes ;
+// dès deux lettres, des suggestions. Sans JavaScript, c'est un champ ordinaire : le formulaire part tel quel.
+export function SearchSuggest({
+  defaultValue,
+  placeholder,
+  label,
+  scope,
+  panel,
+  suggest,
+}: {
+  defaultValue: string;
+  placeholder: string;
+  label: string;
+  scope: string;
+  panel: ReactNode;
+  suggest: boolean;
+}) {
   const t = useTranslations("catalog");
   const locale = useLocale();
   const router = useRouter();
   const id = useId();
+  const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -50,7 +64,7 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
   // Les suggestions arrivent après une courte pause de frappe, et seulement à partir de deux lettres.
   useEffect(() => {
     const text = value.trim();
-    if (text.length < 2) return;
+    if (!suggest || text.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
       fetch(`/api/suggestions?q=${encodeURIComponent(text)}&locale=${locale}`, { signal: controller.signal })
@@ -62,9 +76,24 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
       clearTimeout(timer);
       controller.abort();
     };
-  }, [value, locale]);
+  }, [value, locale, suggest]);
 
-  const searching = value.trim().length >= 2;
+  // Le panneau se ferme quand on touche ailleurs ou quand le clavier en sort.
+  useEffect(() => {
+    if (!open) return;
+    const leave = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", leave);
+    document.addEventListener("focusin", leave);
+    return () => {
+      document.removeEventListener("pointerdown", leave);
+      document.removeEventListener("focusin", leave);
+    };
+  }, [open]);
+
+  const typing = value.trim().length > 0;
+  const searching = suggest && value.trim().length >= 2;
   const groups: { title: string; options: Option[] }[] = searching && found
     ? [
         {
@@ -80,7 +109,7 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
           options: found.pieces.map((piece) => ({ key: `p-${piece.id}`, label: piece.title, kind: "piece" as const, go: () => router.push(`/produit/${piece.id}`) })),
         },
       ].filter((group) => group.options.length)
-    : !searching && recent.length
+    : suggest && !typing && recent.length
       ? [
           {
             title: t("recentSearches"),
@@ -98,6 +127,11 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
       : [];
   const options = groups.flatMap((group) => group.options);
   const expanded = open && options.length > 0;
+  const browsing = open && !typing;
+  const show = () => {
+    setRecent(readRecent());
+    setOpen(true);
+  };
 
   const choose = (option: Option) => {
     setOpen(false);
@@ -105,8 +139,32 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
   };
 
   return (
-    <div className="relative">
-      <Input
+    <div
+      ref={root}
+      className="fx-suggest"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        input.current?.focus();
+        setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className="fx-scope"
+        aria-expanded={browsing}
+        onClick={() => {
+          if (browsing) {
+            setOpen(false);
+            return;
+          }
+          setValue("");
+          show();
+        }}
+      >
+        {scope}
+        <ChevronDown className="size-4" aria-hidden="true" />
+      </button>
+      <input
         ref={input}
         id="q"
         name="q"
@@ -120,21 +178,14 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
         aria-activedescendant={expanded && active >= 0 ? `${id}-option-${active}` : undefined}
         value={value}
         placeholder={placeholder}
-        onFocus={() => {
-          setRecent(readRecent());
-          setOpen(true);
-        }}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onFocus={show}
+        onClick={show}
         onChange={(event) => {
           setValue(event.target.value);
           setActive(-1);
           setOpen(true);
         }}
         onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            setOpen(false);
-            return;
-          }
           if (!expanded) return;
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
@@ -146,11 +197,19 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
           }
         }}
       />
-      {expanded ? (
-        <div id={`${id}-list`} role="listbox" aria-label={label} className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-[14px] border border-border bg-popover text-popover-foreground shadow-lg">
+      {browsing || expanded ? (
+        <div
+          className="fx-suggest__list"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a")) setOpen(false);
+          }}
+        >
+          {browsing ? <div className="fx-searchpanel">{panel}</div> : null}
+          {expanded ? (
+        <div id={`${id}-list`} role="listbox" aria-label={label}>
           {groups.map((group) => (
             <div key={group.title} role="group" aria-label={group.title} className="py-1">
-              <div className="flex items-center justify-between px-3 pt-1.5 pb-1 text-[0.72rem] font-semibold tracking-wide text-muted-foreground uppercase rtl:tracking-normal">
+              <div className="flex items-center justify-between px-3 pt-1.5 pb-1 text-[0.8rem] font-semibold text-muted-foreground">
                 <span>{group.title}</span>
                 {group.options[0]?.kind === "recent" ? (
                   <button
@@ -190,6 +249,8 @@ export function SearchSuggest({ defaultValue, placeholder, label }: { defaultVal
               })}
             </div>
           ))}
+        </div>
+          ) : null}
         </div>
       ) : null}
     </div>

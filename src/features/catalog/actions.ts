@@ -14,6 +14,7 @@ import {
 } from "@/lib/utils/action-result";
 import { detectImageKind } from "@/lib/utils/image-file";
 import { moderateMedia } from "@/features/media-moderation/moderate";
+import { storeModeratedImage } from "@/features/media-moderation/store";
 import { MAX_IMAGE_BYTES } from "./constants";
 import { bulkPatchSchema, draftRowSchema, productIdsSchema, productSchema } from "./schemas";
 
@@ -230,20 +231,14 @@ async function attachImage(
     .eq("product_id", productId);
 
   const path = `${shopId}/${productId}/${crypto.randomUUID()}.${kind.extension}`;
-  const bucket = supabase.storage.from("product-images");
-
-  const { error: uploadError } = await bucket.upload(path, bytes, { contentType: kind.mime });
-  if (uploadError) {
-    console.error("Envoi d'image", { name: uploadError.name });
-    return failure("forbidden");
-  }
+  if (!(await storeModeratedImage(supabase, "product-images", path, bytes, kind.mime))) return failure("forbidden");
 
   const { error } = await supabase
     .from("product_images")
     .insert({ product_id: productId, path, position: count ?? 0 });
 
   if (error) {
-    await bucket.remove([path]);
+    await supabase.storage.from("product-images").remove([path]);
     return rpcFailure(error);
   }
 

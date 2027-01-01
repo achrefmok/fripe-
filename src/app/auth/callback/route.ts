@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSiteUrl } from "@/lib/env";
+import { claimProvenEmail } from "@/features/auth/ownership";
+import { createAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import { nextPath } from "../next-path";
 
@@ -14,8 +16,14 @@ export async function GET(request: NextRequest) {
   const via = searchParams.get("via") === "facebook" ? "facebook" : "google";
 
   if (code) {
+    const { data, error } = await (await createAuth()).exchangeCodeForSession(code);
     const supabase = await createClient();
-    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+    // Google ou Facebook prouve l'adresse : un mot de passe posé par quelqu'un d'autre ne vaut plus.
+    if (!error && data.user && !(await claimProvenEmail(supabase, data.user))) {
+      await supabase.auth.signOut({ scope: "local" });
+      return NextResponse.redirect(new URL(`${prefix}/connexion?erreur=${via}`, getSiteUrl()));
+    }
 
     if (!error && data.user) {
       const { data: adminRow } = await supabase

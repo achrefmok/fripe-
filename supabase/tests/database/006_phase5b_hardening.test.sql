@@ -180,7 +180,7 @@ select is(
 );
 
 select is(
-  (select (metadata ->> 'products') || '/' || (metadata ->> 'videos') from public.audit_logs where action = 'shop.emergency_takedown'),
+  (select (metadata ->> 'products') || '/' || (metadata ->> 'videos') from public.audit_logs where action = 'shop.emergency_takedown' order by created_at desc limit 1),
   '1/1', 'le retrait d''urgence est journalisé avec son étendue'
 );
 

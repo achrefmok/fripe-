@@ -1,10 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
-import { useState, useTransition } from "react";
+import { type CSSProperties, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { CutPhoto } from "@/components/piece/cut-photo";
 import { Field, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -17,11 +16,19 @@ import {
   type RecommendedOutfit,
   type StyleItem,
 } from "@/features/stylist/engine";
-import { Garment } from "@/features/home/components/garment";
-import { universeFor } from "@/features/home/universes";
+import { FitForm, FitResult } from "@/features/fit/components/fit-form";
+import { FitLine } from "@/features/fit/components/fit-line";
+import { encodeFit } from "@/features/fit/size";
+import { useFit } from "@/features/fit/use-fit";
+import { refreshBadges } from "@/hooks/use-badges";
 import { Link, useRouter } from "@/i18n/navigation";
 import { formatPrice } from "@/lib/utils/price";
 import { productImageUrl } from "@/lib/utils/storage";
+import { BoothScene } from "./booth-scene";
+import { FAMILY_OF_SLOT, WornPieces } from "./worn";
+
+const BUDGET_MIN = 30;
+const BUDGET_MAX = 300;
 
 // Les teintes des pastilles de couleur : la couleur elle-même, lisible sur papier comme sur nuit.
 const SWATCHES: Record<Color, string> = {
@@ -41,22 +48,21 @@ export function OutfitPieces({ items }: { items: StyleItem[] }) {
   const locale = useLocale();
 
   return (
-    <ul className="divide-y border-y">
+    <ul className="fx-rows">
       {items.map((item) => (
         <li key={item.id}>
-          <Link href={`/produit/${item.id}`} className="flex items-center gap-3 py-2.5">
-            <span className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-cream">
-              {item.imagePath ? (
-                <Image src={productImageUrl(item.imagePath)} alt="" fill sizes="48px" className="object-cover" />
-              ) : null}
+          <Link href={`/produit/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="fx-thumb">
+              {item.imagePath ? <CutPhoto src={productImageUrl(item.imagePath)} alt="" sizes="10rem" /> : null}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{item.title}</span>
-              <span className="block truncate text-sm text-muted-foreground">
-                {[item.brand, item.size, item.shopName].filter(Boolean).join(" · ")}
+              <span className="block truncate text-[17px] font-bold" dir="auto">{item.title}</span>
+              <span className="block text-[15px]">
+                <FitLine size={item.size} family={FAMILY_OF_SLOT[item.slot]} gender={item.gender ?? null} detail={null} />
+                <span className="block truncate text-muted-foreground" dir="auto">{[item.brand, item.shopName].filter(Boolean).join(", ")}</span>
               </span>
             </span>
-            <span className="font-display text-lg">{formatPrice(item.priceMillimes, locale)}</span>
+            <span className="font-bold tabular-nums">{formatPrice(item.priceMillimes, locale)}</span>
           </Link>
         </li>
       ))}
@@ -69,12 +75,45 @@ export function StylistForm({ signedIn }: { signedIn: boolean }) {
   const errors = useTranslations("errors");
   const locale = useLocale();
   const router = useRouter();
-  const [values, setValues] = useState({ size: "", shoeSize: "", budget: "", style: "", occasion: "" });
+  const [values, setValues] = useState({ size: "", shoeSize: "", budget: "150", style: "", occasion: "" });
   const [colors, setColors] = useState<Color[]>([]);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [outfits, setOutfits] = useState<RecommendedOutfit[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [anySize, setAnySize] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { profile, sizes } = useFit();
+  const fit = encodeFit(profile);
+  const request = useRef(0);
+  const outfit = outfits?.[index] ?? null;
+
+  // Seule la dernière demande compte : une réponse plus ancienne n'écrase jamais la nouvelle.
+  function compose(remember: boolean, everySize = false) {
+    const id = ++request.current;
+    setError(null);
+    setFields({});
+    startTransition(async () => {
+      const result = await recommendOutfits({ ...values, colors, fit: everySize ? "" : fit }, remember);
+      if (id !== request.current) return;
+      if (result.ok) {
+        setOutfits(result.data);
+        setIndex(0);
+        setAnySize(everySize);
+      } else if (result.fields) setFields(result.fields);
+      else setError(result.error);
+    });
+  }
+
+  // Une première tenue sans rien demander, puis une nouvelle quand la taille change, une fois le curseur posé.
+  useEffect(() => {
+    const timer = window.setTimeout(() => compose(false), outfits ? 700 : 0);
+    return () => window.clearTimeout(timer);
+    // Le reste du formulaire attend le bouton « Composer ».
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit]);
+
+  const range = Math.min(BUDGET_MAX, Math.max(BUDGET_MIN, Number(values.budget.replace(",", ".")) || BUDGET_MIN));
 
   function addToCart(outfit: RecommendedOutfit) {
     if (!signedIn) {
@@ -85,32 +124,40 @@ export function StylistForm({ signedIn }: { signedIn: boolean }) {
     startTransition(async () => {
       const result = await addItemsToCart(outfit.items.map((item) => item.id));
 
-      if (result.ok) toast.success(t("addedToCart"));
+      if (result.ok) {
+        toast.success(t("addedToCart"));
+        refreshBadges();
+      }
       else toast.error(errors.has(result.error) ? errors(result.error) : errors("unexpected"));
     });
   }
 
   return (
-    <div className="flex flex-wrap items-start gap-[30px]">
+    <div className="fx-stylist">
       <form
         noValidate
-        className="lx-stylistform"
+        className="grid grid-cols-1 content-start gap-6 px-[18px]"
         onSubmit={(event) => {
           event.preventDefault();
-          setError(null);
-          setFields({});
-
-          startTransition(async () => {
-            const result = await recommendOutfits({ ...values, colors });
-
-            if (result.ok) setOutfits(result.data);
-            else if (result.fields) setFields(result.fields);
-            else setError(result.error);
-          });
+          compose(true);
         }}
       >
-        <p className="luxe-kicker">{t("formTitle")}</p>
+        <FitForm withShoe withMeasures />
+        <div className="grid gap-4 border-t-2 border-[var(--line)] pt-4">
+          <h2 className="font-bold">{t("formTitle")}</h2>
         <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_7rem] items-end gap-4">
+            <input
+              type="range"
+              min={BUDGET_MIN}
+              max={BUDGET_MAX}
+              step={5}
+              value={range}
+              aria-label={t("budgetRange")}
+              className="fx-range mb-2"
+              style={{ "--p": (range - BUDGET_MIN) / (BUDGET_MAX - BUDGET_MIN) } as CSSProperties}
+              onChange={(event) => setValues({ ...values, budget: event.target.value })}
+            />
           <Field id="budget" label={t("budget")} error={fields.budget}>
             <Input
               id="budget"
@@ -119,12 +166,14 @@ export function StylistForm({ signedIn }: { signedIn: boolean }) {
               onChange={(event) => setValues({ ...values, budget: event.target.value })}
             />
           </Field>
+          </div>
           <Field id="size" label={t("size")}>
-            <Input id="size" value={values.size} onChange={(event) => setValues({ ...values, size: event.target.value })} />
+            <Input id="size" placeholder={`${sizes.top}, ${sizes.bottom}`} value={values.size} onChange={(event) => setValues({ ...values, size: event.target.value })} />
           </Field>
           <Field id="shoe-size" label={t("shoeSize")}>
             <Input
               id="shoe-size"
+              placeholder={String(sizes.shoe)}
               value={values.shoeSize}
               onChange={(event) => setValues({ ...values, shoeSize: event.target.value })}
             />
@@ -152,7 +201,7 @@ export function StylistForm({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <fieldset>
-          <legend className="text-[0.8rem] font-semibold">{t("colors")}</legend>
+          <legend className="font-semibold">{t("colors")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {COLORS.map((color) => (
               <label key={color} className="lx-swatch">
@@ -171,50 +220,59 @@ export function StylistForm({ signedIn }: { signedIn: boolean }) {
           </div>
         </fieldset>
 
-        <FormError error={error} />
-        <Button type="submit" size="lg" disabled={pending} className="justify-self-start">
-          {t("submit")}
-        </Button>
+          <FormError error={error} />
+          <button type="submit" className="fx-btn fx-btn--big" disabled={pending}>
+            {t("submit")}
+          </button>
+        </div>
       </form>
 
-      <section className="min-w-0 flex-[1_1_420px]" aria-live="polite" aria-busy={pending}>
-        {outfits ? (
-          outfits.length ? (
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-              {outfits.map((outfit, index) => (
-                <article key={outfit.items.map((item) => item.id).join()} className="lx-stylistcard">
-                  <div className="mb-2 flex items-baseline justify-between gap-3">
-                    <h2 className="font-display text-2xl font-normal">{t("outfitNumber", { number: index + 1 })}</h2>
-                    <p className="font-display text-2xl text-goldink">
-                      {formatPrice(outfit.totalMillimes, locale)}
-                    </p>
-                  </div>
-                  <OutfitPieces items={outfit.items} />
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button size="sm" disabled={pending} onClick={() => addToCart(outfit)}>{t("addToCart")}</Button>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={{ pathname: "/tenues/nouvelle", query: { pieces: outfit.items.map((item) => item.id).join(",") } }}>
-                        {t("openBuilder")}
-                      </Link>
-                    </Button>
-                  </div>
-                </article>
-              ))}
+      <BoothScene height={profile.height} label={t("sceneLabel")} pieces={outfit ? <WornPieces items={outfit.items} /> : null} />
+
+      <section className="grid min-w-0 grid-cols-1 content-start gap-5 px-[18px]" aria-label={t("resultsTitle")} aria-busy={pending}>
+        <FitResult />
+        <div aria-live="polite">
+          {outfit && outfits ? (
+            <article>
+              <div className="mb-1 flex items-baseline justify-between gap-3">
+                <h2 className="fx-title fx-title--small">{t("outfitNumber", { number: index + 1 })}</h2>
+                {outfits.length > 1 ? <span className="tabular-nums">{t("position", { current: index + 1, total: outfits.length })}</span> : null}
+              </div>
+              {anySize ? <p className="mb-2">{t("anySizeNote")}</p> : null}
+              <OutfitPieces items={outfit.items} />
+              <p className="mt-4 flex items-baseline gap-2 text-[17px]">
+                <strong className="fx-display text-[30px]">{formatPrice(outfit.totalMillimes, locale)}</strong> {t("perOutfit")}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                <Link
+                  className="fx-btn fx-btn--big flex-[1_1_180px]"
+                  href={{ pathname: "/tenues/nouvelle", query: { pieces: outfit.items.map((item) => item.id).join(",") } }}
+                >
+                  {t("openBuilder")}
+                </Link>
+                {outfits.length > 1 ? (
+                  <button type="button" className="fx-btn fx-btn--big fx-btn--line flex-[1_1_180px]" onClick={() => setIndex((index + 1) % outfits.length)}>
+                    {t("another")}
+                  </button>
+                ) : null}
+                <button type="button" className="fx-btn fx-btn--line flex-[1_1_100%]" disabled={pending} onClick={() => addToCart(outfit)}>
+                  {t("addToCart")}
+                </button>
+              </div>
+            </article>
+          ) : outfits ? (
+            <div role="status" className="grid justify-items-start gap-3">
+              <p>{t("noResult")}</p>
+              {anySize ? null : (
+                <button type="button" className="fx-btn fx-btn--line" disabled={pending} onClick={() => compose(false, true)}>
+                  {t("everySize")}
+                </button>
+              )}
             </div>
           ) : (
-            <p role="status" className="lx-stylistwait text-muted-foreground">{t("noResult")}</p>
-          )
-        ) : (
-          <div className="lx-stylistwait">
-            <span className="flex items-end gap-2" aria-hidden="true">
-              {["hauts", "bas", "chaussures"].map((slug) => (
-                <Garment key={slug} universe={universeFor(slug)} className="h-16 w-14" />
-              ))}
-            </span>
-            <p className="font-display text-2xl">{t("waitingTitle")}</p>
-            <p className="max-w-sm text-sm text-muted-foreground">{t("waitingBody")}</p>
-          </div>
-        )}
+            <p>{t("composing")}</p>
+          )}
+        </div>
       </section>
     </div>
   );

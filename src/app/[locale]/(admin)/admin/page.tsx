@@ -40,11 +40,11 @@ export default async function AdminOverviewPage() {
 
       <dl className="mt-6 grid grid-cols-2 border-t border-s lg:grid-cols-3">
         {figures.map((figure) => (
-          <div key={figure.label} className="border-e border-b">
-            <Link href={figure.href} className="block p-4 transition-colors hover:bg-muted">
-              <dt className="text-sm text-muted-foreground">{figure.label}</dt>
-              <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums">{figure.value}</dd>
-            </Link>
+          <div key={figure.label} className="relative border-e border-b p-4 transition-colors hover:bg-muted">
+            <dt className="text-sm text-muted-foreground">
+              <Link href={figure.href} className="after:absolute after:inset-0">{figure.label}</Link>
+            </dt>
+            <dd className="mt-1 font-display text-3xl font-extrabold tabular-nums">{figure.value}</dd>
           </div>
         ))}
       </dl>

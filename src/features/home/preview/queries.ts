@@ -1,4 +1,5 @@
 import "server-only";
+import type { CatalogPiece } from "@/features/catalog/pieces";
 import { getCategories, getHomeFeed, type ProductCardData } from "@/features/catalog/queries";
 import { getDailyPicks, getDressingOverview, type DressingItem } from "@/features/dressing/queries";
 import { getLatestListings, type MarketItem } from "@/features/marketplace/queries";
@@ -11,21 +12,8 @@ import { UNIVERSES, type UniverseIcon, type UniverseKey } from "./universes";
 
 type Condition = Database["public"]["Enums"]["product_condition"];
 
-// Une pièce, qu'elle vienne d'une boutique ou d'un particulier : ce que la carte unique affiche.
-export type Piece = {
-  kind: "product" | "listing";
-  id: string;
-  href: string;
-  title: string;
-  priceMillimes: number;
-  condition: Condition | null;
-  size: string | null;
-  imageUrl: string | null;
-  reserved: boolean;
-  sellerName: string;
-  sellerLogoPath: string | null;
-  pro: boolean;
-};
+// La même pièce que dans le catalogue : friperie ou particulier.
+export type Piece = CatalogPiece;
 
 export function fromProduct(product: ProductCardData): Piece {
   return {

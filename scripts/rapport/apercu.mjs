@@ -31,7 +31,7 @@ const site =
     ? spawn("pnpm exec next dev -p 3300", { cwd: ROOT, env, shell: true, stdio: "inherit" })
     : spawn("pnpm", ["exec", "next", "dev", "-p", "3300"], { cwd: ROOT, env, stdio: "inherit" });
 
-console.log(`\nAperçu sans Docker : ${SITE}/accueil-preview (en arabe : ${SITE}/ar/accueil-preview)`);
+console.log(`\nAperçu sans Docker : ${SITE} (en français : ${SITE}/fr)`);
 console.log("Données d'exemple seulement. Ctrl+C pour arrêter.\n");
 
 function stop() {

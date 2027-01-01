@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { admin, createAdminUser, createConfirmedUser, PASSWORD, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, PASSWORD, signIn } from "./helpers";
 import { clientFor, createApprovedShop, PNG, seedProduct } from "./market-helpers";
 
 const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -29,7 +29,11 @@ test.describe("Storage", () => {
     const path = `${shop.id}/${product.id}/photo.png`;
     const bucket = "product-images";
 
-    expect((await seller.storage.from(bucket).upload(path, png())).error).toBeNull();
+    // Même la boutique ne dépose pas directement : l'image passe par l'analyse du serveur.
+    expect((await seller.storage.from(bucket).upload(path, png())).error).not.toBeNull();
+    expect((await seller.rpc("can_upload_media", { p_bucket: bucket, p_name: path })).data).toBe(true);
+    expect((await stranger.rpc("can_upload_media", { p_bucket: bucket, p_name: path })).data).toBe(false);
+    expect((await admin.storage.from(bucket).upload(path, png())).error).toBeNull();
     expect((await fetch(publicUrl(bucket, path))).ok).toBe(true);
 
     expect((await anonymous.storage.from(bucket).upload(`${shop.id}/${product.id}/anon.png`, png())).error).not.toBeNull();
@@ -62,11 +66,13 @@ test.describe("Storage", () => {
     const seller = await clientFor(shop.owner.email);
 
     expect((await ordinary.storage.from("avatars").upload(`${client.id}/a.png`, png())).error).not.toBeNull();
-    expect((await seller.storage.from("shop-assets").upload(`${shop.id}/logo.png`, png())).error).toBeNull();
+    const logo = { p_bucket: "shop-assets", p_name: `${shop.id}/logo.png` };
+    expect((await seller.rpc("can_upload_media", logo)).data).toBe(true);
+    expect((await admin.storage.from("shop-assets").upload(`${shop.id}/logo.png`, png())).error).toBeNull();
 
     await admin.from("shops").update({ status: "suspended" }).eq("id", shop.id);
 
-    expect((await seller.storage.from("shop-assets").upload(`${shop.id}/logo2.png`, png())).error).not.toBeNull();
+    expect((await seller.rpc("can_upload_media", { ...logo, p_name: `${shop.id}/logo2.png` })).data).toBe(false);
     expect((await fetch(publicUrl("shop-assets", `${shop.id}/logo.png`))).ok).toBe(true);
   });
 
@@ -75,11 +81,10 @@ test.describe("Storage", () => {
     const manager = await createAdminUser();
     const client = await createConfirmedUser("modere");
     const product = await seedProduct(shop.id, { title: "Piece modereee" });
-    const seller = await clientFor(shop.owner.email);
     const buyer = await clientFor(client.email);
     const path = `${shop.id}/${product.id}/vraie.png`;
 
-    await seller.storage.from("product-images").upload(path, png());
+    await admin.storage.from("product-images").upload(path, png());
     await admin.from("product_images").delete().eq("product_id", product.id);
     await admin.from("product_images").insert({ product_id: product.id, path });
 
@@ -105,7 +110,7 @@ test.describe("Storage", () => {
 
     await expect.poll(async () => (await fetch(publicUrl("product-images", path))).ok).toBe(false);
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, client.email, `/compte/commandes/${order!.id}`);
     await expect(page.getByText("Piece modereee")).toBeVisible();
     await expect(page.locator("main img")).toHaveCount(0);
@@ -117,7 +122,7 @@ test.describe("Storage", () => {
     const seller = await clientFor(shop.owner.email);
     const path = `${shop.id}/${product.id}/orpheline.png`;
 
-    await seller.storage.from("product-images").upload(path, png());
+    await admin.storage.from("product-images").upload(path, png());
 
     expect((await request.post("/api/internal/maintenance")).status()).toBe(404);
 
@@ -196,7 +201,7 @@ test.describe("suppression de compte", () => {
 
     await page.getByLabel("Ton mot de passe").fill(PASSWORD);
     await page.getByRole("button", { name: "Supprimer définitivement" }).click();
-    await page.waitForURL((url) => url.pathname === "/");
+    await page.waitForURL((url) => url.pathname === "/fr");
 
     expect((await admin.auth.admin.getUserById(client.id)).data.user).toBeNull();
     expect((await admin.from("profiles").select("id").eq("id", client.id)).data).toEqual([]);
@@ -210,7 +215,7 @@ test.describe("suppression de compte", () => {
     const { data: group } = await admin.from("order_groups").select("client_id, recipient_name").eq("id", groupId).single();
     expect(group).toEqual({ client_id: null, recipient_name: "Nadia" });
 
-    await page.goto("/connexion");
+    await page.goto(enFrancais("/connexion"));
     await page.getByLabel("Adresse e-mail").fill(client.email);
     await page.getByLabel("Mot de passe").fill(PASSWORD);
     await page.getByRole("button", { name: "Se connecter" }).click();
@@ -221,7 +226,7 @@ test.describe("suppression de compte", () => {
     await expect(page.getByText("Message privé de Nadia")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Signaler ce client" })).toHaveCount(0);
 
-    await page.goto(`/vendeur/boutique/${shop.id}/commandes/${orderId}`);
+    await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/commandes/${orderId}`));
     await expect(page.getByText(product.title!)).toBeVisible();
   });
 
@@ -233,7 +238,7 @@ test.describe("suppression de compte", () => {
     const buyer = await clientFor(client.email);
     const path = `${shop.id}/${product.id}/vitrine.png`;
 
-    await seller.storage.from("product-images").upload(path, png());
+    await admin.storage.from("product-images").upload(path, png());
     await admin.from("product_images").insert({ product_id: product.id, path });
 
     await buyer.rpc("place_order", {
@@ -255,13 +260,13 @@ test.describe("suppression de compte", () => {
     await seller.rpc("cancel_order", { p_order_id: order!.id, p_reason: "Test" });
 
     await page.getByRole("button", { name: "Supprimer définitivement" }).click();
-    await page.waitForURL((url) => url.pathname === "/");
+    await page.waitForURL((url) => url.pathname === "/fr");
 
     const { data: closed } = await admin.from("shops").select("status").eq("id", shop.id).single();
     expect(closed?.status).toBe("closed");
 
-    expect((await page.goto(`/boutique/${shop.slug}`))?.status()).toBe(404);
-    expect((await page.goto(`/produit/${product.id}`))?.status()).toBe(404);
+    expect((await page.goto(enFrancais(`/boutique/${shop.slug}`)))?.status()).toBe(404);
+    expect((await page.goto(enFrancais(`/produit/${product.id}`)))?.status()).toBe(404);
 
     await maintenance(request);
     await expect.poll(async () => (await fetch(publicUrl("product-images", path))).ok).toBe(false);
@@ -297,13 +302,13 @@ test.describe("suspension d'une boutique", () => {
     await page.getByRole("button", { name: "Confirmer" }).click();
     await expect.poll(async () => (await admin.from("shops").select("status").eq("id", shop.id).single()).data?.status).toBe("suspended");
 
-    await page.goto(`/admin/audit?action=shop.suspended&element=${shop.id}`);
+    await page.goto(enFrancais(`/admin/audit?action=shop.suspended&element=${shop.id}`));
     await expect(page.getByText("Par Admin Test")).toBeVisible();
     await expect(page.getByText(/"note":"Vérification"/)).toBeVisible();
 
-    await page.context().clearCookies();
-    expect((await page.goto(`/boutique/${shop.slug}`))?.status()).toBe(404);
-    expect((await page.goto(`/produit/${product.id}`))?.status()).toBe(404);
+    await forgetSession(page);
+    expect((await page.goto(enFrancais(`/boutique/${shop.slug}`)))?.status()).toBe(404);
+    expect((await page.goto(enFrancais(`/produit/${product.id}`)))?.status()).toBe(404);
 
     await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}`);
     await expect(page.getByText("Suspendue", { exact: true })).toBeVisible();
@@ -312,12 +317,12 @@ test.describe("suspension d'une boutique", () => {
     const draft = await seller.rpc("create_video_draft", { p_shop_id: shop.id, p_description: "" });
     expect(draft.error?.message).toBe("forbidden");
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, manager.email, "/admin/boutiques");
     await page.getByRole("listitem").filter({ hasText: shop.name }).getByRole("button", { name: "Rétablir" }).click();
     await expect.poll(async () => (await admin.from("shops").select("status").eq("id", shop.id).single()).data?.status).toBe("approved");
 
-    expect((await page.goto(`/boutique/${shop.slug}`))?.status()).toBe(200);
+    expect((await page.goto(enFrancais(`/boutique/${shop.slug}`)))?.status()).toBe(200);
   });
 });
 
@@ -345,7 +350,7 @@ test.describe("fiabilité et protections", () => {
   });
 
   test("un gestionnaire en ligne injecté ne s'exécute pas, et les en-têtes sont présents", async ({ page }) => {
-    const response = await page.goto("/");
+    const response = await page.goto(enFrancais("/"));
     const headers = response!.headers();
 
     expect(headers["content-security-policy"]).toContain("script-src-attr 'none'");
@@ -375,7 +380,7 @@ test.describe("fiabilité et protections", () => {
     const badges = await request.get("/api/badges");
     expect(badges.headers()["cache-control"]).toContain("no-store");
 
-    const account = await page.goto("/compte/profil");
+    const account = await page.goto(enFrancais("/compte/profil"));
     expect(account?.headers()["cache-control"] ?? "").not.toContain("public");
   });
 
@@ -386,7 +391,7 @@ test.describe("fiabilité et protections", () => {
       if (/\/(cgu|cgv|cookies|retours|livraison|support)(\?|$)/.test(request.url())) prefetched.push(request.url());
     });
 
-    await page.goto("/catalogue", { waitUntil: "networkidle" });
+    await page.goto(enFrancais("/catalogue"), { waitUntil: "networkidle" });
     await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
 

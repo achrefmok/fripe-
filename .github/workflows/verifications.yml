@@ -1,0 +1,41 @@
+# Vérifications à chaque envoi. Aucun secret, aucune base distante : la compilation utilise des valeurs factices.
+# Les tests RLS et de bout en bout, qui demandent Docker, se lancent à part (pnpm test:db, pnpm test:e2e).
+name: Vérifications
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_factice
+      SUPABASE_SECRET_KEY: sb_secret_factice
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm audit --prod --audit-level high
+      # Compilation seule : le pré-rendu de certaines pages lit la base, absente ici.
+      - run: pnpm build --experimental-build-mode compile

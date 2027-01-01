@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/field";
 import { resubmitShop, uploadShopLogo } from "@/features/shops/actions";
 import { useRouter } from "@/i18n/navigation";
+import { compressImage } from "@/lib/utils/compress-image";
 
 export function ResubmitButton({ shopId }: { shopId: string }) {
   const t = useTranslations("seller");
@@ -58,11 +59,12 @@ export function LogoUploader({
   function upload(file: File | undefined) {
     if (!file) return;
 
-    const formData = new FormData();
-    formData.set("logo", file);
     setError(null);
 
     startTransition(async () => {
+      const formData = new FormData();
+      // Redessiné avant l'envoi : une photo de téléphone contient le lieu et la date de la prise de vue.
+      formData.set("logo", await compressImage(file, { keepFormat: true }));
       const result = await uploadShopLogo(shopId, formData);
       if (result.ok) {
         toast.success(t("logoSaved"));

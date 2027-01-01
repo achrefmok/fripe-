@@ -65,7 +65,7 @@ export async function crawl({ site, mock, filter, shots, revive, log = console.l
       const cookies = entry.auth ? [{ ...cookie, url: site }] : [];
       await context.clearCookies();
       // Le cookie « déjà vu » de la page Découvrir : sans lui, « / » y redirige (src/features/landing/intro.ts).
-      await context.addCookies([...cookies, { name: "fripe_decouvert", value: "1", url: site }, { name: "fripe_bienvenue", value: "1", url: site }]);
+      await context.addCookies([...cookies, { name: "fripe_decouvert", value: "1", url: site }, { name: "fripe_bienvenue", value: "1", url: site }, { name: "fripe_mesure", value: "non", url: site }]);
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message.split("\n")[0]));
@@ -75,7 +75,7 @@ export async function crawl({ site, mock, filter, shots, revive, log = console.l
         if (/realtime|websocket|Failed to load resource|favicon|serwist|hydrat.*extension|Download the React DevTools/i.test(text)) return;
         errors.push(text.split("\n")[0].slice(0, 200));
       });
-      const url = `${site}${config.locale === "ar" ? "/ar" : ""}${entry.path === "/" && config.locale === "ar" ? "" : entry.path}`;
+      const url = `${site}${config.locale === "fr" ? "/fr" : ""}${entry.path === "/" && config.locale === "fr" ? "" : entry.path}`;
       let status = 0;
       try {
         // Si le serveur dev se bloque (mémoire de Turbopack après des centaines de pages), on le relance

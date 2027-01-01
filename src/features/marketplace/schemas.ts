@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { audienceParam } from "@/features/catalog/audience";
+import { audienceParam } from "@/features/catalog/audience-param";
 import { CONDITIONS } from "@/features/catalog/constants";
 import { parsePriceToMillimes } from "@/lib/utils/price";
 

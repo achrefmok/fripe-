@@ -151,7 +151,7 @@ export function Thread({
               </Link>
             ) : null}
             <p className="whitespace-pre-line [overflow-wrap:anywhere]">{message.body}</p>
-            <p className="mt-0.5 text-[0.7rem] opacity-70">{formatDateTime(message.created_at, locale)}</p>
+            <p className="mt-0.5 text-xs opacity-70">{formatDateTime(message.created_at, locale)}</p>
           </li>
         ))}
       </ol>
@@ -162,7 +162,7 @@ export function Thread({
 
       {canSend ? (
         <form
-          className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] flex items-end gap-2 bg-background py-2 md:bottom-0"
+          className="sticky bottom-[calc(4.625rem+env(safe-area-inset-bottom))] flex items-end gap-2 bg-background py-2 md:bottom-0"
           onSubmit={(event) => {
             event.preventDefault();
             if (!body.trim()) return;

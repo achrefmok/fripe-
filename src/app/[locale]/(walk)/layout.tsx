@@ -1,17 +1,20 @@
 import { MobileTabbar } from "@/components/layout/mobile-tabbar";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WelcomeDialog } from "@/features/auth/components/welcome-dialog";
+import { ClientMessages } from "@/i18n/client-messages";
 
-// Pas de pied de page : le fil occupe toute la hauteur entre l'en-tête et la barre d'onglets.
+// Pas de pied de page : la vidéo, ses pièces, puis la suivante.
 export default function WalkLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
-      <SiteHeader />
-      <main id="contenu" className="min-h-0 flex-1 bg-[oklch(0.12_0.008_55)] pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0">
-        {children}
-      </main>
-      <MobileTabbar />
-      <WelcomeDialog />
-    </div>
+    <ClientMessages group="walk">
+      <div className="flex min-h-svh flex-col">
+        <SiteHeader />
+        <main id="contenu" className="flex-1 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-0">
+          {children}
+        </main>
+        <MobileTabbar />
+        <WelcomeDialog />
+      </div>
+    </ClientMessages>
   );
 }

@@ -1,357 +1,653 @@
-/* Page Découvrir, habillage « Pop Fripe » : les aplats rose, jaune, menthe, ciel et orange du site,
-   l'encre bordeaux, des titres très gras. L'étal et la mascotte gardent leur dessin. */
-.sl-root {
-  --sl-pink: var(--pop-pink, #f7b3cf);
-  --sl-yellow: var(--pop-yellow, #ffd45e);
-  --sl-mint: var(--pop-mint, #b9e6c9);
-  --sl-sky: var(--pop-sky, #b5dcef);
-  --sl-orange: var(--pop-orange, #ff8f4a);
-  --sl-lilac: var(--pop-lilac, #d9cbf3);
-  --sl-navy: var(--pop-navy, #1d4b8f);
-  --sl-maroon: var(--pop-maroon, #5a0f2e);
-  --sl-ink: var(--pop-ink, #3d0b21);
-  --sl-raspberry: #d9365e;
-  --sl-muted: #6e4558;
-  --sl-paper: #fffdfb;
-  --sl-spring: cubic-bezier(0.3, 1.55, 0.5, 1);
-  /* polices attendues par l'étal, la دورة et la mascotte */
-  --fx-lalezar: var(--font-souk-title);
-  --fx-amiri: var(--font-souk-body);
-  --fx-ruqaa: var(--font-souk-script);
+/* La page de bienvenue : beaucoup de blanc, un vert sauge et un vert profond, des formes rondes, des
+   étiquettes de travers et une corde à linge. Ces couleurs ne sortent pas de cette page. */
+.wl {
+  --wl-green: #0d7355;
+  --wl-deep: #143c35;
+  --wl-mint: #8fd9b6;
+  --wl-pale: #edf7f0;
+  --wl-coral: #ff8f78;
+  --wl-lilac: #c3aef7;
+  --wl-sun: #ffcf6b;
+  --wl-title: var(--wl-deep);
+  --wl-accent: var(--wl-green);
+  --wl-text: #55645f;
+  --wl-card: #ffffff;
+
+  --font-title: var(--font-round), var(--font-arabic), sans-serif;
+  --primary: var(--wl-green);
+  --primary-foreground: #fff;
+  --ring: var(--wl-green);
+  --muted-foreground: var(--wl-text);
+
+  min-height: 100svh;
   overflow-x: clip;
-  background: var(--sl-paper);
-  color: var(--sl-ink);
-  font-family: var(--font-arabic), var(--font-hanken), sans-serif;
-  font-size: 17px;
-  line-height: 1.7;
+  color: var(--foreground);
+  background: var(--background);
 }
 
-.sl-root a {
-  color: inherit;
-  text-decoration: none;
+.wl[dir="rtl"] {
+  --font-title: var(--font-arabic), var(--font-round), sans-serif;
 }
 
-.sl-root :focus-visible {
-  outline: 3px solid var(--sl-maroon);
-  outline-offset: 3px;
+.dark .wl {
+  --wl-title: #eafaf1;
+  --wl-accent: var(--wl-mint);
+  --wl-text: #b3c4bd;
+  --wl-pale: #1b2925;
+  --wl-card: #22332e;
+  --ring: var(--wl-mint);
 }
 
-.sl-root h1,
-.sl-root h2,
-.sl-root h3 {
-  font-family: var(--font-arabic), var(--font-pop), sans-serif;
-  font-weight: 800;
-  line-height: 1.2;
-  margin: 0;
+.wl-wrap {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 18px;
 }
 
-.sl-root h2 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin-bottom: 30px;
+.wl .fx-wordmark {
+  font-family: var(--font-pop), sans-serif;
+}
+
+.wl-bar {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 18px;
+}
+
+.wl-lang,
+.wl-login {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.wl-lang {
+  margin-inline-start: auto;
+}
+
+.wl-title,
+.wl-h2 {
+  color: var(--wl-title);
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.wl main h1.wl-title {
+  font-size: clamp(38px, 10.4vw, 72px);
+  line-height: 1.04;
+}
+
+.wl-h2 {
+  font-size: clamp(29px, 7.4vw, 46px);
+  line-height: 1.1;
+}
+
+.wl[dir="rtl"] :is(.wl-title, .wl-h2) {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.wl-hl {
+  color: var(--wl-accent);
+}
+
+.wl-lead {
+  max-width: 54ch;
+  margin-top: 14px;
+  color: var(--wl-text);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.wl-section {
+  margin-top: clamp(76px, 12vw, 128px);
+}
+
+/* ---------- L'accroche ---------- */
+.wl-hero__text {
+  display: grid;
+  max-width: 900px;
+  justify-items: center;
+  padding-top: clamp(24px, 5vw, 56px);
   text-align: center;
 }
 
-.sl-wrap {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 40px);
+.wl-hero__text .fx-btn {
+  margin-top: 28px;
+  padding-inline: 34px;
 }
 
-/* Bande des cinq couleurs, comme sous l'en-tête du site */
-.sl-stripe,
-.sl-frieze {
-  display: block;
-  height: 8px;
-  background: linear-gradient(
-    90deg,
-    var(--sl-pink) 0 20%,
-    var(--sl-yellow) 20% 40%,
-    var(--sl-mint) 40% 60%,
-    var(--sl-sky) 60% 80%,
-    var(--sl-orange) 80%
-  );
-}
-
-/* En-tête : blanc franc, la marque en grotesque grasse, l'entrée du site en pilule bordeaux */
-.sl-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgb(255 255 255 / 0.96);
-  border-bottom: 1px solid rgb(61 11 33 / 0.1);
-  backdrop-filter: blur(10px);
-}
-
-.sl-header-bar {
-  display: flex;
+.wl-enter {
+  display: inline-flex;
+  min-height: 44px;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 66px;
-}
-
-.sl-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.sl-logo {
-  font-family: var(--font-pop), sans-serif;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--sl-maroon);
-}
-
-.sl-logo span {
-  color: var(--sl-raspberry);
-}
-
-.sl-link {
-  font-weight: 700;
-  text-decoration: underline !important;
-  text-decoration-thickness: 2px !important;
+  margin-top: 6px;
+  color: var(--wl-title);
+  font-weight: 600;
+  text-decoration: underline;
   text-underline-offset: 5px;
 }
 
-/* Boutons : des pilules qui sautent un peu au survol */
-.sl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 10px 24px;
-  border-radius: 999px;
-  background: var(--sl-maroon);
-  color: #fff !important;
-  font-weight: 800;
-  white-space: nowrap;
-  box-shadow: 0 6px 0 rgb(0 0 0 / 0.16);
-  transition: transform 0.3s var(--sl-spring), box-shadow 0.2s ease;
+/* La corde à linge : elle traverse l'écran, les fripes suivent son creux. */
+.wl-line {
+  --sag: 84px;
+  position: relative;
+  margin-top: 18px;
 }
 
-.sl-btn:hover {
-  transform: translateY(-2px) rotate(-1.5deg);
+.wl-line svg {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  width: 100%;
+  height: var(--sag);
+  overflow: visible;
 }
 
-.sl-btn:active {
-  transform: translateY(1px) scale(0.98);
+.wl-line path {
+  fill: none;
+  stroke: var(--wl-mint);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
-.sl-btn-gold {
-  background: var(--sl-yellow);
-  color: var(--sl-ink) !important;
-}
-
-.sl-btn-big {
-  min-height: 58px;
-  padding: 12px 34px;
-  font-size: 20px;
-}
-
-/* Accroche : l'aplat rose de l'accueil, l'étal posé dessus */
-.sl-hero {
-  padding: clamp(36px, 7vw, 80px) 0 clamp(44px, 7vw, 84px);
-  background:
-    radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.4), transparent 42%),
-    var(--sl-pink);
-}
-
-.sl-hero-grid {
+.wl-line ul {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 32px;
-  align-items: center;
+  max-width: 1240px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: auto;
+  padding-inline: 12px;
 }
 
-.sl-kicker {
-  display: inline-flex;
-  margin: 0 0 14px;
-  padding: 5px 14px;
-  border: 2px solid currentColor;
+.wl-line li {
+  position: relative;
+  padding-top: calc(var(--sag) * var(--drop) / 100);
+  transform-origin: 50% calc(var(--sag) * var(--drop) / 100);
+  animation: wl-sway 5.4s ease-in-out var(--late) infinite alternate;
+}
+
+/* La pince. */
+.wl-line li::before {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--sag) * var(--drop) / 100 - 9px);
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--wl-sun);
+  content: "";
+}
+
+.wl-line li:nth-child(3n + 2)::before { background: var(--wl-coral); }
+.wl-line li:nth-child(3n)::before { background: var(--wl-lilac); }
+
+.wl-line img {
+  display: block;
+  width: 116%;
+  max-width: none;
+  height: clamp(170px, 21vw, 270px);
+  margin: 6px 0 0 -8%;
+  object-fit: contain;
+  object-position: 50% 0;
+  filter: drop-shadow(0 14px 14px rgb(20 60 53 / 0.16));
+}
+
+@keyframes wl-sway {
+  from { transform: rotate(calc(var(--tilt) - 1.6deg)); }
+  to { transform: rotate(calc(var(--tilt) + 1.6deg)); }
+}
+
+.wl-tag {
+  position: absolute;
+  z-index: 2;
+  padding: 8px 16px;
   border-radius: 999px;
-  color: var(--sl-maroon);
-  font-size: 14px;
+  color: #14231f;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px -8px rgb(20 60 53 / 0.4);
+}
+
+:is(.wl-tag, .wl-facts li::before, .wl-corners__art)[data-tone="coral"], .wl-facts [data-tone="coral"]::before { background: var(--wl-coral); }
+:is(.wl-tag, .wl-corners__art)[data-tone="lilac"], .wl-facts [data-tone="lilac"]::before { background: var(--wl-lilac); }
+:is(.wl-tag, .wl-corners__art)[data-tone="sun"] { background: var(--wl-sun); }
+:is(.wl-tag, .wl-corners__art)[data-tone="mint"], .wl-facts [data-tone="mint"]::before { background: var(--wl-mint); }
+
+.wl-tag--a { inset-inline-start: 15%; bottom: 14%; rotate: -8deg; }
+.wl-tag--b { inset-inline-end: 27%; bottom: 0; rotate: 5deg; }
+.wl-tag--c { inset-inline-end: 6%; bottom: 34%; rotate: -5deg; }
+
+.wl-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  margin-top: 44px;
+  color: var(--wl-title);
+  font-weight: 600;
+}
+
+.wl-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wl-facts li::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  content: "";
+}
+
+/* ---------- Les pièces ---------- */
+.wl-fresh {
+  margin-top: 64px;
+  padding-block: 60px;
+  background: var(--wl-pale);
+}
+
+.wl-pieces {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  margin-block: 26px 24px;
+  padding: 6px max(18px, calc((100vw - 1160px) / 2 + 18px)) 22px;
+}
+
+.wl-pieces > li {
+  flex: 0 0 min(64vw, 236px);
+  scroll-snap-align: center;
+}
+
+.wl-pieces .luxe-card {
+  --tile: var(--wl-card);
+  --muted-foreground: var(--wl-text);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--foreground);
+  box-shadow: 0 14px 30px -20px rgb(20 60 53 / 0.45);
+  transition: transform 0.3s ease;
+}
+
+.wl-pieces .luxe-card__media {
+  margin: 8px 8px 0;
+  border-radius: 16px;
+  background: #f4f6f3;
+}
+
+.wl-pieces .luxe-card__price {
+  color: var(--wl-accent);
+}
+
+/* ---------- La cabine ---------- */
+.wl-try {
+  display: grid;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--wl-pale);
+}
+
+.wl-try > * {
+  min-width: 0;
+}
+
+.wl-try__text {
+  padding: 32px 22px;
+}
+
+.wl-try .fx-range {
+  --line: var(--wl-accent);
+  --cream: #fff;
+}
+
+/* ---------- Les coins ---------- */
+.wl-corners,
+.wl-steps {
+  display: grid;
+  gap: 40px 28px;
+  margin-top: 36px;
+}
+
+.wl-corners__art {
+  position: relative;
+  height: 270px;
+  margin-top: 34px;
+  border-radius: 30px;
+}
+
+.wl-corners__art img {
+  position: absolute;
+  bottom: 18px;
+  inset-inline-start: 6%;
+  width: 62%;
+  height: 112%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  rotate: -4deg;
+  filter: drop-shadow(0 12px 12px rgb(20 35 31 / 0.22));
+}
+
+.wl-corners__art img + img {
+  inset-inline: auto 3%;
+  bottom: 10px;
+  width: 42%;
+  height: 62%;
+  rotate: 7deg;
+}
+
+.wl-corners .wl-tag {
+  inset-inline-end: 8%;
+  top: 26px;
+  rotate: 6deg;
+}
+
+.wl-corners h3,
+.wl-steps h3 {
+  margin-top: 20px;
+  color: var(--wl-title);
+  font-family: var(--font-title);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+:is(.wl-corners, .wl-steps, .wl-trust) p {
+  margin-top: 8px;
+  color: var(--wl-text);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.wl-corners .fx-link {
+  margin-top: 12px;
+}
+
+/* ---------- Acheter ou vendre ---------- */
+.wl-switch {
+  display: inline-flex;
+  margin-top: 24px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--wl-pale);
+}
+
+.wl-switch button {
+  min-height: 46px;
+  padding: 8px 26px;
+  border-radius: 999px;
+  color: var(--wl-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wl-switch [aria-pressed="true"] {
+  color: #fff;
+  background: var(--wl-green);
+}
+
+.wl-steps {
+  counter-reset: etape;
+}
+
+.wl-steps > li {
+  counter-increment: etape;
+}
+
+.wl-steps__art {
+  position: relative;
+  display: grid;
+  height: 250px;
+  place-items: center;
+  border-radius: 26px;
+  background: var(--wl-pale);
+}
+
+.wl-steps__art::before {
+  position: absolute;
+  inset-inline-start: 22px;
+  top: 12px;
+  color: var(--wl-mint);
+  font-family: var(--font-title);
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1.1;
+  content: counter(etape);
+}
+
+.wl[lang="ar"] .wl-steps__art::before,
+.wl[dir="rtl"] .wl-steps__art::before {
+  content: counter(etape, arabic-indic);
+}
+
+.wl-steps__art img {
+  width: 62%;
+  height: 200px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 12px rgb(20 35 31 / 0.18));
+}
+
+.wl-steps .wl-tag {
+  bottom: 22px;
+  inset-inline-end: 7%;
+  rotate: -7deg;
+}
+
+.wl-steps li:nth-child(even) .wl-tag {
+  rotate: 6deg;
+}
+
+.wl-trust {
+  display: grid;
+  gap: 28px 40px;
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px solid var(--border);
+}
+
+.wl-trust li {
+  display: flex;
+  gap: 16px;
+}
+
+.wl-trust li > span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--wl-green);
+}
+
+.wl-trust h3 {
+  color: var(--wl-title);
+  font-size: 18px;
   font-weight: 700;
 }
 
-.sl-hero h1 {
-  color: var(--sl-maroon);
-  font-size: clamp(44px, 7.4vw, 84px);
-  line-height: 1.12;
+/* ---------- La visite, la fin ---------- */
+.wl-tour [data-tone="wl"] {
+  color: #14231f;
+  background: var(--wl-sun);
 }
 
-/* La deuxième ligne, surlignée en jaune comme une étiquette de prix */
-.sl-hero h1 em {
-  font-style: normal;
-  color: var(--sl-ink);
-  background: linear-gradient(transparent 58%, var(--sl-yellow) 58% 92%, transparent 92%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+.wl-tour h2 {
+  font-family: var(--font-title);
 }
 
-.sl-lead {
-  max-width: 34ch;
-  margin: 20px 0 30px;
-  color: var(--sl-ink);
-  font-size: 19px;
-  font-weight: 500;
+.dark .wl-tour {
+  --fx-ink: #eafaf1;
 }
 
-.sl-hero-cta {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  flex-wrap: wrap;
-}
-
-.sl-hero .fx-scene {
-  filter: drop-shadow(0 26px 30px rgb(90 15 46 / 0.22));
-}
-
-/* Sections */
-.sl-section {
-  padding: clamp(52px, 8vw, 88px) 0;
-}
-
-/* Les deux portes : un aplat jaune, un aplat menthe, la photo en autocollant */
-.sl-doors {
+.wl-final {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-}
-
-.sl-door {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 22px;
-  align-items: center;
-  padding: 22px;
-  border-radius: 28px;
-  background: var(--sl-yellow);
-  transition: transform 0.4s var(--sl-spring);
-}
-
-.sl-door:nth-child(2) {
-  background: var(--sl-mint);
-}
-
-.sl-door:hover {
-  transform: translateY(-4px) rotate(-1deg);
-}
-
-.sl-door img {
-  width: 150px;
-  height: 170px;
-  object-fit: cover;
-  border: 6px solid #fff;
-  border-radius: 16px;
-  box-shadow: 0 16px 22px -14px rgb(61 11 33 / 0.6);
-  transform: rotate(-4deg);
-  transition: transform 0.5s var(--sl-spring);
-}
-
-.sl-door:nth-child(2) img {
-  transform: rotate(4deg);
-}
-
-.sl-door:hover img {
-  transform: rotate(0deg) scale(1.06);
-}
-
-.sl-door h3 {
-  font-size: clamp(26px, 3vw, 34px);
-}
-
-.sl-door p {
-  margin: 6px 0 14px;
-  color: var(--sl-ink);
-  font-weight: 500;
-}
-
-.sl-door-cta {
-  display: inline-flex;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--sl-maroon);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-/* Trois étapes : le bleu nuit de « la couleur du jour », des pastilles de couleur */
-.sl-section-alt {
-  color: #fff;
-  background: var(--sl-navy);
-}
-
-.sl-section-alt h2 {
-  color: #fff;
-}
-
-.sl-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
+  justify-items: center;
+  gap: 26px;
+  overflow: hidden;
+  padding: 64px 22px 230px;
+  border-radius: 34px;
+  background: var(--wl-pale);
   text-align: center;
 }
 
-.sl-steps li {
-  padding: 28px 22px;
-  border-radius: 26px;
-  background: rgb(255 255 255 / 0.08);
-  transition: transform 0.4s var(--sl-spring), background-color 0.3s ease;
+.wl-final .wl-h2 {
+  max-width: 17ch;
 }
 
-.sl-steps li:hover {
-  transform: translateY(-4px);
-  background: rgb(255 255 255 / 0.14);
+.wl-final__go {
+  display: grid;
+  justify-items: center;
 }
 
-.sl-step-n {
+.wl-final__a,
+.wl-final__b {
+  position: absolute;
+  bottom: -34px;
+  width: 46%;
+  height: 240px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.wl-final__a { inset-inline-start: 2%; rotate: -8deg; }
+.wl-final__b { inset-inline-end: 2%; rotate: 8deg; }
+
+.wl-footer {
+  margin-top: clamp(76px, 12vw, 128px);
+  padding-block: 56px 110px;
+  color: #eafaf1;
+  background: var(--wl-deep);
+}
+
+.wl-footer .fx-wordmark {
+  font-size: 30px;
+}
+
+.wl-footer__line {
+  max-width: 20ch;
+  margin-block: 14px 26px;
+  font-family: var(--font-title);
+  font-size: clamp(24px, 6vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.wl-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding-block: 12px;
+  border-top: 1px solid rgb(234 250 241 / 0.2);
+}
+
+.wl-footer nav a {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
-  justify-content: center;
-  width: 62px;
-  height: 62px;
-  margin-bottom: 14px;
-  border: 4px solid #fff;
-  border-radius: 50%;
-  color: var(--sl-ink);
-  background: var(--sl-yellow);
-  font-size: 28px;
-  font-weight: 800;
 }
 
-.sl-steps li:nth-child(2) .sl-step-n {
-  background: var(--sl-pink);
+.wl-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.sl-steps li:nth-child(3) .sl-step-n {
-  background: var(--sl-mint);
+@media (hover: hover) {
+  .wl-pieces .luxe-card:hover {
+    transform: translateY(-6px);
+  }
 }
 
-.sl-steps h3 {
-  font-size: 24px;
+@media (max-width: 40rem) {
+  .wl-signup {
+    display: none;
+  }
+
+  /* Cinq fripes suffisent sur un téléphone. */
+  .wl-line {
+    --sag: 56px;
+  }
+
+  .wl-line ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-inline: 4px;
+  }
+
+  .wl-line li:is(:first-child, :last-child) {
+    display: none;
+  }
+
+  .wl-line img {
+    width: 136%;
+    height: 158px;
+    margin-inline-start: -18%;
+  }
+
+  .wl-tag--a { inset-inline-start: 5%; bottom: 4%; }
+  .wl-tag--b { inset-inline-end: 30%; bottom: -12%; }
+  .wl-tag--c { inset-inline-end: 3%; bottom: 22%; }
 }
 
-.sl-steps p {
-  margin: 6px 0 0;
-  color: rgb(255 255 255 / 0.82);
+@media (min-width: 48rem) {
+  .wl-corners,
+  .wl-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wl-trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wl-final {
+    min-height: 430px;
+    align-content: center;
+    padding-block: 64px;
+  }
+
+  .wl-final__a,
+  .wl-final__b {
+    width: 27%;
+    height: 360px;
+  }
 }
 
-/* La دورة : posée sur un aplat ciel */
-.sl-tour {
-  background: linear-gradient(180deg, var(--sl-sky), #e4f3fa);
+@media (min-width: 60rem) {
+  .wl-try {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+
+  .wl-try__text {
+    align-self: center;
+    padding: 44px;
+  }
 }
 
-/* Friptex qui suit la visite */
+@media (prefers-reduced-motion: reduce) {
+  .wl-line li {
+    transform: rotate(var(--tilt));
+    animation: none;
+  }
+
+  .wl-pieces .luxe-card {
+    transition: none;
+  }
+}
+
+/* Friptex, le guide, en bas de l'écran. */
 .sl-dock {
   position: fixed;
   left: 14px;
@@ -363,9 +659,6 @@
 }
 
 .sl-dock-mascot {
-  border: 0;
-  background: transparent;
-  padding: 0;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -375,10 +668,10 @@
   max-width: 230px;
   margin: 0 0 70px -6px;
   padding: 12px 16px;
-  border: 2.5px solid var(--sl-maroon);
+  border: 2px solid var(--wl-green);
   border-radius: 20px 20px 20px 4px;
+  color: var(--fx-ink);
   background: #fff;
-  box-shadow: 4px 4px 0 var(--sl-pink), 0 12px 20px rgb(61 11 33 / 0.18);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
@@ -387,133 +680,40 @@
 
 .sl-dock-close {
   position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
+  top: -16px;
+  right: -16px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: var(--sl-maroon);
   color: #fff;
-  font-size: 14px;
+  background: var(--fx-ink);
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
 }
 
-/* Fin : le grand aplat orange de l'appel à vendre */
-.sl-final {
-  padding: clamp(60px, 9vw, 104px) 0;
-  background:
-    radial-gradient(circle at 85% 15%, rgb(255 255 255 / 0.3), transparent 40%),
-    var(--sl-orange);
-  color: var(--sl-ink);
-  text-align: center;
-}
-
-.sl-final h2 {
-  margin-bottom: 26px;
-  font-size: clamp(34px, 5.6vw, 64px);
-}
-
-.sl-final .sl-btn-gold {
-  background: var(--sl-maroon);
-  color: #fff !important;
-}
-
-.sl-footer {
-  padding: 26px 0;
-  background: var(--sl-ink);
-  color: #ffe9f2;
-}
-
-.sl-footer .sl-logo {
-  color: #fff;
-}
-
-.sl-footer .sl-logo span {
-  color: var(--sl-yellow);
-}
-
-.sl-footer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.sl-footer nav {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-  font-size: 15px;
-}
-
-.sl-footer nav a:hover {
-  color: var(--sl-yellow);
-}
-
-/* Mobile d'abord : une colonne, les actions principales en haut */
-@media (max-width: 760px) {
-  .sl-root {
-    font-size: 16px;
-  }
-
-  .sl-hero-grid,
-  .sl-doors,
-  .sl-steps {
-    grid-template-columns: 1fr;
-  }
-
-  .sl-hero-grid {
-    gap: 26px;
-  }
-
-  .sl-hero {
-    padding-top: 24px;
-  }
-
-  .sl-hero-grid > .fx-scene {
-    order: -1;
-    margin-inline: -16px;
-  }
-
+@media (max-width: 40rem) {
   .sl-dock {
     zoom: 0.8;
     left: 6px;
   }
 
   .sl-dock-bubble {
-    max-width: 175px;
-    font-size: 14px;
-  }
-
-  .sl-hero-cta .sl-btn {
-    width: 100%;
-  }
-
-  .sl-header .sl-link {
-    display: none;
-  }
-
-  .sl-door {
-    grid-template-columns: 104px 1fr;
-    gap: 16px;
-    padding: 16px;
-  }
-
-  .sl-door img {
-    width: 104px;
-    height: 124px;
+    max-width: 190px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sl-btn,
-  .sl-door,
-  .sl-door img,
-  .sl-steps li {
-    transition: none;
+/* Petits téléphones : les deux liens de l'en-tête tiennent chacun sur une ligne. */
+.wl-lang,
+.wl-login {
+  white-space: nowrap;
+}
+@media (max-width: 22.5rem) {
+  .wl-bar {
+    gap: 10px;
+  }
+  .wl-lang,
+  .wl-login {
+    font-size: 13px;
   }
 }

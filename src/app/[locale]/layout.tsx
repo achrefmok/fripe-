@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Bricolage_Grotesque, Jost, Lalezar } from "next/font/google";
+import { Alexandria, Amiri, Aref_Ruqaa, Bodoni_Moda, Figtree, Lalezar, Syne } from "next/font/google";
 import { notFound } from "next/navigation";
 import { PageCurtain } from "@/components/layout/page-curtain";
 import { Providers } from "@/components/layout/providers";
 import { CanonicalLink } from "@/components/seo/canonical-link";
+import { ClientMessages } from "@/i18n/client-messages";
 import { JsonLd } from "@/components/seo/json-ld";
+import { SHARE_IMAGE } from "@/components/seo/share-metadata";
 import { directionOf, routing } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
+import { ConsentBanner } from "@/features/privacy/components/consent-banner";
 import { Contentsquare } from "./contentsquare";
 import "../globals.css";
 import "../pop.css";
 
-// Friptex Luxe : un didone à contraste pour les titres, une géométrique douce pour le texte.
+// Un didone gardé pour quelques vues anciennes ; il n'est pas préchargé.
 const display = Bodoni_Moda({
   subsets: ["latin"],
   variable: "--font-wordmark",
@@ -23,15 +26,16 @@ const display = Bodoni_Moda({
   preload: false,
 });
 
-const body = Jost({
+// Figtree pour lire, Syne très grasse et très large pour les titres et les prix.
+const body = Figtree({
   subsets: ["latin"],
   variable: "--font-hanken",
   display: "swap",
 });
 
-// Pop Fripe : une grotesque très grasse pour les titres en latin.
-const pop = Bricolage_Grotesque({
+const pop = Syne({
   subsets: ["latin"],
+  weight: ["800"],
   variable: "--font-pop",
   display: "swap",
 });
@@ -61,7 +65,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     description: t("description"),
     applicationName: "Friptex",
     appleWebApp: { capable: true, title: "Friptex", statusBarStyle: "default" },
-    openGraph: { siteName: "Friptex", type: "website", locale: locale === "fr" ? "fr_TN" : "ar_TN" },
+    openGraph: { siteName: "Friptex", type: "website", images: [SHARE_IMAGE], locale: locale === "fr" ? "fr_TN" : "ar_TN" },
     // Code de vérification de Google Search Console (balise HTML), renseigné sur Vercel.
     verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
       ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
@@ -71,8 +75,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#2e1c10" },
-    { media: "(prefers-color-scheme: dark)", color: "#24160c" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#14130f" },
   ],
   viewportFit: "cover",
   // Le clavier virtuel réduit la mise en page au lieu de recouvrir les champs (Android Chrome).
@@ -122,12 +126,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             ],
           }}
         />
-        <NextIntlClientProvider>
+        <ClientMessages group="base">
           <Providers dir={dir}>
             {children}
             <PageCurtain />
+            <ConsentBanner />
           </Providers>
-        </NextIntlClientProvider>
+        </ClientMessages>
       </body>
     </html>
   );

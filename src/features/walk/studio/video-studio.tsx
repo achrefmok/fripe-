@@ -331,7 +331,7 @@ export function VideoStudio({ shopId, products }: { shopId: string; products: St
                     aria-label={t(`volume.${key}`)}
                     value={Math.round(volumes[key] * 100)}
                     onChange={(event) => setVolumes((current) => ({ ...current, [key]: Number(event.target.value) / 100 }))}
-                    className="accent-[var(--harissa)]"
+                    className="accent-[var(--line)]"
                   />
                 </label>
               ))}
@@ -362,7 +362,7 @@ export function VideoStudio({ shopId, products }: { shopId: string; products: St
                 </Field>
               </div>
               <label className="flex items-center gap-2 text-sm font-medium">
-                <input type="checkbox" className="size-5 accent-[var(--harissa)]" checked={overlay.showProduct} onChange={(event) => setOverlay((current) => ({ ...current, showProduct: event.target.checked }))} />
+                <input type="checkbox" className="size-5 accent-[var(--line)]" checked={overlay.showProduct} onChange={(event) => setOverlay((current) => ({ ...current, showProduct: event.target.checked }))} />
                 {t("showProduct")}
               </label>
             </section>
@@ -399,7 +399,7 @@ export function VideoStudio({ shopId, products }: { shopId: string; products: St
             </Field>
             {productId ? (
               <label className="flex items-center gap-2 text-sm font-medium">
-                <input type="checkbox" className="size-5 accent-[var(--harissa)]" checked={linkProduct} onChange={(event) => setLinkProduct(event.target.checked)} />
+                <input type="checkbox" className="size-5 accent-[var(--line)]" checked={linkProduct} onChange={(event) => setLinkProduct(event.target.checked)} />
                 {t("linkProduct", { product: products.find((product) => product.id === productId)?.title ?? "" })}
               </label>
             ) : (

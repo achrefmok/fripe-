@@ -47,7 +47,7 @@ export async function startMfaEnrollment(
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
     friendlyName: parsed.data,
-    issuer: "FRIPE",
+    issuer: "Friptex",
   });
 
   if (error) {

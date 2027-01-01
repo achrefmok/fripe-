@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin } from "./helpers";
+import { enFrancais, admin } from "./helpers";
 import { createApprovedShop, seedProduct } from "./market-helpers";
 
 test("annuaire des boutiques : vitrine, recherche par nom, filtre par gouvernorat", async ({ page }) => {
@@ -10,7 +10,7 @@ test("annuaire des boutiques : vitrine, recherche par nom, filtre par gouvernora
   await seedProduct(tunis.id);
 
   // Recherche par nom : la vitrine montre la ville, les pièces en ligne et la description.
-  await page.goto(`/boutiques?q=${encodeURIComponent(tunis.slug)}`);
+  await page.goto(enFrancais(`/boutiques?q=${encodeURIComponent(tunis.slug)}`));
   const tile = page.getByRole("link", { name: new RegExp(tunis.name) });
   await expect(tile).toBeVisible();
   await expect(tile).toContainText("La Marsa, Tunis");
@@ -19,14 +19,14 @@ test("annuaire des boutiques : vitrine, recherche par nom, filtre par gouvernora
   await expect(page.getByRole("status").filter({ hasText: "1 boutique" })).toBeVisible();
 
   // Une boutique sans pièce n'affiche pas un trou, mais une vitrine en préparation.
-  await page.goto(`/boutiques?q=${encodeURIComponent(sfax.slug)}`);
+  await page.goto(enFrancais(`/boutiques?q=${encodeURIComponent(sfax.slug)}`));
   await expect(page.getByRole("link", { name: new RegExp(sfax.name) })).toContainText("pas encore de pièce en ligne");
 
   // Le filtre par gouvernorat passe par un formulaire GET : il marche sans JavaScript.
   const { data: place } = await admin.from("shops").select("governorate_id").eq("id", sfax.id).single();
-  await page.goto("/boutiques");
+  await page.goto(enFrancais("/boutiques"));
   await page.getByLabel("Nom de la boutique").fill(sfax.slug);
-  await page.getByLabel("Gouvernorat").selectOption(String(place!.governorate_id));
+  await page.getByRole("combobox", { name: "Gouvernorat" }).selectOption(String(place!.governorate_id));
   await page.getByRole("button", { name: "Afficher" }).click();
   await expect(page).toHaveURL(/gouvernorat=/);
   await expect(page.getByRole("link", { name: new RegExp(sfax.name) })).toBeVisible();
@@ -36,7 +36,7 @@ test("annuaire des boutiques : vitrine, recherche par nom, filtre par gouvernora
   await expect(page.getByRole("heading", { name: "Aucune boutique ne correspond" })).toBeVisible();
 
   // Rien ne correspond : un seul chemin de retour.
-  await page.goto("/boutiques?q=aucune-boutique-de-ce-nom");
+  await page.goto(enFrancais("/boutiques?q=aucune-boutique-de-ce-nom"));
   await expect(page.getByRole("heading", { name: "Aucune boutique ne correspond" })).toBeVisible();
   await page.getByRole("link", { name: "Voir toutes les boutiques" }).click();
   await expect(page).toHaveURL(/\/boutiques$/);

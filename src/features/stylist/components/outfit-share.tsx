@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { addItemsToCart, deleteOutfit } from "@/features/stylist/actions";
+import { refreshBadges } from "@/hooks/use-badges";
 import { useRouter } from "@/i18n/navigation";
 
 export function OutfitShare({ title }: { title: string }) {
@@ -58,7 +59,10 @@ export function OutfitViewActions({
 
             startTransition(async () => {
               const result = await addItemsToCart(productIds);
-              if (result.ok) toast.success(t("addedToCart"));
+              if (result.ok) {
+                refreshBadges();
+                toast.success(t("addedToCart"));
+              }
             });
           }}
         >

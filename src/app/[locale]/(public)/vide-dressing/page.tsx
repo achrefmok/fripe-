@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { ArrowRight, X } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { CSSProperties } from "react";
@@ -23,7 +24,7 @@ const SELL = "/compte/annonces/nouvelle?rubrique=vide_dressing";
 
 export async function generateMetadata() {
   const t = await getTranslations("market");
-  return { title: t("videDressingTitle"), description: t("videDressingBody") };
+  return shareMetadata({ title: t("videDressingTitle"), description: t("videDressingBody") });
 }
 
 export default async function VideDressingPage({ params, searchParams }: PageProps<"/[locale]/vide-dressing">) {

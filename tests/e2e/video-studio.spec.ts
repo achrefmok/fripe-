@@ -43,7 +43,7 @@ test("studio : filmer, pause, revoir, musique, voix, texte et prix, publier", as
   await expect(page.getByRole("button", { name: "Aperçu" })).toBeEnabled();
 
   await page.getByRole("radiogroup", { name: "Musique" }).getByText("Souk").click();
-  await expect(page.getByText(/Musiques originales composées par FRIPE/)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/Musiques originales composées par Friptex/)).toBeVisible({ timeout: 15_000 });
 
   await page.getByLabel("Texte sur la vidéo").fill("Nouvel arrivage");
   await page.getByLabel("Pièce montrée").selectOption(product.id);

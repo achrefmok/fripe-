@@ -50,4 +50,10 @@ const serwist = new Serwist({
   },
 });
 
+// Un fil de calcul (le détourage des photos) lit ses paramètres dans la fin de son adresse, après « # ».
+// Une réponse servie d'ici la lui ferait perdre : le navigateur le charge lui-même.
+self.addEventListener("fetch", (event) => {
+  if (event.request.destination === "worker") event.stopImmediatePropagation();
+});
+
 serwist.addEventListeners();

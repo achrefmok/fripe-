@@ -1,10 +1,23 @@
 {
   "meta": {
-    "title": "FRIPE — la seconde main tunisienne",
-    "description": "La marketplace de fripe en Tunisie : des boutiques, des pièces uniques, des prix en dinars."
+    "title": "Friptex : la seconde main tunisienne",
+    "description": "La marketplace de fripe en Tunisie : des boutiques, des pièces uniques, des prix en dinars.",
+    "pages": {
+      "catalogue": "Vestes, robes, jeans, chaussures : les pièces de seconde main des friperies tunisiennes, par taille, marque, état et prix en dinars.",
+      "chine": "Fais défiler le portant et décroche tes coups de cœur : une nouvelle façon de chiner la fripe tunisienne en ligne.",
+      "vendre": "Vends tes vêtements et tes objets en Tunisie : une annonce en quelques minutes, ou ta propre boutique en ligne.",
+      "lives": "Les friperies tunisiennes en direct : regarde les pièces à l'écran, pose tes questions et achète pendant le live.",
+      "walk": "Les pièces portées en vidéo par les friperies de Tunisie. Une pièce te plaît ? Elle est à un geste.",
+      "stylist": "Dis-nous l'occasion, ton style et ton budget : Friptex compose une tenue avec les pièces disponibles.",
+      "coupDeFoudre": "Des pièces de dressings tunisiens une par une : garde celles qui te plaisent, passe les autres.",
+      "shop": "{name}, friperie sur Friptex : ses pièces uniques de seconde main, ses arrivages et ses prix en dinars.",
+      "listing": "{title}, en vente entre particuliers en Tunisie sur Friptex.",
+      "dressing": "Le dressing de {name} : ses vêtements de seconde main à vendre en Tunisie, sur Friptex.",
+      "legal": "{title} de Friptex, la marketplace tunisienne de seconde main."
+    }
   },
   "common": {
-    "brand": "FRIPE",
+    "brand": "Friptex",
     "skipToContent": "Aller au contenu",
     "theme": "Changer de thème",
     "themeLight": "Clair",
@@ -22,7 +35,9 @@
     "pageOf": "Page {page} sur {total}",
     "backHome": "Retour à l'accueil",
     "notifications": "Notifications",
-    "close": "Fermer"
+    "close": "Fermer",
+    "pageSettings": "Affichage",
+    "skipToPieces": "Aller aux pièces"
   },
   "nav": {
     "home": "Accueil",
@@ -34,7 +49,7 @@
     "shops": "Boutiques",
     "cart": "Panier",
     "walk": "Fripe Walk",
-    "stylist": "Stylist",
+    "stylist": "Styliste",
     "mode": "Mode",
     "marketplace": "Marketplace",
     "videDressing": "Vide-Dressing",
@@ -42,10 +57,76 @@
     "videos": "Vidéos",
     "chine": "Chine",
     "cabine": "Cabine",
+    "cabineShort": "Cabine",
     "favorites": "Favoris",
     "lives": "Lives",
-    "aiStylist": "AI Stylist",
-    "outfitBuilder": "Outfit Builder"
+    "aiStylist": "Styliste",
+    "outfitBuilder": "Outfit Builder",
+    "searchShort": "Pièce, friperie, objet…",
+    "mineLabel": "Vendre et compte",
+    "tabsLabel": "Onglets : {section}",
+    "sections": {
+      "buy": "Acheter",
+      "bales": "Lives",
+      "sell": "Vendre",
+      "cabin": "Essayer",
+      "me": "Compte"
+    },
+    "tabs": {
+      "home": "Accueil",
+      "pieces": "Articles",
+      "shops": "Boutiques",
+      "dressings": "Vide-dressing",
+      "objects": "Objets",
+      "toOpen": "À venir",
+      "live": "En direct",
+      "walk": "Fripe Walk",
+      "sellStart": "Commencer",
+      "sellNew": "Nouvelle annonce",
+      "sellMine": "Mes annonces",
+      "booth": "Cabine",
+      "stylist": "Stylist",
+      "dig": "Fouiller",
+      "outfits": "Mes tenues",
+      "account": "Mon compte",
+      "orders": "Commandes",
+      "favorites": "Favoris",
+      "messages": "Messages",
+      "reservations": "Réservations"
+    },
+    "bar": {
+      "home": "Accueil",
+      "articles": "Articles",
+      "sell": "Vendre",
+      "favorites": "Favoris",
+      "me": "Compte"
+    },
+    "scopeLabel": "Où chercher",
+    "scopes": {
+      "articles": "Articles",
+      "shops": "Boutiques",
+      "dressings": "Vide-dressing",
+      "objects": "Objets"
+    },
+    "searchHint": {
+      "articles": "Rechercher un article",
+      "shops": "Rechercher une boutique",
+      "dressings": "Rechercher chez les particuliers",
+      "objects": "Rechercher un objet"
+    },
+    "searchIn": "Rechercher dans {category}",
+    "searchGo": "Lancer la recherche",
+    "categoriesLabel": "Catégories",
+    "categories": {
+      "women": "Femmes",
+      "men": "Hommes",
+      "kids": "Enfants",
+      "shoes": "Chaussures",
+      "bags": "Sacs",
+      "sport": "Sport",
+      "home": "Maison",
+      "tech": "High-tech"
+    }
   },
   "footer": {
     "legal": "Mentions légales",
@@ -75,7 +156,7 @@
     "shopPieces": "{count, plural, one {{count} pièce} other {{count} pièces}}",
     "emptyTitle": "Le portant se remplit",
     "emptyBody": "Les premières pièces arrivent dès que les boutiques publient.",
-    "discoverStylist": "AI Stylist",
+    "discoverStylist": "Styliste",
     "discoverStylistBody": "Des tenues dans ton budget.",
     "discoverOutfit": "Outfit Builder",
     "discoverOutfitBody": "Compose pièce par pièce.",
@@ -96,7 +177,7 @@
     "runwaySeeLook": "Voir le look",
     "runwaySeePiece": "Voir la pièce",
     "discoverStylistTag": "Ton budget",
-    "sectionsTitle": "Aussi sur FRIPE",
+    "sectionsTitle": "Aussi sur Friptex",
     "pathsLabel": "Chiner ou vendre",
     "heroHintClosed": "Touche la porte pour ouvrir le dressing.",
     "heroHintOpen": "Touche un vêtement pour entrer dans son univers.",
@@ -106,7 +187,7 @@
     "chine": "Je chine",
     "vends": "Je vends",
     "greetMorning": "Sbah el khir",
-    "greetDay": "Aslema",
+    "greetDay": "Bonjour",
     "greetEvening": "Mse el khir",
     "greetGuest": "Bienvenue",
     "rubriquesLabel": "Rubriques",
@@ -160,7 +241,7 @@
     "linkInvalidTitle": "Ce lien n'est plus valable",
     "linkInvalidBody": "Il a expiré ou a déjà été utilisé. Demande-en un nouveau.",
     "suspendedTitle": "Compte suspendu",
-    "suspendedBody": "Ton compte a été suspendu par l'équipe FRIPE. Tu ne peux plus effectuer d'action pour le moment.",
+    "suspendedBody": "Ton compte a été suspendu par l'équipe Friptex. Tu ne peux plus effectuer d'action pour le moment.",
     "signUpTerms": "En créant un compte, tu acceptes les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
     "phone": "Téléphone",
     "phoneHint": "Le livreur t'appelle à ce numéro ; tu paies à la livraison.",
@@ -232,7 +313,12 @@
     "outfitIncoherent": "Une robe ne se porte ni avec un haut ni avec un bas.",
     "addressTooLong": "200 caractères au maximum.",
     "positionIncomplete": "Indique la latitude et la longitude, ou aucune des deux.",
-    "positionOutsideTunisia": "Cette position n’est pas en Tunisie : latitude et longitude sont peut-être inversées."
+    "positionOutsideTunisia": "Cette position n’est pas en Tunisie : latitude et longitude sont peut-être inversées.",
+    "linkInvalid": "Indique une page du site (/boutiques) ou une adresse qui commence par https://.",
+    "dateInvalid": "Choisis une date.",
+    "endBeforeStart": "La fin doit venir après le début.",
+    "imageRequired": "Choisis une image.",
+    "imageInvalid": "Choisis une image JPG, PNG ou WebP de 3 Mo au plus."
   },
   "errors": {
     "googleUnavailable": "La connexion avec Google n'a pas abouti. Réessaie ou connecte-toi avec ton e-mail.",
@@ -321,8 +407,8 @@
     "live_schedule": "Choisis une date à venir, dans les 60 prochains jours.",
     "live_running": "Un Live est déjà en cours pour cette boutique.",
     "live_not_live": "Ce Live n'est pas en direct.",
-    "media_blocked": "Ce média a été bloqué : les contenus sexuels, pornographiques ou réservés aux adultes sont interdits sur FRIPE, qu'ils soient photographiés ou générés par IA. La tentative a été signalée à la modération.",
-    "media_blocked_suspended": "Ce média a été bloqué et ton compte est suspendu : les contenus sexuels ou pornographiques sont interdits sur FRIPE. L'équipe de modération a reçu un rapport.",
+    "media_blocked": "Ce média a été bloqué : les contenus sexuels, pornographiques ou réservés aux adultes sont interdits sur Friptex, qu'ils soient photographiés ou générés par IA. La tentative a été signalée à la modération.",
+    "media_blocked_suspended": "Ce média a été bloqué et ton compte est suspendu : les contenus sexuels ou pornographiques sont interdits sur Friptex. L'équipe de modération a reçu un rapport.",
     "moderation_unavailable": "La vérification automatique des médias est momentanément indisponible. Réessaie dans quelques minutes.",
     "live_not_allowed": "Le LIVE n'est pas activé pour cette boutique."
   },
@@ -367,7 +453,10 @@
     "securityLink": "Sécurité du compte",
     "securityHint": "Appareils de vérification.",
     "sellerKicker": "Espace vendeur",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "deleteNoPassword": "Je n'ai pas de mot de passe : recevoir un code par e-mail",
+    "deleteCodeSent": "Code envoyé à l'adresse de ton compte.",
+    "deleteUsePassword": "Utiliser mon mot de passe"
   },
   "seller": {
     "title": "Espace vendeur",
@@ -515,7 +604,41 @@
     "allSizes": "Toutes",
     "sortRecentShort": "Récentes",
     "sortAscShort": "Prix ↑",
-    "sortDescShort": "Prix ↓"
+    "sortDescShort": "Prix ↓",
+    "piecesTitle": "Tous les articles",
+    "piecesLead": "Boutiques et particuliers réunis.",
+    "under": "Moins de 25 DT",
+    "persons": "Particuliers",
+    "seller": "Vendeur",
+    "sellerPro": "Friperies",
+    "sellerPerson": "Particuliers",
+    "quickLabel": "Filtres rapides",
+    "seeAllPieces": "Voir tous les articles",
+    "colorTitles": {
+      "rouge": "En rouge",
+      "bleu": "En bleu",
+      "jaune": "En jaune",
+      "vert": "En vert",
+      "rose": "En rose",
+      "noir": "En noir",
+      "orange": "En orange",
+      "clair": "Blanc et beige",
+      "marron": "En marron",
+      "motifs": "À motifs"
+    },
+    "colors": {
+      "rouge": "Rouge",
+      "bleu": "Bleu",
+      "jaune": "Jaune",
+      "vert": "Vert",
+      "rose": "Rose",
+      "noir": "Noir",
+      "orange": "Orange",
+      "clair": "Clair",
+      "marron": "Marron",
+      "motifs": "Motifs"
+    },
+    "colorLabel": "Couleur"
   },
   "conditions": {
     "new_with_tags": "Neuf avec étiquette",
@@ -569,7 +692,7 @@
     "unique": "Pièce unique",
     "favoriteNamed": "Ajouter « {title} » aux favoris",
     "unfavoriteNamed": "Retirer « {title} » des favoris",
-    "favoriteAdded": "Behi ! Ajouté aux favoris",
+    "favoriteAdded": "Super ! Ajouté aux favoris",
     "favoriteRemoved": "Retiré des favoris",
     "favoriteFailed": "Le favori n'a pas été enregistré. Réessaie.",
     "backToCatalogue": "Catalogue",
@@ -598,7 +721,14 @@
     "titleRich": "Ton <em>panier</em>",
     "summary": "Récapitulatif",
     "payment": "Paiement",
-    "paymentOnDelivery": "À la livraison"
+    "paymentOnDelivery": "À la livraison",
+    "removed": "{title} retirée du panier",
+    "undo": "Annuler",
+    "restored": "Pièce remise au panier",
+    "panelLead": "Tes pièces mises de côté, sans quitter la page.",
+    "signInTitle": "Connecte-toi pour voir ton panier.",
+    "signIn": "Se connecter",
+    "retry": "Réessayer"
   },
   "checkout": {
     "title": "Commande",
@@ -628,9 +758,12 @@
     "salesTerms": "En commandant, tu acceptes les <sales>conditions de vente</sales> et la <returns>politique de retour</returns>.",
     "deliveryToggle": "Livraison à domicile",
     "deliveryPrice": "{price}, payés à la livraison",
-    "deliveryPriceByArea": "Le prix dépend de ton gouvernorat, fixé par FRIPE.",
+    "deliveryPriceByArea": "Le prix dépend de ton gouvernorat, fixé par Friptex.",
     "trackingNote": "Chaque livraison reçoit un numéro de suivi, visible dans tes commandes.",
-    "pickupFree": "Retrait en boutique, sans frais : la boutique te prévient quand c'est prêt."
+    "pickupFree": "Retrait en boutique, sans frais : la boutique te prévient quand c'est prêt.",
+    "totalWithoutDelivery": "Total hors livraison",
+    "deliveryFeeUnknown": "À confirmer",
+    "errorSummary": "Vérifie les champs signalés pour confirmer ta commande."
   },
   "orderStatus": {
     "pending": "En attente",
@@ -728,7 +861,7 @@
     "noPieces": "Cette boutique n'a pas encore de pièce en ligne.",
     "emptyCollection": "Cette collection est vide pour le moment.",
     "backToShop": "Retour à {shop}",
-    "lead": "Des friperies de toute la Tunisie, chacune validée par l'équipe FRIPE avant d'ouvrir. Entre dans une vitrine, chine ses dernières pièces.",
+    "lead": "Des friperies de toute la Tunisie, chacune validée par l'équipe Friptex avant d'ouvrir. Entre dans une vitrine, chine ses dernières pièces.",
     "searchLabel": "Nom de la boutique",
     "searchPlaceholder": "Rechercher une boutique",
     "governorateLabel": "Gouvernorat",
@@ -1052,7 +1185,17 @@
     "signInToAdd": "Connecte-toi pour remplir ton panier.",
     "signIn": "Se connecter",
     "addFailed": "Impossible d'ajouter cette pièce.",
-    "noPieces": "Aucune pièce associée à cette vidéo."
+    "noPieces": "Aucune pièce associée à cette vidéo.",
+    "like": "Aimer",
+    "liked": "Aimée",
+    "playShort": "Lire",
+    "pauseShort": "Pause",
+    "shareShort": "Partager",
+    "sound": "Son",
+    "tryOutfit": "Essayer la tenue",
+    "nextShort": "Suivante",
+    "inCart": "Dans le panier",
+    "feedLabel": "Le fil des vidéos"
   },
   "social": {
     "follow": "Suivre",
@@ -1115,8 +1258,8 @@
     "blockedShopGone": "Boutique indisponible"
   },
   "stylist": {
-    "title": "AI Stylist",
-    "lead": "Indique ton budget et ton style : on compose des tenues avec des pièces réellement disponibles.",
+    "title": "Styliste",
+    "lead": "Donne ta taille et ton poids. Le styliste calcule ta taille et compose une tenue qui te va vraiment, avec des pièces disponibles.",
     "honesty": "Cette version repose sur des règles de sélection, pas sur un modèle d'intelligence artificielle.",
     "budget": "Budget (DT)",
     "size": "Taille",
@@ -1130,7 +1273,7 @@
     "outfitNumber": "Tenue {number}",
     "addToCart": "Tout ajouter au panier",
     "addedToCart": "Pièces ajoutées au panier",
-    "openBuilder": "Modifier cette tenue",
+    "openBuilder": "Ouvrir en cabine",
     "styles": {
       "streetwear": "Streetwear",
       "casual": "Casual",
@@ -1156,12 +1299,21 @@
       "rose": "Rose",
       "jaune": "Jaune"
     },
-    "kicker": "AI Stylist",
+    "kicker": "Styliste",
     "titleRich": "Ton styliste <em>de poche</em>",
     "formTitle": "Ton brief",
     "resultsTitle": "Tes tenues",
     "waitingTitle": "Tes tenues apparaîtront ici",
-    "waitingBody": "Donne un budget, une taille, un style : on assemble des pièces disponibles en ce moment."
+    "waitingBody": "Donne un budget, une taille, un style : on assemble des pièces disponibles en ce moment.",
+    "heading": "Trouve ta taille",
+    "another": "Une autre tenue",
+    "perOutfit": "la tenue",
+    "everySize": "Chercher dans toutes les tailles",
+    "anySizeNote": "Toutes tailles confondues : vérifie la taille de chaque pièce.",
+    "composing": "Le styliste compose ta tenue.",
+    "sceneLabel": "La tenue sur le mannequin",
+    "budgetRange": "Régler le budget au curseur",
+    "position": "{current} sur {total}"
   },
   "outfits": {
     "title": "Mes tenues",
@@ -1219,7 +1371,7 @@
     "randomEmpty": "Pas encore assez de pièces pour un look au hasard.",
     "selectSlot": "Changer {slot}",
     "saveKicker": "Garder ce look",
-    "mirrorTitle": "Ton look devant le miroir",
+    "mirrorTitle": "Ta tenue sur le mannequin",
     "mirrorKicker": "Devant le miroir",
     "mirrorHint": "Touche une pièce pour la changer : le reste du look ne bouge pas.",
     "backToBooth": "Retour en cabine",
@@ -1230,7 +1382,14 @@
       "femme": "Femme",
       "homme": "Homme"
     },
-    "replacedBy": "Retiré de la tenue : {slots}. Une robe ne se porte ni avec un haut ni avec un bas."
+    "replacedBy": "Retiré de la tenue : {slots}. Une robe ne se porte ni avec un haut ni avec un bas.",
+    "toHangers": "Retour aux cintres",
+    "hangersTitle": "Les cintres : une place par vêtement",
+    "worn": "Ce que tu portes",
+    "nothingWorn": "Choisis une pièce : elle passe sur le mannequin.",
+    "takeAll": "Tout prendre",
+    "inBudget": "Dans ton budget",
+    "sizeRow": "Ta taille"
   },
   "moderation": {
     "report": "Signaler",
@@ -1408,7 +1567,7 @@
     "pageOf": "Page {page} sur {pages}",
     "sellerTitle": "Vendu par",
     "particulierHint": "Vente entre particuliers : vous convenez ensemble de la remise et du paiement.",
-    "proHint": "Vendu par une boutique de FRIPE.",
+    "proHint": "Vendu par une boutique de Friptex.",
     "location": "Lieu",
     "publishedOn": "Publiée le {date}",
     "details": "Caractéristiques",
@@ -1526,7 +1685,8 @@
     "sellKicker": "Vendre sur Friptex",
     "sellTitleRich": "Que veux-tu <em>vendre</em> ?",
     "sellShopCta": "Créer une boutique",
-    "sellCta": "Publier"
+    "sellCta": "Publier",
+    "boutiqueBadge": "Boutiques"
   },
   "delivery": {
     "adminTitle": "Livraison",
@@ -1540,7 +1700,7 @@
     "shipmentsTitle": "Colis récents",
     "shipmentsEmpty": "Aucun colis pour l'instant.",
     "shopTitle": "Frais de livraison",
-    "shopLead": "Fixés par FRIPE selon le gouvernorat du client, payés à la livraison."
+    "shopLead": "Fixés par Friptex selon le gouvernorat du client, payés à la livraison."
   },
   "tracking": {
     "title": "Suivi",
@@ -1571,7 +1731,7 @@
       "cancelled": "Annulée"
     },
     "source": {
-      "system": "FRIPE",
+      "system": "Friptex",
       "shop": "boutique",
       "client": "toi",
       "courier": "livreur",
@@ -1679,7 +1839,7 @@
       "plage": "Plage"
     },
     "composing": "Composition de la musique…",
-    "musicNote": "Musiques originales composées par FRIPE : libres de droits, utilisables dans tes vidéos.",
+    "musicNote": "Musiques originales composées par Friptex : libres de droits, utilisables dans tes vidéos.",
     "voice": "Voix",
     "voiceRecord": "Enregistrer ma voix",
     "voiceRedo": "Refaire ma voix",
@@ -1720,7 +1880,7 @@
     "badge": "Nouvel arrivage",
     "allGone": "Toutes les pièces de cet arrivage ont trouvé preneur.",
     "sellerTitle": "Arrivages",
-    "sellerLead": "Annonce un nouvel arrivage avec tes pièces en ligne. Une fois validé par l'équipe FRIPE, il paraît en tête de l'accueil.",
+    "sellerLead": "Annonce un nouvel arrivage avec tes pièces en ligne. Une fois validé par l'équipe Friptex, il paraît en tête de l'accueil.",
     "newTitle": "Nouvel arrivage",
     "title": "Titre de l'arrivage",
     "titleHint": "Ex. Vestes en jean des années 90",
@@ -1773,7 +1933,7 @@
     "keep": "Décrocher",
     "open": "Voir « {title} »",
     "keptLabel": "{count, plural, =0 {Rien de décroché pour l'instant} one {# pièce décrochée} other {# pièces décrochées}}",
-    "kept": "Behi ! Décrochée et gardée",
+    "kept": "Super ! Décrochée et gardée",
     "unkept": "Remise sur le portant",
     "signInToKeep": "Connecte-toi pour garder tes pièces.",
     "signIn": "Se connecter",
@@ -1855,7 +2015,7 @@
     "closetDoors": "Ouvrir ou fermer le dressing",
     "enterDressing": "Entrer chez {name}",
     "dayTitle": "Dressings du jour",
-    "dayLead": "Cercle doré : nouvelles pièces depuis ta dernière visite.",
+    "dayLead": "Cercle noir : de nouvelles pièces depuis ta dernière visite.",
     "dayNew": "Nouveautés",
     "yours": "Le tien ?",
     "yoursOpen": "Ouvre-le",
@@ -1931,7 +2091,7 @@
     "title": "Lives",
     "kicker": "Live Shopping",
     "heading": "Les boutiques <em>en direct</em>",
-    "lead": "Les boutiques présentent leurs pièces en vidéo. Pose tes questions, et achète sans quitter le direct.",
+    "lead": "Les friperies ouvrent leurs balles en vidéo. Pose tes questions, et achète sans quitter le direct.",
     "liveNow": "En direct",
     "liveNowTitle": "En direct maintenant",
     "scheduledTitle": "Bientôt",
@@ -2043,8 +2203,11 @@
     "videoFull": "La salle est pleine pour le moment. Le fil et les pièces restent en direct ; réessaie dans un instant.",
     "createLive": "Lancer un LIVE",
     "notAllowedTitle": "Le LIVE n'est pas activé pour ta boutique",
-    "notAllowedBody": "Le LIVE est réservé aux boutiques autorisées par l'équipe FRIPE. Contacte-nous pour en profiter.",
-    "noLivesYet": "Aucun Live pour l'instant."
+    "notAllowedBody": "Le LIVE est réservé aux boutiques autorisées par l'équipe Friptex. Contacte-nous pour en profiter.",
+    "noLivesYet": "Aucun Live pour l'instant.",
+    "openTitle": "Les prochains Lives",
+    "nothingLive": "Personne n'est en direct pour l'instant.",
+    "seeUpcoming": "Voir les prochains Lives"
   },
   "landing": {
     "metaTitle": "Friptex — la seconde main tunisienne",
@@ -2211,7 +2374,7 @@
     "latestAll": "Tout le catalogue",
     "emptyTitle": "Les premières pièces arrivent",
     "emptyBody": "Le catalogue se remplit au fil des publications. Reviens bientôt, ou publie la tienne.",
-    "sellKicker": "Vendre sur FRIPE",
+    "sellKicker": "Vendre sur Friptex",
     "sellTitle": "Ton armoire déborde ? <em>Fais-la respirer.</em>",
     "sellBody": "Que tu vides ton dressing ou que tu tiennes une friperie, tu publies depuis ton téléphone.",
     "sell": {
@@ -2224,7 +2387,7 @@
       },
       "shop": {
         "title": "Je tiens une friperie",
-        "step1": "Crée ta boutique : elle est vérifiée par l’équipe FRIPE.",
+        "step1": "Crée ta boutique : elle est vérifiée par l’équipe Friptex.",
         "step2": "Publie tes pièces, ou déclare ton stock en magasin sans photo.",
         "step3": "Présente tes arrivages en vidéo sur Fripe Walk et reçois des commandes.",
         "cta": "Ouvrir ma boutique"
@@ -2237,7 +2400,7 @@
     "person": "Particulier",
     "arrivalsKicker": "Arrivages",
     "shopsKicker": "Les friperies",
-    "atelierTitle": "Les outils <em>de FRIPE</em>",
+    "atelierTitle": "Les outils <em>de Friptex</em>",
     "toolStylistBody": "Dis ton style et ton budget, reçois des tenues composées avec de vraies pièces.",
     "toolLivesBody": "Les boutiques présentent leurs pièces en direct, tu poses tes questions."
   },
@@ -2423,23 +2586,23 @@
     "detectorScore": "détecteur, score {score}"
   },
   "install": {
-    "button": "Installer l'application FRIPE",
+    "button": "Installer l'application Friptex",
     "short": "Installer",
-    "title": "Installer FRIPE",
+    "title": "Installer Friptex",
     "lead": {
       "ios": "Sur iPhone et iPad, l'installation se fait depuis le menu Partager, en trois gestes.",
       "android": "Ton navigateur n'a pas proposé l'installation automatique : elle se fait depuis son menu.",
-      "desktop": "Installe FRIPE depuis ton navigateur, comme une application.",
-      "inapp": "Tu es dans le navigateur d'une application (Instagram, Facebook, TikTok…) qui ne permet pas l'installation. Ouvre d'abord FRIPE dans ton navigateur."
+      "desktop": "Installe Friptex depuis ton navigateur, comme une application.",
+      "inapp": "Tu es dans le navigateur d'une application (Instagram, Facebook, TikTok…) qui ne permet pas l'installation. Ouvre d'abord Friptex dans ton navigateur."
     },
     "iosStep1": "Touche le bouton Partager de Safari, en bas de l'écran (en haut sur iPad).",
     "iosStep2": "Fais défiler et choisis « Sur l'écran d'accueil ».",
-    "iosStep3": "Touche « Ajouter » : l'icône FRIPE apparaît sur ton écran d'accueil.",
+    "iosStep3": "Touche « Ajouter » : l'icône Friptex apparaît sur ton écran d'accueil.",
     "androidStep1": "Ouvre le menu du navigateur, en haut à droite.",
     "androidStep2": "Choisis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
-    "androidStep3": "Confirme : l'icône FRIPE apparaît avec tes applications.",
+    "androidStep3": "Confirme : l'icône Friptex apparaît avec tes applications.",
     "desktopStep1": "Clique sur l'icône d'installation dans la barre d'adresse, ou ouvre le menu du navigateur.",
-    "desktopStep2": "Choisis « Installer FRIPE » puis confirme.",
+    "desktopStep2": "Choisis « Installer Friptex » puis confirme.",
     "inappStep1": "Ouvre le menu de l'application, en haut à droite.",
     "inappStep2": "Choisis « Ouvrir dans le navigateur » (Safari ou Chrome), puis touche à nouveau « Installer ».",
     "copyLink": "Copier le lien",
@@ -2447,7 +2610,7 @@
     "benefits": "L'application s'ouvre en plein écran depuis ton écran d'accueil, plus vite, sans passer par un store."
   },
   "pop": {
-    "heroTitle": "Fouillez dans le tas.",
+    "heroTitle": "Fouille dans le tas.",
     "heroLead": "Des pièces uniques, venues des friperies de toute la Tunisie.",
     "shuffle": "Remuer le tas",
     "featuredLabel": "Sortie du tas",
@@ -2459,12 +2622,12 @@
     "shopSpotKicker": "Friperie de la semaine",
     "shopSpotTitle": "{shop} déborde de pièces.",
     "shopSpotGo": "Voir la friperie",
-    "lineTitle": "Touchez la matière.",
-    "lineLead": "Passez la main sur la corde, le tissu bouge comme en vrai.",
+    "lineTitle": "Touche la matière.",
+    "lineLead": "Passe la main sur la corde, le tissu bouge comme en vrai.",
     "lineGo": "Chiner sur le portant",
-    "colorTitle": "Quelle est votre couleur du jour ?",
+    "colorTitle": "Quelle est ta couleur du jour ?",
     "colorLabel": "Choisir une couleur",
-    "colorEmpty": "Aucune pièce de cette couleur pour l'instant. Essayez une autre.",
+    "colorEmpty": "Aucune pièce de cette couleur pour l'instant. Essaie une autre.",
     "shopsTitle": "Les friperies",
     "shopsAll": "Toutes les friperies",
     "outfitTitle": "Une tenue, un budget.",
@@ -2472,8 +2635,8 @@
     "outfitGo": "Composer ma tenue",
     "videosTitle": "Déballages en vidéo",
     "videosAll": "Toutes les vidéos",
-    "sellTitle": "Votre placard déborde ?",
-    "sellLead": "Videz-le entre particuliers, ou ouvrez votre friperie en ligne.",
+    "sellTitle": "Ton placard déborde ?",
+    "sellLead": "Vide-le entre particuliers, ou ouvre ta friperie en ligne.",
     "sellGo": "Commencer à vendre",
     "colors": {
       "blue": "Bleu",
@@ -2584,12 +2747,218 @@
         },
         "stylist": {
           "short": "Styliste",
-          "kicker": "AI Stylist",
-          "title": "AI Stylist",
-          "desc": "Tu ne sais pas quoi porter avec ta nouvelle veste ? Le styliste IA te propose des looks avec les pièces disponibles.",
+          "kicker": "Styliste",
+          "title": "Styliste",
+          "desc": "Tu ne sais pas quoi porter avec ta nouvelle veste ? Le styliste te propose des looks avec les pièces disponibles.",
           "line": "Il est malin, mais moi, je suis plus drôle."
         }
       }
+    },
+    "signup": "Créer un compte",
+    "tryTitle": "Essaie avant d'acheter.",
+    "tryLead": "Les friperies de Tunisie dans une seule cabine. Donne ta taille et ton poids, le rideau s'ouvre sur une tenue qui te va.",
+    "pull": "Tirer le rideau",
+    "pulling": "On cherche ta tenue…",
+    "outfitFor": "Une tenue à ta taille : {price}",
+    "openCabin": "Ouvrir en cabine",
+    "noOutfit": "Pas encore de tenue complète à ta taille. Regarde les pièces une par une.",
+    "failed": "La cabine ne répond pas. Réessaie.",
+    "sceneLabel": "La cabine d'essayage",
+    "piecesTitle": "Chaque pièce n'existe qu'une fois.",
+    "allPieces": "Toutes les pièces",
+    "sellOrWatch": "Tu vends, ou tu regardes ?",
+    "closetTitle": "Vide ton placard",
+    "closetText": "Une photo, un prix, et ta pièce est en ligne.",
+    "closetCta": "Vendre une pièce",
+    "baleTitle": "Les balles s'ouvrent en direct",
+    "baleText": "Les friperies montrent leurs arrivages en vidéo. Tu choisis en premier.",
+    "baleCta": "Voir les balles",
+    "walkTitle": "Fripe Walk",
+    "walkText": "Les tenues en vidéo courte, avec les pièces à acheter dessous.",
+    "walkCta": "Regarder",
+    "payTitle": "Tu paies quand le colis arrive.",
+    "payText": "Aucun paiement en ligne. Le prix de la livraison dépend de ton gouvernorat et s'affiche avant de commander. Le retrait en boutique est gratuit.",
+    "keepTitle": "Garde ta taille et ta tenue.",
+    "keepCta": "Créer un compte",
+    "guest": "Entrer sans compte",
+    "freshTitle": "Ta prochaine pièce <hl>préférée</hl> a déjà <hl>vécu</hl>.",
+    "freshLead": "Achète et vends la fripe en Tunisie, chez les friperies comme entre particuliers. Tu essaies en cabine, tu paies à la livraison.",
+    "join": "Créer un compte gratuit",
+    "tagUnique": "Pièce unique",
+    "tagFit": "À ta taille",
+    "tagCod": "Payé à la livraison",
+    "tagVideo": "En vidéo",
+    "tagSell": "À vendre",
+    "tagLive": "En direct",
+    "factShops": "Friperies validées",
+    "factPeople": "Particuliers de toute la Tunisie",
+    "factCash": "Aucun paiement en ligne",
+    "freshPieces": "Fraîchement <hl>décrochées</hl>",
+    "freshPiecesLead": "Chaque pièce n'existe qu'une fois. Les dernières arrivées sont ici.",
+    "boothTitle": "Essaie <hl>avant</hl> d'acheter",
+    "cornersTitle": "Trois coins à <hl>explorer</hl>",
+    "cornersLead": "Vends, regarde ou choisis en direct : le marché ne ferme jamais.",
+    "howTitle": "Simple, que tu <hl>achètes</hl> ou que tu <hl>vendes</hl>",
+    "howBuy": "J'achète",
+    "howSell": "Je vends",
+    "sell1Title": "Prends-la en photo",
+    "sell1Text": "Une photo nette suffit, depuis ton téléphone.",
+    "sell2Title": "Fixe ton prix",
+    "sell2Text": "Tu décides, et les acheteurs t'écrivent directement.",
+    "sell3Title": "Remets la pièce",
+    "sell3Text": "Tu conviens de la remise avec l'acheteur, par message.",
+    "trustTitle": "Des friperies vérifiées",
+    "trustText": "L'équipe Friptex valide chaque friperie avant l'ouverture de sa boutique, et tu peux signaler une annonce à tout moment.",
+    "finalFresh": "Garde ta taille, tes coups de cœur et ta <hl>tenue</hl>",
+    "footLine": "Fais circuler ce qui se porte encore.",
+    "footCats": "Rayons",
+    "cats": {
+      "vestes-manteaux": "Vestes",
+      "hauts": "Hauts",
+      "robes": "Robes",
+      "bas": "Bas",
+      "chaussures": "Chaussures",
+      "accessoires": "Accessoires"
     }
+  },
+  "consent": {
+    "title": "Tu veux bien nous aider à améliorer Friptex ?",
+    "body": "Avec ton accord, l'outil Contentsquare mesure comment les pages publiques sont utilisées. Jamais ta commande, tes messages, ton compte, l'espace vendeur ni l'administration.",
+    "more": "En savoir plus",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "manage": "Gérer mes cookies",
+    "stateYes": "Ton choix actuel : accepté.",
+    "stateNo": "Ton choix actuel : refusé."
+  },
+  "fit": {
+    "title": "Ta taille",
+    "dialogLead": "Elle reste sur ton appareil. Elle sert à montrer les pièces qui te vont.",
+    "done": "C'est ma taille",
+    "mine": "À ma taille",
+    "summary": "Haut {top}, bas {bottom}",
+    "give": "Donner ma taille",
+    "change": "Changer",
+    "genderLabel": "Coupe",
+    "homme": "Homme",
+    "femme": "Femme",
+    "height": "Ta taille",
+    "weight": "Ton poids",
+    "shoe": "Ta pointure",
+    "meters": "{value} m",
+    "kilos": "{value} kg",
+    "measureTitle": "Pour être exact, mesure-toi",
+    "chest": "Tour de poitrine, cm",
+    "waist": "Tour de taille, cm",
+    "top": "Haut",
+    "bottom": "Bas",
+    "feet": "Pieds",
+    "feetNote": "ta pointure",
+    "or": "ou {size}",
+    "estimate": "Estimation : environ {chest} cm de poitrine et {waist} cm de taille. Avec tes deux mesures, elle devient exacte.",
+    "exact": "Calculé sur tes mesures : {chest} cm de poitrine et {waist} cm de taille.",
+    "yours": "À ta taille",
+    "size": "taille {size}",
+    "comma": ", ",
+    "cut": {
+      "femme": "Coupe femme",
+      "homme": "Coupe homme",
+      "enfant": "Enfant"
+    }
+  },
+  "homeShop": {
+    "title": "Tu cherches quoi ?",
+    "lead": "Choisis un rayon, ou commence par ce qui te va.",
+    "aislesLabel": "Rayons",
+    "aisles": {
+      "vestes": "Vestes",
+      "hauts": "Hauts",
+      "robes": "Robes",
+      "bas": "Bas",
+      "chaussures": "Chaussures"
+    },
+    "yourSize": "À ta taille",
+    "latest": "Dernières arrivées",
+    "noneYet": "Aucune des dernières pièces n'est à ta taille. En voici d'autres.",
+    "allYourSize": "Tout ce qui te va",
+    "allPieces": "Tous les articles",
+    "shopsTitle": "Boutiques",
+    "shopsAll": "Toutes les boutiques",
+    "sellTitle": "Vends ce que tu ne portes plus",
+    "sellLead": "Une photo, un prix, c'est en ligne.",
+    "sellGo": "Commencer à vendre",
+    "moreTitle": "À découvrir aussi",
+    "more": {
+      "dressing": {
+        "name": "Vide-dressing",
+        "hint": "Entre particuliers"
+      },
+      "objects": {
+        "name": "Objets",
+        "hint": "Meubles, vélos, livres"
+      },
+      "lives": {
+        "name": "Lives",
+        "hint": "Les boutiques en vidéo"
+      },
+      "cabin": {
+        "name": "Essayer une tenue",
+        "hint": "Sur un mannequin"
+      },
+      "stylist": {
+        "name": "Styliste",
+        "hint": "Un look à ton budget"
+      },
+      "walk": {
+        "name": "Fripe Walk",
+        "hint": "Vidéos courtes"
+      },
+      "dig": {
+        "name": "Portant",
+        "hint": "Pièce par pièce"
+      }
+    },
+    "helpName": "Aide et réglages",
+    "helpHint": "Livraison, retours, conditions, cookies, thème.",
+    "colorTitle": "Quelle couleur aujourd'hui ?"
+  },
+  "ads": {
+    "sponsored": "Sponsorisé",
+    "adminTitle": "Publicités",
+    "adminHint": "Les annonces sponsorisées s'affichent en haut de l'accueil, cinq au plus. Une modification y apparaît en moins d'une minute.",
+    "empty": "Aucune publicité. L'accueil commence alors directement par les budgets.",
+    "add": "Nouvelle publicité",
+    "edit": "Modifier",
+    "editTitle": "Modifier la publicité",
+    "save": "Enregistrer",
+    "pause": "Mettre en pause",
+    "resume": "Afficher",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer « {title} » ?",
+    "deleteBody": "La publicité et son image seront supprimées définitivement.",
+    "advertiser": "Annonceur",
+    "titleFr": "Titre en français",
+    "titleAr": "Titre en arabe",
+    "link": "Lien",
+    "linkHint": "Une page du site, par exemple /boutique/nom, ou une adresse https.",
+    "image": "Image",
+    "imageHint": "Deux fois plus large que haute, 1200 × 600 idéalement. Garde le sujet au centre : sur ordinateur, le haut et le bas sont coupés.",
+    "imageKeep": "Laisse vide pour garder l'image actuelle.",
+    "startsOn": "Début",
+    "endsOn": "Fin",
+    "endsHint": "Vide : sans fin.",
+    "position": "Ordre",
+    "positionHint": "La plus petite valeur passe en premier.",
+    "dates": "du {start} au {end}",
+    "datesOpen": "depuis le {start}",
+    "status": {
+      "running": "En ligne",
+      "scheduled": "Programmée",
+      "ended": "Terminée",
+      "paused": "En pause"
+    },
+    "spotlight": "À l'affiche",
+    "discover": "Découvrir",
+    "notReady": "Les publicités ne sont pas encore activées : la base de données attend sa mise à jour."
   }
 }

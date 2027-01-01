@@ -26,6 +26,8 @@ export default defineConfig({
       cookies: [
         { name: "fripe_decouvert", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
         { name: "fripe_bienvenue", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
+        // Mesure d'audience refusée (features/privacy/consent.ts) : le bandeau ne couvre pas la page.
+        { name: "fripe_mesure", value: "non", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
       ],
       origins: [],
     },

@@ -1,8 +1,8 @@
 "use client";
 
 import { Shuffle } from "lucide-react";
-import Image from "next/image";
 import { useState } from "react";
+import { CutPhoto } from "@/components/piece/cut-photo";
 import { Link } from "@/i18n/navigation";
 import { productImageUrl } from "@/lib/utils/storage";
 
@@ -12,7 +12,7 @@ export type PilePiece = { id: string; title: string; price: string; imagePath: s
 const SLOTS = [
   { x: 0, y: 6, r: -9, w: 17, z: 3 },
   { x: 12, y: 22, r: 7, w: 15, z: 2 },
-  { x: 23, y: 0, r: -4, w: 16, z: 4 },
+  { x: 25, y: 0, r: -4, w: 16, z: 4 },
   { x: 34, y: 16, r: 10, w: 15, z: 1 },
   { x: 44, y: 2, r: -12, w: 17, z: 5 },
   { x: 55, y: 20, r: 5, w: 14, z: 2 },
@@ -31,7 +31,7 @@ function shuffled(length: number) {
   return order;
 }
 
-// Le haut de l'accueil : un tas de pièces sur fond rose. On le remue, ou on tire une pièce du tas :
+// Le tas : des pièces détourées, empilées sur un aplat jaune. On le remue, ou on tire une pièce du tas :
 // elle passe dans l'étiquette en haut, avec son prix et le lien vers sa fiche.
 export function PileHero({
   pieces,
@@ -58,7 +58,7 @@ export function PileHero({
     <section className="pp-hero" aria-labelledby="pp-hero-titre">
       <div className="pp-hero__inner">
         <div className="pp-hero__copy">
-          <h1 id="pp-hero-titre" className="pp-hero__title">{labels.title}</h1>
+          <h2 id="pp-hero-titre" className="pp-hero__title">{labels.title}</h2>
           <p className="pp-hero__lead">{labels.lead}</p>
         </div>
 
@@ -98,7 +98,7 @@ export function PileHero({
                 }
               >
                 <span className="pp-sticker">
-                  <Image src={productImageUrl(piece.imagePath)} alt="" fill sizes="(min-width: 768px) 200px, 30vw" className="object-cover" />
+                  <CutPhoto src={productImageUrl(piece.imagePath)} alt="" sizes="(min-width: 768px) 200px, 30vw" />
                 </span>
               </button>
             );

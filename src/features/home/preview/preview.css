@@ -378,6 +378,8 @@ html[dir="rtl"] .hp-head__title {
 .hp-walk .hp-head__body {
   color: color-mix(in oklch, var(--night-ink) 70%, transparent);
 }
+.hp-walk em,
+.hp-walk .luxe-kicker,
 .hp-walk .hp-head__link {
   color: var(--gold);
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, admin, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, PNG, seedProduct, unique } from "./market-helpers";
 
 async function categoryId(slug: string) {
@@ -37,7 +37,7 @@ async function seedListing(
 }
 
 async function expectListed(page: Page, path: string, title: string, visible: boolean) {
-  await page.goto(path);
+  await page.goto(enFrancais(path));
   const card = page.getByRole("heading", { level: 3, name: title });
   if (visible) await expect(card).toBeVisible();
   else await expect(card).toHaveCount(0);
@@ -68,10 +68,10 @@ test("un particulier publie une annonce avec photo, visible dans la Marketplace 
   await expectListed(page, `/marketplace?q=${encodeURIComponent(title)}`, title, true);
   await expect(page.getByText(/Particulier · Samia/)).toBeVisible();
   await expectListed(page, `/vide-dressing?q=${encodeURIComponent(title)}`, title, false);
-  await page.goto(`/catalogue?q=${encodeURIComponent(title)}`);
+  await page.goto(enFrancais(`/catalogue?q=${encodeURIComponent(title)}`));
   await expect(page.getByText(title)).toHaveCount(0);
 
-  await page.goto("/compte/annonces");
+  await page.goto(enFrancais("/compte/annonces"));
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 });
 
@@ -81,7 +81,10 @@ test("le Vide-Dressing reste à la mode des particuliers", async ({ page }) => {
 
   await expectListed(page, `/vide-dressing?q=${encodeURIComponent(dressing.title)}`, dressing.title, true);
   await expectListed(page, `/marketplace?q=${encodeURIComponent(dressing.title)}`, dressing.title, false);
-  await page.goto(`/catalogue?q=${encodeURIComponent(dressing.title)}`);
+  await page.goto(enFrancais(`/catalogue?q=${encodeURIComponent(dressing.title)}`));
+  // Le catalogue réunit les friperies et les particuliers ; le filtre « Vendeur » les sépare.
+  await expect(page.getByRole("link", { name: dressing.title }).first()).toBeVisible();
+  await page.goto(enFrancais(`/catalogue?vendeur=pro&q=${encodeURIComponent(dressing.title)}`));
   await expect(page.getByText(dressing.title)).toHaveCount(0);
 
   const seller2 = await clientFor(seller.email);
@@ -102,7 +105,7 @@ test("les filtres suivent la catégorie : type de vélo, prix et vendeur", async
   const vtt = await seedListing(seller.email, { title: `VTT ${marker}`, attributes: { type_velo: "vtt" }, price: 300000 });
   const route = await seedListing(seller.email, { title: `Route ${marker}`, attributes: { type_velo: "route" }, price: 900000 });
 
-  await page.goto(`/marketplace?categorie=velos&q=${marker}`);
+  await page.goto(enFrancais(`/marketplace?categorie=velos&q=${marker}`));
   await expect(page.getByRole("heading", { level: 1, name: "Vélos" })).toBeVisible();
   await page.getByRole("button", { name: /Filtres/ }).click();
   await expect(page.getByRole("dialog", { name: "Filtrer les annonces" })).toBeVisible();
@@ -135,7 +138,7 @@ test("acheteur et vendeur échangent, personne d'autre ne lit", async ({ page, b
   const sellerPage = await sellerContext.newPage();
   await signIn(sellerPage, seller.email, "/compte/notifications");
   await expect(sellerPage.getByText(`Nouveau message à propos de « ${listing.title} »`)).toBeVisible();
-  await sellerPage.goto("/compte/echanges");
+  await sellerPage.goto(enFrancais("/compte/echanges"));
   await sellerPage.getByRole("link", { name: /Ines Acheteuse/ }).click();
   await sellerPage.getByLabel("Message").fill("Oui, samedi matin.");
   await sellerPage.getByRole("button", { name: "Envoyer" }).click();
@@ -148,7 +151,7 @@ test("acheteur et vendeur échangent, personne d'autre ne lit", async ({ page, b
   const strangerContext = await browser.newContext();
   const strangerPage = await strangerContext.newPage();
   await signIn(strangerPage, stranger.email, "/compte");
-  const response = await strangerPage.goto(new URL(threadUrl).pathname);
+  const response = await strangerPage.goto(enFrancais(new URL(threadUrl).pathname));
   expect(response?.status()).toBe(404);
   await strangerContext.close();
 });
@@ -163,7 +166,7 @@ test("vendue, l'annonce quitte la Marketplace ; supprimée, elle disparaît", as
   await expect(page.getByText("Cette annonce est vendue.")).toBeVisible();
   await expectListed(page, `/marketplace?q=${encodeURIComponent(listing.title)}`, listing.title, false);
 
-  await page.goto("/compte/annonces");
+  await page.goto(enFrancais("/compte/annonces"));
   await page.getByRole("button", { name: "Supprimer" }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
   // Tant que la confirmation est ouverte, la liste est masquée : on attend sa fermeture.
@@ -181,38 +184,44 @@ test("une boutique vend aussi dans la Marketplace, sans toucher au catalogue mod
 
   await expectListed(page, `/marketplace?q=${encodeURIComponent(product.title!)}`, product.title!, true);
   await expect(page.getByText(shop.name).first()).toBeVisible();
-  await page.goto(`/catalogue?q=${encodeURIComponent(product.title!)}`);
+  await page.goto(enFrancais(`/catalogue?q=${encodeURIComponent(product.title!)}`));
   await expect(page.getByText(product.title!)).toHaveCount(0);
 });
 
-test("mobile : accueil, portant, vente, cabine et compte dans la barre du bas, les rubriques en haut", async ({ page }) => {
-  await page.goto("/");
+test("mobile : cinq gestes dans la barre du bas, le reste depuis la recherche et l'accueil", async ({ page }) => {
+  await page.goto(enFrancais("/"));
   const tabbar = page.getByRole("navigation", { name: "Navigation principale" }).last();
-  for (const name of ["Accueil", "Chine", "Vendre", "Cabine", "Compte"]) {
+  for (const name of ["Accueil", "Articles", "Vendre", "Favoris", "Compte"]) {
     await expect(tabbar.getByRole("link", { name })).toBeVisible();
   }
-  const rubriques = page.getByRole("navigation", { name: "Rubriques" });
-  for (const name of ["Mode", "Marketplace", "Vide-Dressing"]) {
-    await expect(rubriques.getByRole("link", { name })).toBeVisible();
+
+  // Chaque page de l'ancien menu garde un chemin depuis l'accueil.
+  const main = page.getByRole("main");
+  for (const [name, href] of [
+    ["Vide-dressing", "/fr/vide-dressing"],
+    ["Objets", "/fr/marketplace"],
+    ["Lives", "/fr/lives"],
+    ["Essayer une tenue", "/fr/tenues/nouvelle"],
+    ["Styliste", "/fr/stylist"],
+    ["Fripe Walk", "/fr/walk"],
+    ["Portant", "/fr/chine"],
+  ]) {
+    await expect(main.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", href);
   }
 
-  await tabbar.getByRole("link", { name: "Chine" }).click();
+  await main.getByRole("link", { name: /^Portant/ }).click();
   await expect(page).toHaveURL(/\/chine$/);
-  await expect(page.getByRole("navigation", { name: "Navigation principale" }).last().getByRole("link", { name: "Chine" })).toHaveAttribute("aria-current", "page");
-  await page.goto("/");
-
-  await rubriques.getByRole("link", { name: "Marketplace" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Marketplace" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Onglets : Essayer" }).getByRole("link", { name: "Fouiller" })).toHaveAttribute("aria-current", "page");
 
   await tabbar.getByRole("link", { name: "Vendre" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Que veux-tu vendre ?" })).toBeVisible();
-  await expect(tabbar.getByRole("link", { name: "Vendre" })).toHaveAttribute("aria-current", "page");
+  await expect(tabbar.getByRole("link", { name: "Vendre" })).toHaveAttribute("aria-current", "true");
 });
 
-test("arabe : la rubrique Marketplace s'appelle « سلع متنوعة »", async ({ page }) => {
-  await page.goto("/ar");
-  await expect(page.getByRole("navigation", { name: "الأقسام" }).getByRole("link", { name: "سلع متنوعة" })).toBeVisible();
+test("arabe : les objets s'appellent « أغراض »", async ({ page }) => {
+  await page.goto(enFrancais("/ar"));
+  await expect(page.getByRole("main").getByRole("link", { name: /^أغراض/ })).toBeVisible();
   const tabbar = page.getByRole("navigation", { name: "التنقل الرئيسي" }).last();
-  await expect(tabbar.getByRole("link", { name: "تحويس" })).toBeVisible();
+  await expect(tabbar.getByRole("link", { name: "الملابس" })).toBeVisible();
   await expect(page.getByText("السوق", { exact: true })).toHaveCount(0);
 });

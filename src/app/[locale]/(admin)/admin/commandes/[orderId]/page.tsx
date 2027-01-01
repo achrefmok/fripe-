@@ -23,7 +23,7 @@ export default async function AdminOrderPage({
   return (
     <div className="max-w-2xl">
       <p className="mb-3 font-semibold">{order.shops?.name}</p>
-      <OrderDetail order={order} />
+      <OrderDetail order={order} as="h1" />
       {order.status !== "delivered" && order.status !== "cancelled" ? (
         <div className="mt-6">
           <AdminCancelOrderButton orderId={order.id} />

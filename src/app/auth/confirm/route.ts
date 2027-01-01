@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSiteUrl } from "@/lib/env";
+import { claimProvenEmail } from "@/features/auth/ownership";
 import { createClient } from "@/lib/supabase/server";
 import { nextPath } from "../next-path";
 
@@ -16,9 +17,12 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && type && ALLOWED_TYPES.includes(type)) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
 
-    if (!error) {
+    // Le lien reçu prouve l'adresse : voir ownership.ts.
+    if (!error && data.user && !(await claimProvenEmail(supabase, data.user))) {
+      await supabase.auth.signOut({ scope: "local" });
+    } else if (!error) {
       return NextResponse.redirect(new URL(destination, getSiteUrl()));
     }
   }

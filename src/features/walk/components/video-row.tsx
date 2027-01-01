@@ -105,7 +105,7 @@ export function VideoRow({
                 <label className="flex items-center gap-2 py-2 text-sm">
                   <input
                     type="checkbox"
-                    className="size-4 accent-[var(--harissa)]"
+                    className="size-4 accent-[var(--line)]"
                     checked={selected.has(product.id)}
                     disabled={!selected.has(product.id) && selected.size >= 8}
                     onChange={() => toggle(product.id)}

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, resetDeliveryGrid, seedProduct, unique } from "./market-helpers";
 
 // Fabrique une vraie vidéo WebM dans le navigateur : aucun fichier binaire dans le dépôt.
 async function makeWebm(page: Page, width: number, height: number, seconds: number) {
-  await page.goto("/mentions-legales");
+  await page.goto(enFrancais("/mentions-legales"));
 
   const base64 = await page.evaluate(
     async ({ width, height, seconds }) => {
@@ -88,14 +88,14 @@ test.describe("corrections de la phase 2", () => {
       `/vendeur/boutique/${intruder.id}/produits/${product.id}`,
       `/vendeur/boutique/${intruder.id}/commandes/00000000-0000-4000-8000-000000000000`,
     ]) {
-      const response = await page.goto(path);
+      const response = await page.goto(enFrancais(path));
       expect(response?.status(), path).toBe(404);
     }
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, client.email);
 
-    const response = await page.goto("/compte/commandes/00000000-0000-4000-8000-000000000000");
+    const response = await page.goto(enFrancais("/compte/commandes/00000000-0000-4000-8000-000000000000"));
     expect(response?.status()).toBe(404);
   });
 
@@ -116,10 +116,10 @@ test.describe("corrections de la phase 2", () => {
     );
     expect(anon.ok()).toBe(false);
 
-    await page.goto(`/produit/${product.id}`);
+    await page.goto(enFrancais(`/produit/${product.id}`));
     expect(await page.content()).not.toContain(reference);
 
-    await page.goto(`/catalogue?q=${reference}`);
+    await page.goto(enFrancais(`/catalogue?q=${reference}`));
     await expect(page.getByRole("heading", { name: /Rien ne correspond/ })).toBeVisible();
 
     await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/produits?onglet=published&q=${reference}`);
@@ -153,11 +153,11 @@ test.describe("corrections de la phase 2", () => {
     await page.getByRole("button", { name: "Confirmer la commande" }).click();
     await expect(page.getByRole("heading", { name: "Commande envoyée" })).toBeVisible();
 
-    await page.goto(`/produit/${product.id}`);
+    await page.goto(enFrancais(`/produit/${product.id}`));
     await expect(page.getByText("Quelqu'un l'a réservée")).toBeVisible();
 
     const { data: order } = await admin.from("orders").select("id").eq("client_id", client.id).single();
-    await page.context().clearCookies();
+    await forgetSession(page);
 
     await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/commandes/${order!.id}`);
     await page.getByRole("button", { name: "Confirmer", exact: true }).click();
@@ -165,7 +165,7 @@ test.describe("corrections de la phase 2", () => {
     await page.getByRole("button", { name: "Marquer livrée" }).click();
     await expect(page.getByText("Livrée", { exact: true })).toBeVisible();
 
-    await page.goto(`/produit/${product.id}`);
+    await page.goto(enFrancais(`/produit/${product.id}`));
     await expect(page.getByText("Cette pièce a trouvé preneur")).toBeVisible();
   });
 
@@ -180,7 +180,7 @@ test.describe("corrections de la phase 2", () => {
     await page.getByLabel("Tunis", { exact: true }).fill("4,500");
     await page.getByRole("button", { name: "Enregistrer les tarifs" }).click();
     await expect(page.getByText("Tarifs enregistrés")).toBeVisible();
-    await page.context().clearCookies();
+    await forgetSession(page);
 
     await admin.from("cart_items").insert({ user_id: client.id, product_id: product.id });
     await signIn(page, client.email, "/commande");
@@ -226,8 +226,8 @@ test.describe("Fripe Walk", () => {
     await page.getByRole("button", { name: "Enregistrer les pièces" }).click();
     await expect(page.getByText("Pièces associées", { exact: true })).toBeVisible();
 
-    await page.context().clearCookies();
-    await page.goto(`/walk?v=${row!.id}`);
+    await forgetSession(page);
+    await page.goto(enFrancais(`/walk?v=${row!.id}`));
 
     const player = page.locator('[data-active="true"] video');
     await expect(player).toHaveAttribute("src", /shop-videos/);
@@ -236,8 +236,7 @@ test.describe("Fripe Walk", () => {
       timeout: 15_000,
     }).toBeGreaterThan(0);
 
-    await page.getByRole("button", { name: "1 pièce" }).first().click();
-    await page.getByRole("link", { name: new RegExp(product.title!) }).click();
+    await page.getByRole("link", { name: new RegExp(product.title!) }).first().click();
     await expect(page.getByRole("heading", { name: product.title! })).toBeVisible();
   });
 
@@ -346,14 +345,14 @@ test("suivi : abonnement, compteur, arrivages, désabonnement", async ({ page })
   await page.getByRole("button", { name: "Suivre" }).click();
   await expect(page.getByText("1 abonné")).toBeVisible();
 
-  await page.goto("/compte/suivis");
-  await expect(page.getByRole("link", { name: new RegExp(product.title!) })).toBeVisible();
+  await page.goto(enFrancais("/compte/suivis"));
+  await expect(page.getByRole("link", { name: new RegExp(product.title!) }).first()).toBeVisible();
 
-  await page.goto(`/boutique/${shop.slug}`);
+  await page.goto(enFrancais(`/boutique/${shop.slug}`));
   await page.getByRole("button", { name: "Suivie" }).click();
   await expect(page.getByText("Aucun abonné")).toBeVisible();
 
-  await page.goto("/compte/suivis");
+  await page.goto(enFrancais("/compte/suivis"));
   await expect(page.getByRole("heading", { name: "Tu ne suis aucune boutique" })).toBeVisible();
 });
 
@@ -395,17 +394,17 @@ test.describe("messagerie", () => {
     await page.getByRole("button", { name: "Envoyer" }).click();
     await expect(seller.getByText("Je passe demain")).toBeVisible({ timeout: 10_000 });
 
-    await seller.goto(`/vendeur/boutique/${shop.id}/messages`);
+    await seller.goto(enFrancais(`/vendeur/boutique/${shop.id}/messages`));
     await expect(seller.getByText("1 non lu")).toHaveCount(0);
     await sellerContext.close();
 
     await page.reload();
     await expect(page.getByText("Oui, toujours là")).toBeVisible();
 
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, stranger.email);
 
-    const refused = await page.goto(`/compte/messages/${conversationId}`);
+    const refused = await page.goto(enFrancais(`/compte/messages/${conversationId}`));
     expect(refused?.status()).toBe(404);
     expect(await page.content()).not.toContain("Bonjour, encore");
   });
@@ -463,7 +462,7 @@ test.describe("messagerie", () => {
     await page.getByRole("dialog").getByRole("textbox").fill("Quelle longueur de manche ?");
     await page.getByRole("dialog").getByRole("button", { name: "Confirmer" }).click();
     await expect(page).toHaveURL(/messages\/[0-9a-f-]{36}$/);
-    await page.context().clearCookies();
+    await forgetSession(page);
 
     await signIn(page, client.email, "/compte/messages");
     await expect(page.getByText("1 non lu")).toBeVisible();
@@ -477,7 +476,7 @@ test("AI Stylist : tenues réelles dans le budget, jamais de pièce inventée", 
   const bottom = await seedProduct(shop.id, { title: `Jean stylist ${unique("j")}`, size, price: 25000, categorySlug: "jeans" });
   const expensive = await seedProduct(shop.id, { title: `Cher ${unique("c")}`, size, price: 90000, categorySlug: "jeans" });
 
-  await page.goto("/stylist");
+  await page.goto(enFrancais("/stylist"));
   await expect(page.getByText("pas sur un modèle d'intelligence artificielle")).toBeVisible();
 
   await page.getByLabel("Budget (DT)").fill("60");
@@ -496,24 +495,25 @@ test("AI Stylist : tenues réelles dans le budget, jamais de pièce inventée", 
   await expect(page.getByText("Aucune tenue possible")).toBeVisible();
 });
 
+// Même marque pour les deux hauts : la proposition moins chère reste celle-ci, quoi que contienne la base.
 test("Outfit Builder : prix, budget, remplacement, moins chère, sauvegarde, partage, panier", async ({ page }) => {
   const shop = await createApprovedShop();
   const token = unique("o");
-  const top = await seedProduct(shop.id, { title: `Haut ${token}`, price: 40000, categorySlug: "t-shirts" });
-  const cheapTop = await seedProduct(shop.id, { title: `Hautbis ${token}`, price: 15000, categorySlug: "t-shirts" });
+  const top = await seedProduct(shop.id, { title: `Haut ${token}`, price: 40000, brand: token, categorySlug: "t-shirts" });
+  const cheapTop = await seedProduct(shop.id, { title: `Hautbis ${token}`, price: 15000, brand: token, categorySlug: "t-shirts" });
   const bottom = await seedProduct(shop.id, { title: `Bas ${token}`, price: 35000, categorySlug: "pantalons" });
   const client = await createConfirmedUser("tenue");
 
   await signIn(page, client.email, "/tenues/nouvelle");
 
   await page.getByRole("button", { name: "Choisir Haut" }).click();
-  await page.getByRole("textbox", { name: "Rechercher une pièce" }).fill(`Haut ${token}`);
+  await page.getByRole("searchbox", { name: "Rechercher une pièce" }).fill(`Haut ${token}`);
   await page.getByRole("button", { name: "Voir" }).click();
   await page.getByRole("button", { name: new RegExp(top.title!) }).click();
   await expect(page.getByTestId("outfit-total")).toHaveText("40 DT");
 
   await page.getByRole("button", { name: "Choisir Bas" }).click();
-  await page.getByRole("textbox", { name: "Rechercher une pièce" }).fill(`Bas ${token}`);
+  await page.getByRole("searchbox", { name: "Rechercher une pièce" }).fill(`Bas ${token}`);
   await page.getByRole("button", { name: "Voir" }).click();
   await page.getByRole("button", { name: new RegExp(bottom.title!) }).click();
   await expect(page.getByTestId("outfit-total")).toHaveText("75 DT");
@@ -522,14 +522,14 @@ test("Outfit Builder : prix, budget, remplacement, moins chère, sauvegarde, par
   await expect(page.getByText("Cette tenue dépasse ton budget.")).toBeVisible();
 
   await page.getByRole("button", { name: "Remplacer Haut" }).click();
-  await page.getByRole("textbox", { name: "Rechercher une pièce" }).fill(`Hautbis ${token}`);
+  await page.getByRole("searchbox", { name: "Rechercher une pièce" }).fill(`Hautbis ${token}`);
   await page.getByRole("button", { name: "Voir" }).click();
   await page.getByRole("button", { name: new RegExp(cheapTop.title!) }).click();
   await expect(page.getByTestId("outfit-total")).toHaveText("50 DT");
   await expect(page.getByText("Cette tenue dépasse ton budget.")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Remplacer Haut" }).click();
-  await page.getByRole("textbox", { name: "Rechercher une pièce" }).fill(`Haut ${token}`);
+  await page.getByRole("searchbox", { name: "Rechercher une pièce" }).fill(`Haut ${token}`);
   await page.getByRole("button", { name: "Voir" }).click();
   await page.getByRole("button", { name: new RegExp(`^${top.title}`) }).click();
   await expect(page.getByTestId("outfit-total")).toHaveText("75 DT");
@@ -554,8 +554,8 @@ test("Outfit Builder : prix, budget, remplacement, moins chère, sauvegarde, par
     .eq("user_id", client.id);
   expect(count).toBe(2);
 
-  await page.context().clearCookies();
-  await page.goto(shared);
+  await forgetSession(page);
+  await page.goto(enFrancais(shared));
   await expect(page.getByRole("heading", { name: "Tenue d'été" })).toBeVisible();
   await expect(page.getByText("50 DT", { exact: true })).toBeVisible();
 
@@ -602,7 +602,7 @@ test("Drop Alert : notification interne, badge, pause, sans doublon", async ({ p
   const match = await publish(30000);
   await publish(90000);
 
-  await page.goto("/compte/notifications");
+  await page.goto(enFrancais("/compte/notifications"));
   await expect(page.getByText(match.title)).toBeVisible();
   await expect(page.getByTestId("account-badge")).toBeVisible();
 
@@ -614,7 +614,7 @@ test("Drop Alert : notification interne, badge, pause, sans doublon", async ({ p
 
   await page.getByRole("button", { name: "Tout marquer comme lu" }).click();
   await expect(page.getByRole("button", { name: "Tout marquer comme lu" })).toHaveCount(0);
-  await page.goto("/compte/alertes");
+  await page.goto(enFrancais("/compte/alertes"));
   await expect(page.getByTestId("account-badge")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Mettre en pause" }).click();
@@ -651,15 +651,15 @@ test("modération : signalements, décision admin, historique, permissions", asy
     p_body: "Message signalé",
   });
 
-  await page.goto(`/compte/messages/${conversationId}`);
+  await page.goto(enFrancais(`/compte/messages/${conversationId}`));
   await page.getByRole("button", { name: "Signaler" }).click();
   await page.getByLabel("Motif").selectOption({ label: "Harcèlement" });
   await page.getByRole("button", { name: "Envoyer le signalement" }).click();
   await expect(page.getByText("Signalement envoyé")).toBeVisible();
 
-  const denied = await page.goto("/admin/signalements");
+  const denied = await page.goto(enFrancais("/admin/signalements"));
   expect(denied?.status()).toBe(404);
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const manager = await createAdminUser();
   await signIn(page, manager.email, "/admin/signalements");
@@ -681,11 +681,11 @@ test("modération : signalements, décision admin, historique, permissions", asy
   await expect(page.getByText(productNote)).toBeVisible();
   await expect(page.getByText(conversationNote)).toBeVisible();
 
-  await page.goto("/admin/audit");
+  await page.goto(enFrancais("/admin/audit"));
   await expect(page.getByText("report.remove_content", { exact: true }).first()).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
-  const removed = await page.goto(`/produit/${product.id}`);
+  const removed = await page.goto(enFrancais(`/produit/${product.id}`));
   expect(removed?.status()).toBe(404);
 
   await signIn(page, reporter.email, `/compte/messages/${conversationId}`);
@@ -734,7 +734,7 @@ test("textes extrêmes : aucune page ne déborde et les actions restent cliquabl
   });
 
   const expectNoOverflow = async (path: string) => {
-    await page.goto(path, { waitUntil: "networkidle" });
+    await page.goto(enFrancais(path), { waitUntil: "networkidle" });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -771,7 +771,7 @@ test("textes extrêmes : aucune page ne déborde et les actions restent cliquabl
     await expectNoOverflow(path);
   }
 
-  await page.context().clearCookies();
+  await forgetSession(page);
   await signIn(page, shop.owner.email);
 
   for (const path of [
@@ -799,7 +799,7 @@ test("interfaces mobiles et arabes de la phase 3", async ({ page }) => {
 
   const expectNoOverflow = async (paths: string[]) => {
     for (const path of paths) {
-      await page.goto(path, { waitUntil: "networkidle" });
+      await page.goto(enFrancais(path), { waitUntil: "networkidle" });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
@@ -824,19 +824,19 @@ test("interfaces mobiles et arabes de la phase 3", async ({ page }) => {
   await expectNoOverflow(clientPaths);
   await expectNoOverflow(clientPaths.map((path) => `/ar${path}`));
 
-  await page.goto("/ar/compte/alertes");
+  await page.goto(enFrancais("/ar/compte/alertes"));
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("button", { name: "إنشاء تنبيه" })).toBeVisible();
 
-  await page.goto(`/ar/compte/messages/${conversationId}`);
+  await page.goto(enFrancais(`/ar/compte/messages/${conversationId}`));
   await expect(page.getByRole("button", { name: "إبلاغ" })).toBeVisible();
 
-  await page.goto("/ar/stylist");
+  await page.goto(enFrancais("/ar/stylist"));
   await expect(page.getByText("ليس على نموذج ذكاء اصطناعي")).toBeVisible();
   await page.getByLabel("الميزانية (د.ت)").fill("10");
   await page.getByRole("button", { name: "تركيب إطلالاتي" }).click();
   await expect(page.getByText("لا توجد إطلالة ممكنة")).toBeVisible();
 
-  await page.goto("/ar/tenues/nouvelle");
-  await expect(page.getByText("الجزء العلوي")).toBeVisible();
+  await page.goto(enFrancais("/ar/tenues/nouvelle"));
+  await expect(page.getByRole("button", { name: "اختيار الجزء العلوي" })).toBeVisible();
 });

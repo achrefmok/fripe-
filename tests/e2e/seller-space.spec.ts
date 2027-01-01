@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, PNG, seedProduct } from "./market-helpers";
 
 const sections = (page: Page) => page.getByRole("navigation", { name: "Sections de la boutique" });
@@ -44,7 +44,7 @@ test("espace vendeur : barre du bas, accueil essentiel, boutique et compte", asy
 
   // Les pages retirées n'existent plus.
   for (const path of ["/stock", "/collections", "/arrivages", "/publication-rapide"]) {
-    expect((await page.goto(`/vendeur/boutique/${shop.id}${path}`))?.status()).toBe(404);
+    expect((await page.goto(enFrancais(`/vendeur/boutique/${shop.id}${path}`)))?.status()).toBe(404);
   }
 });
 
@@ -168,7 +168,7 @@ test("LIVE : refusé sans autorisation, même par l'API ; ouvert puis retiré pa
   await expect(toggle).toHaveAttribute("aria-checked", "true");
 
   // La boutique voit le LIVE et en crée un.
-  await page.goto(`/vendeur/boutique/${shop.id}`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}`));
   await sections(page).getByRole("link", { name: "LIVE" }).click();
   await expect(page).toHaveURL(/\/lives$/);
   await page.getByLabel("Titre").fill("Arrivage du samedi");
@@ -185,7 +185,7 @@ test("LIVE : refusé sans autorisation, même par l'API ; ouvert puis retiré pa
   const start = await seller.rpc("start_live", { p_live_id: lives![0].id });
   expect(start.error?.message).toBe("live_not_allowed");
 
-  await page.goto(`/vendeur/boutique/${shop.id}/lives/${lives![0].id}`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/lives/${lives![0].id}`));
   await expect(page).toHaveURL(/\/lives$/);
   await expect(page.getByText("Le LIVE n'est pas activé pour ta boutique")).toBeVisible();
   await expect(sections(page).getByRole("link", { name: "LIVE" })).toHaveCount(0);
@@ -202,7 +202,7 @@ test("arabe : navigation vendeur de droite à gauche et formulaire d'article", a
   }
   await expect(page.getByRole("link", { name: /إضافة منتج/ }).first()).toBeVisible();
 
-  await page.goto(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`, { waitUntil: "networkidle" });
+  await page.goto(enFrancais(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`), { waitUntil: "networkidle" });
   await page.getByLabel("الصنف").selectOption({ label: "ملابس سفلية" });
   await expect(page.getByLabel("المقاس").locator("option", { hasText: "M" }).first()).toBeAttached();
   await page.getByText("تفاصيل أكثر", { exact: true }).click();

@@ -417,13 +417,13 @@ enabled = true
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
 [auth.email.template.confirmation]
-subject = "Confirme ton compte FRIPE | أكّد حسابك في FRIPE"
+subject = "Confirme ton compte Friptex | أكّد حسابك في Friptex"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.magic_link]
-subject = "Ton code FRIPE | رمز الدخول إلى FRIPE"
+subject = "Ton code Friptex | رمز الدخول إلى Friptex"
 content_path = "./supabase/templates/magic-link.html"
 
 [auth.email.template.recovery]
-subject = "Nouveau mot de passe FRIPE | كلمة سر جديدة في FRIPE"
+subject = "Nouveau mot de passe Friptex | كلمة سر جديدة في Friptex"
 content_path = "./supabase/templates/recovery.html"

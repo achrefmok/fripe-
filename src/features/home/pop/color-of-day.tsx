@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { CutPhoto } from "@/components/piece/cut-photo";
 import { Link } from "@/i18n/navigation";
 import { productImageUrl } from "@/lib/utils/storage";
 
@@ -46,7 +46,7 @@ export function ColorOfDay({ title, label, swatches }: { title: string; label: s
             <li key={piece.id} style={{ "--i": index } as React.CSSProperties}>
               <Link prefetch={false} href={`/produit/${piece.id}`} className="pp-color__piece">
                 <span className="pp-sticker pp-sticker--big">
-                  <Image src={productImageUrl(piece.imagePath)} alt="" fill sizes="(min-width: 768px) 280px, 30vw" className="object-cover" />
+                  <CutPhoto src={productImageUrl(piece.imagePath)} alt="" sizes="(min-width: 768px) 280px, 30vw" />
                 </span>
                 <span className="pp-color__name" dir="auto">{piece.title}</span>
                 <span className="pp-color__price">{piece.price}</span>

@@ -1,4 +1,6 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { shareMetadata } from "@/components/seo/share-metadata";
 import ar from "./content/ar.json";
 import fr from "./content/fr.json";
 
@@ -20,12 +22,14 @@ function Text({ value }: { value: string }) {
   );
 }
 
-export async function legalTitle(slug: LegalSlug) {
+export async function legalMetadata(slug: LegalSlug) {
   const content = (await getLocale()) === "ar" ? ar : fr;
-  return content.pages[slug].title;
+  const { title } = content.pages[slug];
+  const meta = await getTranslations("meta.pages");
+  return shareMetadata({ title, description: meta("legal", { title }) });
 }
 
-export async function LegalPage({ slug }: { slug: LegalSlug }) {
+export async function LegalPage({ slug, children }: { slug: LegalSlug; children?: ReactNode }) {
   const content = (await getLocale()) === "ar" ? ar : fr;
   const page = content.pages[slug];
   const isDraft = page.sections.some((section) => section.body.some((line) => PLACEHOLDER.test(line)));
@@ -50,6 +54,7 @@ export async function LegalPage({ slug }: { slug: LegalSlug }) {
           ))}
         </section>
       ))}
+      {children}
     </article>
   );
 }

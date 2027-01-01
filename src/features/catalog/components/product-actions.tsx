@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { toggleFavorite } from "@/features/catalog/actions";
 import { addToCart } from "@/features/orders/actions";
 import { cancelReservation, reserveProduct } from "@/features/reservations/actions";
+import { setCartPanel } from "@/features/orders/cart-panel-store";
+import { refreshBadges } from "@/hooks/use-badges";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { ActionResult } from "@/lib/utils/action-result";
 import { formatDateTime, formatDuration } from "@/lib/utils/format";
@@ -134,9 +136,7 @@ export function ProductActions({
           </Button>
           <div className="grid grid-cols-2 gap-2">
             {inCart ? (
-              <Button asChild variant="outline">
-                <Link href="/panier">{t("goToCart")}</Link>
-              </Button>
+              <Button variant="outline" onClick={() => setCartPanel(true)}>{t("goToCart")}</Button>
             ) : (
               <Button
                 variant="outline"
@@ -145,7 +145,8 @@ export function ProductActions({
                   run(
                     () => addToCart(productId),
                     () => {
-                      toast.success(t("addedToCart"));
+                      refreshBadges();
+                      toast.success(t("addedToCart"), { action: { label: t("goToCart"), onClick: () => setCartPanel(true) } });
                       router.refresh();
                     },
                   )
@@ -178,14 +179,14 @@ export function ProductActions({
         </>
       ) : null}
 
-      <div className="flex gap-1">
-        {signedIn ? (
-          <Button
+      <div className="flex flex-wrap gap-1">
+        <Button
             variant="ghost"
             disabled={pending}
             aria-pressed={favorite}
+            // Sans compte, le cœur mène à la connexion puis revient sur la pièce.
             onClick={() =>
-              run(
+              !signedIn ? router.push(signInHref) : run(
                 async () => {
                   const result = await toggleFavorite(productId);
                   if (result.ok) setFavorite(result.data.favorite);
@@ -197,8 +198,7 @@ export function ProductActions({
           >
             <Heart className={favorite ? "fill-harissa text-harissa" : ""} />
             {favorite ? t("unfavorite") : t("favorite")}
-          </Button>
-        ) : null}
+        </Button>
         <Button variant="ghost" onClick={share}>
           <Share2 />
           {t("share")}

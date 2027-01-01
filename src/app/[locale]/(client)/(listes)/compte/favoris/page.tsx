@@ -21,7 +21,10 @@ export default async function FavoritesPage() {
       <div className="mt-6 grid gap-10">
         {favorites.length || !listings.length ? (
           favorites.length ? (
-            <ProductGrid products={favorites} />
+            <section>
+              <h2 className="sr-only">{market("boutiqueBadge")}</h2>
+              <ProductGrid products={favorites} />
+            </section>
           ) : (
             <EmptyState title={t("emptyTitle")} body={t("emptyBody")} />
           )

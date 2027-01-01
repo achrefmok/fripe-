@@ -47,7 +47,7 @@ test("commande : la livraison se coche, le retrait est gratuit", async ({ page }
   await signIn(page, client.email, "/commande");
   const delivery = page.getByRole("radio", { name: "Livraison à domicile" });
   await expect(delivery).toBeChecked();
-  await expect(delivery).toHaveAccessibleDescription("Le prix dépend de ton gouvernorat, fixé par FRIPE.");
+  await expect(delivery).toHaveAccessibleDescription("Le prix dépend de ton gouvernorat, fixé par Friptex.");
 
   await page.getByLabel("Gouvernorat").selectOption({ label: "Tunis" });
   await expect(delivery).toHaveAccessibleDescription("8 DT, payés à la livraison");

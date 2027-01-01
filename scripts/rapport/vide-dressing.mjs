@@ -89,7 +89,7 @@ async function journey(browser, group, options) {
   page.setDefaultTimeout(15_000);
 
   await attempt(group, "Accueil", async () => {
-    await page.goto(`${BASE}/vide-dressing`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/fr/vide-dressing`, { waitUntil: "networkidle" });
     check(group, "Titre du héros", await page.getByRole("heading", { level: 1, name: /Les dressings/ }).isVisible());
     check(group, "Bandeau défilant", await page.getByRole("region", { name: "Les dernières arrivées" }).isVisible());
     await page.waitForTimeout(2600);
@@ -131,7 +131,7 @@ async function journey(browser, group, options) {
   });
 
   await attempt(group, "Lot", async () => {
-    await page.goto(`${BASE}/vide-dressing/dressing/${KARIM}`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/fr/vide-dressing/dressing/${KARIM}`, { waitUntil: "networkidle" });
     check(group, "Page du dressing", await page.getByRole("heading", { level: 1, name: /Le dressing de Karim/ }).isVisible());
     const propose = page.getByRole("button", { name: "Proposer ce lot à Karim" });
     check(group, "Proposer est désactivé à vide", await propose.isDisabled());
@@ -150,7 +150,7 @@ async function journey(browser, group, options) {
   });
 
   await attempt(group, "Coup de foudre", async () => {
-    await page.goto(`${BASE}/vide-dressing/coup-de-foudre`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/fr/vide-dressing/coup-de-foudre`, { waitUntil: "networkidle" });
     const progress = page.getByText(/^1 \/ \d pièces du jour$/);
     check(group, "Pile des pièces du jour", await progress.isVisible());
     const like = await page.getByRole("button", { name: "Coup de cœur" }).boundingBox();
@@ -184,7 +184,7 @@ async function extras(browser) {
   await attempt("Arabe", "Page en arabe", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "ar-TN" });
     const page = await context.newPage();
-    await page.goto(`${BASE}/ar/vide-dressing`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/vide-dressing`, { waitUntil: "networkidle" });
     check("Arabe", "Sens droite à gauche", (await page.evaluate(() => document.documentElement.dir)) === "rtl");
     check("Arabe", "Pas de défilement horizontal", (await overflow(page)) <= 0);
     await page.waitForTimeout(2600);
@@ -195,7 +195,7 @@ async function extras(browser) {
   await attempt("Accessibilité", "Mouvement réduit", async () => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
     const page = await context.newPage();
-    await page.goto(`${BASE}/vide-dressing`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/fr/vide-dressing`, { waitUntil: "networkidle" });
     const animation = await page.locator(".vd-ticker__track").evaluate((element) => getComputedStyle(element).animationName);
     check("Accessibilité", "Mouvement réduit : le bandeau s'arrête", animation === "none", animation);
     await context.close();
@@ -205,7 +205,7 @@ async function extras(browser) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
     const page = await context.newPage();
     await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await page.goto(`${BASE}/vide-dressing/dressing/${KARIM}`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/fr/vide-dressing/dressing/${KARIM}`, { waitUntil: "networkidle" });
     await page.waitForTimeout(3200);
     await page.getByRole("button", { name: "Ajouter Sac à main rouge au lot" }).click();
     await page.waitForTimeout(800);

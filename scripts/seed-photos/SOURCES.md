@@ -42,3 +42,17 @@ Les identifiants sont ceux des fichiers `images.unsplash.com/photo-<identifiant>
 ## Visuels de l'interface
 
 `public/visuals/connexion-poncho.jpg` reprend `poncho-crochet.jpg` (même photo Unsplash, même licence) pour le panneau des pages de connexion.
+
+## Accueil, « À découvrir aussi » (`public/visuals/accueil/`)
+
+Même source et même licence. Recadrées en carré, 480 px.
+
+| Fichier | Photo Unsplash |
+| --- | --- |
+| vide-dressing.jpg | https://unsplash.com/photos/xXJ6utyoSw0 |
+| objets.jpg | https://unsplash.com/photos/7T8vSHYXq4U |
+| lives.jpg | https://unsplash.com/photos/5MRJkV_la-w |
+| essayer.jpg | https://unsplash.com/photos/Ffh2pV0Nq1s |
+| styliste.jpg | https://unsplash.com/photos/Q-72wa9-7Dg |
+| fripe-walk.jpg | https://unsplash.com/photos/CQDkSdPOzYY |
+| portant.jpg | https://unsplash.com/photos/tvG4WvjgsEY |

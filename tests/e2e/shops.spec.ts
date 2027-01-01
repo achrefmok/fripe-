@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  enFrancais, forgetSession,
   admin,
   createAdminUser,
   createConfirmedUser,
@@ -18,12 +19,12 @@ test("parcours 2 : création de boutique, validation admin, audit", async ({ pag
   const name = `Vintage ${Date.now()}`;
 
   await signIn(page, seller.email);
-  await page.goto("/vendeur");
+  await page.goto(enFrancais("/vendeur"));
   await expect(page.getByRole("heading", { name: "Ta boutique commence ici" })).toBeVisible();
 
   const shopId = await createShopInUi(page, name);
   await expect(page.getByText("Ta demande est en cours de vérification.")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const adminUser = await createAdminUser();
   await signIn(page, adminUser.email, "/admin");
@@ -34,9 +35,9 @@ test("parcours 2 : création de boutique, validation admin, audit", async ({ pag
   const { data } = await admin.from("shops").select("status").eq("id", shopId).single();
   expect(data?.status).toBe("approved");
 
-  await page.goto("/admin/audit");
+  await page.goto(enFrancais("/admin/audit"));
   await expect(page.getByText("shop.approved", { exact: true }).first()).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, seller.email, `/vendeur/boutique/${shopId}`);
   await expect(page.getByText("Ta boutique est validée.")).toBeVisible();
@@ -47,7 +48,7 @@ test("refus avec motif, puis nouvelle demande", async ({ page }) => {
   const name = `Refus ${Date.now()}`;
   await signIn(page, seller.email);
   const shopId = await createShopInUi(page, name);
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const adminUser = await createAdminUser();
   await signIn(page, adminUser.email, "/admin/boutiques?statut=pending");
@@ -60,7 +61,7 @@ test("refus avec motif, puis nouvelle demande", async ({ page }) => {
   await page.getByLabel("Motif communiqué à la boutique").fill("Photos de la boutique manquantes");
   await page.getByRole("dialog").getByRole("button", { name: "Confirmer" }).click();
   await expect(page.getByText("Décision enregistrée")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, seller.email, `/vendeur/boutique/${shopId}`);
   await expect(page.getByText("Photos de la boutique manquantes")).toBeVisible();
@@ -73,7 +74,7 @@ test("un slug déjà pris est signalé sur le champ", async ({ page }) => {
   const name = `Double ${Date.now()}`;
   await signIn(page, first.email);
   await createShopInUi(page, name);
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const second = await createConfirmedUser("slug2");
   await signIn(page, second.email);
@@ -93,7 +94,7 @@ test("un vendeur, une boutique : l'espace vendeur mène droit à elle", async ({
   const shopId = await createShopInUi(page, `Unique ${Date.now()}`);
 
   // Avec sa boutique : plus de liste ni de « Nouvelle boutique ».
-  await page.goto("/vendeur");
+  await page.goto(enFrancais("/vendeur"));
   await expect(page).toHaveURL(new RegExp(`/vendeur/boutique/${shopId}$`));
   await expect(page.getByRole("link", { name: "Nouvelle boutique" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Créer ma boutique" })).toHaveCount(0);
@@ -101,7 +102,7 @@ test("un vendeur, une boutique : l'espace vendeur mène droit à elle", async ({
   await expect(page.getByRole("navigation", { name: "Sections de la boutique" }).getByRole("link", { name: "Stats", exact: true })).toBeVisible();
 
   // La page de création renvoie à la boutique existante.
-  await page.goto("/vendeur/creer-boutique");
+  await page.goto(enFrancais("/vendeur/creer-boutique"));
   await expect(page).toHaveURL(new RegExp(`/vendeur/boutique/${shopId}$`));
 });
 
@@ -110,7 +111,7 @@ test("modification de la boutique et envoi d'un logo", async ({ page }) => {
   await signIn(page, seller.email);
   const shopId = await createShopInUi(page, `Logo ${Date.now()}`);
 
-  await page.goto(`/vendeur/boutique/${shopId}/reglages`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shopId}/reglages`));
   await page.getByLabel("Description").fill("Spécialiste des vestes vintage");
   await page.getByRole("button", { name: "Enregistrer" }).first().click();
   await expect(page.getByText("Modifications enregistrées")).toBeVisible();
@@ -142,11 +143,11 @@ test("isolation : un autre vendeur n'accède pas à la boutique", async ({ page 
   await signIn(page, owner.email);
   const name = `Privee ${Date.now()}`;
   const shopId = await createShopInUi(page, name);
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const other = await createConfirmedUser("other");
   await signIn(page, other.email);
-  await page.goto(`/vendeur/boutique/${shopId}`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shopId}`));
 
   // Le squelette de chargement fait partir la réponse avant le notFound() : le statut HTTP
   // n'est pas significatif ici. Ce qui compte, c'est qu'aucune donnée de la boutique ne sorte.
@@ -157,7 +158,7 @@ test("isolation : un autre vendeur n'accède pas à la boutique", async ({ page 
 test("un client n'accède pas à l'administration", async ({ page }) => {
   const client = await createConfirmedUser("nonadmin");
   await signIn(page, client.email);
-  const response = await page.goto("/admin");
+  const response = await page.goto(enFrancais("/admin"));
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
 });
@@ -172,10 +173,10 @@ test("suspension d'un compte depuis l'administration", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Confirmer" }).click();
   await expect(page.getByText("Décision enregistrée")).toBeVisible();
   await expect(page.getByRole("button", { name: "Réactiver" })).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, target.email);
   await expect(page).toHaveURL(/compte-suspendu/);
-  await page.goto("/vendeur/creer-boutique");
+  await page.goto(enFrancais("/vendeur/creer-boutique"));
   await expect(page).toHaveURL(/compte-suspendu/);
 });

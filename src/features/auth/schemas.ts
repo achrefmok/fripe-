@@ -35,7 +35,11 @@ export const profileSchema = z.object({
   ...addressSchema,
 });
 
-export const deleteAccountSchema = z.object({
-  password: z.string().min(1, "passwordRequired"),
-  confirmation: z.literal(true, { error: "confirmationRequired" }),
-});
+// Le mot de passe, ou le code reçu par e-mail pour un compte qui n'en a pas.
+export const deleteAccountSchema = z
+  .object({
+    password: z.string().optional().default(""),
+    code: z.union([z.literal(""), z.string().trim().regex(/^[0-9]{6}$/, "codeInvalid")]).optional().default(""),
+    confirmation: z.literal(true, { error: "confirmationRequired" }),
+  })
+  .refine((value) => value.password || value.code, { path: ["password"], error: "passwordRequired" });

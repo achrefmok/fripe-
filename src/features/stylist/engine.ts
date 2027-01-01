@@ -1,3 +1,5 @@
+import { type FitLabels, sizeMatches } from "@/features/fit/size";
+
 // Moteur de recommandation déterministe : mêmes entrées, mêmes tenues. Aucun service externe.
 // `StylistEngine` permettra de brancher un modèle plus tard sans toucher à l'interface.
 
@@ -57,6 +59,8 @@ export function isCoherentLook(slots: Slot[]) {
 }
 
 export type StylistInput = {
+  // Les tailles calculées pour la personne (haut, bas, pointure) ; une taille écrite à la main passe devant.
+  fit?: FitLabels | null;
   size: string;
   shoeSize: string;
   budgetMillimes: number;
@@ -134,8 +138,10 @@ function sameSize(item: StyleItem, size: string) {
 
 export function fitsInput(item: StyleItem, input: StylistInput) {
   if (item.slot === "accessory") return true;
-  if (item.slot === "shoes") return !input.shoeSize || sameSize(item, input.shoeSize);
-  return !input.size || sameSize(item, input.size);
+  const typed = item.slot === "shoes" ? input.shoeSize : input.size;
+  if (typed) return sameSize(item, typed);
+  if (!input.fit) return true;
+  return sizeMatches(item.size, input.fit[item.slot === "shoes" ? "shoes" : item.slot === "bottom" ? "bottom" : "top"]);
 }
 
 function countMatches(text: string, words: string[]) {

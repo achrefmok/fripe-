@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { decodeFit } from "@/features/fit/size";
 import { getViewer } from "@/lib/permissions/viewer";
 import { createClient } from "@/lib/supabase/server";
 import { failure, rpcFailure, success, validationFailure, type ActionResult } from "@/lib/utils/action-result";
@@ -23,23 +24,27 @@ import { getStyleCatalog } from "./queries";
 const stylistSchema = z.object({
   size: z.string().trim().max(20),
   shoeSize: z.string().trim().max(20),
+  // « homme.M.50.42.33.42 » : des tailles de vêtements, jamais le poids ni les mesures.
+  fit: z.string().max(40).default(""),
   budget: z.string().trim().min(1, "priceInvalid"),
   style: z.union([z.enum(STYLES), z.literal("")]),
   occasion: z.union([z.enum(OCCASIONS), z.literal("")]),
   colors: z.array(z.enum(COLORS)).max(6),
 });
 
-export async function recommendOutfits(input: unknown): Promise<ActionResult<RecommendedOutfit[]>> {
+// `remember` : la personne a demandé ces tenues. Une proposition montrée d'office ne change pas ses préférences.
+export async function recommendOutfits(input: unknown, remember = true): Promise<ActionResult<RecommendedOutfit[]>> {
   const parsed = stylistSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
 
   const budgetMillimes = parsePriceToMillimes(parsed.data.budget);
   if (budgetMillimes === null) return failure("priceInvalid", { budget: "priceInvalid" });
 
-  const catalog = await getStyleCatalog();
-  const outfits = getStylistEngine().recommend({ ...parsed.data, budgetMillimes }, catalog);
+  const fit = decodeFit(parsed.data.fit);
+  const catalog = await getStyleCatalog({ gender: fit?.gender });
+  const outfits = getStylistEngine().recommend({ ...parsed.data, fit: fit?.labels, budgetMillimes }, catalog);
 
-  const viewer = await getViewer();
+  const viewer = remember ? await getViewer() : null;
 
   if (viewer) {
     const supabase = await createClient();

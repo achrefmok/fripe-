@@ -9,6 +9,7 @@ import { getSiteUrl } from "@/lib/env";
 import { processAccountDeletions, processStoragePurge } from "@/lib/maintenance";
 import { getViewer } from "@/lib/permissions/viewer";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createAuth } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   failure,
@@ -18,6 +19,7 @@ import {
   type ActionResult,
 } from "@/lib/utils/action-result";
 import { safeInternalPath } from "@/lib/utils/safe-path";
+import { claimProvenEmail } from "./ownership";
 import {
   deleteAccountSchema,
   emailCodeSchema,
@@ -56,9 +58,9 @@ export async function signUp(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return validationFailure(parsed.error);
 
   const locale = await getLocale();
-  const supabase = await createClient();
+  const auth = await createAuth();
 
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error } = await auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -77,10 +79,11 @@ export async function signUp(input: unknown): Promise<ActionResult> {
   if (error) return authFailure(error);
 
   // Aucune vérification d'e-mail à l'inscription. Si le projet Supabase exige encore une confirmation,
-  // le compte est confirmé ici puis la session est ouverte directement.
+  // le compte est confirmé ici puis la session est ouverte directement. L'adresse n'est pas prouvée pour
+  // autant : voir ownership.ts, qui reprend la main dès que la vraie personne la prouve.
   if (!data.session && data.user) {
     await createAdminClient().auth.admin.updateUserById(data.user.id, { email_confirm: true });
-    const { error: signInError } = await supabase.auth.signInWithPassword({
+    const { error: signInError } = await auth.signInWithPassword({
       email: parsed.data.email,
       password: parsed.data.password,
     });
@@ -90,29 +93,40 @@ export async function signUp(input: unknown): Promise<ActionResult> {
   return redirect({ href: "/compte", locale });
 }
 
+// Parcourt toutes les pages : au-delà de mille comptes, la première ne suffit plus.
+async function findUnconfirmedUser(accounts: ReturnType<typeof createAdminClient>, email: string) {
+  for (let page = 1; page <= 100; page += 1) {
+    const { data, error } = await accounts.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return null;
+    const user = data.users.find((candidate) => candidate.email === email);
+    if (user) return user.email_confirmed_at ? null : user.id;
+    if (data.users.length < 1000) return null;
+  }
+  return null;
+}
+
 export async function signIn(input: unknown, next: unknown): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
 
-  const supabase = await createClient();
-  let { data: signedIn, error } = await supabase.auth.signInWithPassword(parsed.data);
+  const auth = await createAuth();
+  let { data: signedIn, error } = await auth.signInWithPassword(parsed.data);
 
   // La confirmation d'e-mail n'est plus exigée. Supabase ne renvoie cette erreur qu'après avoir validé
   // le mot de passe : le compte, créé avant ce choix, est confirmé puis la connexion est relancée.
   if (error?.code === "email_not_confirmed") {
     const accounts = createAdminClient();
-    const { data: found } = await accounts.auth.admin.listUsers({ perPage: 1000 });
-    const user = found?.users.find((candidate) => candidate.email === parsed.data.email);
-    if (user && !user.email_confirmed_at) {
-      await accounts.auth.admin.updateUserById(user.id, { email_confirm: true });
-      ({ data: signedIn, error } = await supabase.auth.signInWithPassword(parsed.data));
+    const userId = await findUnconfirmedUser(accounts, parsed.data.email);
+    if (userId) {
+      await accounts.auth.admin.updateUserById(userId, { email_confirm: true });
+      ({ data: signedIn, error } = await auth.signInWithPassword(parsed.data));
     }
   }
 
   if (error) return authFailure(error);
   if (!signedIn.user) return failure("unexpected");
 
-  return completeSignIn(supabase, signedIn.user.id, next);
+  return completeSignIn(await createClient(), signedIn.user.id, next);
 }
 
 const OAUTH_PROVIDERS = ["google", "facebook"] as const;
@@ -153,8 +167,8 @@ export async function requestEmailCode(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return validationFailure(parsed.error);
 
   const locale = await getLocale();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
+  const auth = await createAuth();
+  const { error } = await auth.signInWithOtp({
     email: parsed.data.email,
     options: {
       shouldCreateUser: true,
@@ -179,8 +193,8 @@ export async function verifyEmailCode(input: unknown, next: unknown): Promise<Ac
   const parsed = verifyEmailCodeSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.verifyOtp({
+  const auth = await createAuth();
+  const { data, error } = await auth.verifyOtp({
     email: parsed.data.email,
     token: parsed.data.code,
     type: "email",
@@ -188,6 +202,12 @@ export async function verifyEmailCode(input: unknown, next: unknown): Promise<Ac
 
   if (error?.code === "over_request_rate_limit") return failure("tooManyAttempts");
   if (error || !data.user) return failure("emailCodeWrong");
+
+  const supabase = await createClient();
+  if (!(await claimProvenEmail(supabase, data.user))) {
+    await supabase.auth.signOut({ scope: "local" });
+    return failure("unexpected");
+  }
 
   return completeSignIn(supabase, data.user.id, next);
 }
@@ -222,8 +242,8 @@ export async function requestPasswordReset(input: unknown): Promise<ActionResult
   const parsed = forgotPasswordSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+  const auth = await createAuth();
+  const { error } = await auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: await absoluteUrl("/nouveau-mot-de-passe"),
   });
 
@@ -249,6 +269,24 @@ export async function updatePassword(input: unknown): Promise<ActionResult> {
   return redirect({ href: "/compte", locale: await getLocale() });
 }
 
+// Sans mot de passe (compte ouvert avec Google, Facebook ou un code), la suppression se confirme par
+// un code envoyé à l'adresse du compte, jamais à une adresse fournie par le navigateur.
+export async function requestDeletionCode(): Promise<ActionResult> {
+  const viewer = await getViewer();
+  if (!viewer?.email) return failure("sessionExpired");
+
+  const auth = await createAuth();
+  const { error } = await auth.signInWithOtp({ email: viewer.email, options: { shouldCreateUser: false } });
+
+  if (error?.code === "over_email_send_rate_limit" || error?.code === "over_request_rate_limit") return failure("codeTooSoon");
+  if (error) {
+    console.error("Envoi d'un code de suppression", { code: error.code, status: error.status });
+    return failure("unexpected");
+  }
+
+  return success();
+}
+
 export async function deleteAccount(input: unknown): Promise<ActionResult> {
   const parsed = deleteAccountSchema.safeParse(input);
   if (!parsed.success) return validationFailure(parsed.error);
@@ -256,16 +294,19 @@ export async function deleteAccount(input: unknown): Promise<ActionResult> {
   const viewer = await getViewer();
   if (!viewer?.email) return failure("sessionExpired");
 
-  const supabase = await createClient();
+  const auth = await createAuth();
 
   // Une session restée ouverte sur un téléphone prêté ne suffit pas à effacer un compte.
-  const { error: passwordError } = await supabase.auth.signInWithPassword({
-    email: viewer.email,
-    password: parsed.data.password,
-  });
+  if (parsed.data.code) {
+    const { data, error: codeError } = await auth.verifyOtp({ email: viewer.email, token: parsed.data.code, type: "email" });
+    if (codeError?.code === "over_request_rate_limit") return failure("tooManyAttempts");
+    if (codeError || data.user?.id !== viewer.id) return failure("emailCodeWrong");
+  } else {
+    const { error: passwordError } = await auth.signInWithPassword({ email: viewer.email, password: parsed.data.password });
+    if (passwordError) return authFailure(passwordError);
+  }
 
-  if (passwordError) return authFailure(passwordError);
-
+  const supabase = await createClient();
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return rpcFailure(error);
 

@@ -12,8 +12,8 @@ import { subcategoriesOf } from "@/features/catalog/category-scope";
 // Chaque rubrique a sa matière, comme les univers de la mode : denim pour la Marketplace,
 // garance pour le Vide-Dressing.
 const THEMES: Record<ListingSection, CSSProperties> = {
-  marketplace: { "--s-surface": "oklch(0.3 0.05 250)", "--s-ink": "oklch(0.96 0.015 85)" } as CSSProperties,
-  vide_dressing: { "--s-surface": "oklch(0.36 0.09 22)", "--s-ink": "oklch(0.96 0.015 85)" } as CSSProperties,
+  marketplace: { "--s-surface": "var(--fx-sky)", "--s-ink": "var(--fx-ink)" } as CSSProperties,
+  vide_dressing: { "--s-surface": "var(--fx-pink)", "--s-ink": "var(--fx-ink)" } as CSSProperties,
 };
 
 export async function SectionBrowse({
@@ -113,9 +113,9 @@ export async function SectionBrowse({
           }))}
         />
 
-        <p className="mt-5 mb-4 text-sm font-semibold" role="status">
-          {t("results", { count: total })}
-        </p>
+        <h2 className="catalogue-count mt-5 mb-4 text-sm">
+          <span role="status">{t("results", { count: total })}</span>
+        </h2>
 
         {items.length ? (
           <MarketGrid items={items} />

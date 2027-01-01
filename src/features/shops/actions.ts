@@ -13,6 +13,7 @@ import {
 import { MAX_IMAGE_BYTES } from "@/features/catalog/constants";
 import { detectImageKind } from "@/lib/utils/image-file";
 import { moderateMedia } from "@/features/media-moderation/moderate";
+import { storeModeratedImage } from "@/features/media-moderation/store";
 import { createShopSchema, shopIdSchema, shopLocationSchema, updateShopSchema } from "./schemas";
 
 
@@ -132,11 +133,7 @@ export async function uploadShopLogo(shopId: string, formData: FormData): Promis
   const path = `${id.data}/logo-${Date.now()}.${kind.extension}`;
   const storage = supabase.storage.from("shop-assets");
 
-  const { error: uploadError } = await storage.upload(path, bytes, { contentType: kind.mime });
-  if (uploadError) {
-    console.error("Envoi du logo", { name: uploadError.name });
-    return failure("forbidden");
-  }
+  if (!(await storeModeratedImage(supabase, "shop-assets", path, bytes, kind.mime))) return failure("forbidden");
 
   const { data, error } = await supabase
     .from("shops")

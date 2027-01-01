@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ProductActions } from "@/features/catalog/components/product-actions";
@@ -31,13 +32,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/produit/
   const product = /^[0-9a-f-]{36}$/i.test(productId) ? await getProduct(productId) : null;
   if (!product) return {};
   // Pour Google et les aperçus de liens : une phrase de description et la première photo.
-  const description = product.description?.replace(/\s+/g, " ").trim().slice(0, 160) || undefined;
-  const image = product.product_images[0] ? productImageUrl(product.product_images[0].path) : undefined;
-  return {
-    title: product.title ?? undefined,
-    description,
-    openGraph: { title: product.title ?? undefined, description, images: image ? [image] : undefined },
-  };
+  return shareMetadata({
+    title: product.title,
+    description: product.description,
+    image: product.product_images[0] ? productImageUrl(product.product_images[0].path) : null,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/produit/[productId]">) {

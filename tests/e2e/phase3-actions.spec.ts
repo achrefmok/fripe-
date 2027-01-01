@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, seedProduct, unique } from "./market-helpers";
 
 async function publishedVideo(shopId: string, description: string) {
@@ -104,7 +104,7 @@ test("vidéo : signalement, retrait par l'administrateur, disparition du fil", a
   await page.getByLabel("Motif").selectOption({ label: "Contenu inapproprié" });
   await page.getByRole("button", { name: "Envoyer le signalement" }).click();
   await expect(page.getByText("Signalement envoyé")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   const manager = await createAdminUser();
   await signIn(page, manager.email, "/admin/signalements");
@@ -113,9 +113,9 @@ test("vidéo : signalement, retrait par l'administrateur, disparition du fil", a
   await page.getByLabel("Motif de la décision").fill("Contenu hors charte");
   await page.getByRole("dialog").getByRole("button", { name: "Confirmer" }).click();
   await expect(page.getByText("Décision enregistrée")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
-  await page.goto(`/walk?v=${video.id}`);
+  await page.goto(enFrancais(`/walk?v=${video.id}`));
   expect(await page.content()).not.toContain(description);
 
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/videos`);
@@ -169,12 +169,12 @@ test("partage d'une vidéo et d'une tenue", async ({ page, context }) => {
     Object.defineProperty(navigator, "share", { value: undefined });
   });
 
-  await page.goto(`/walk?v=${video.id}`);
+  await page.goto(enFrancais(`/walk?v=${video.id}`));
   await page.locator('[data-active="true"]').getByRole("button", { name: "Partager la vidéo" }).click();
   await expect(page.getByText("Lien copié")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`/walk?v=${video.id}`);
 
-  await page.goto(`/tenues/${outfitId}`);
+  await page.goto(enFrancais(`/tenues/${outfitId}`));
   await page.getByRole("button", { name: "Partager" }).click();
   await expect(page.getByText("Lien copié")).toBeVisible();
 });
@@ -193,16 +193,16 @@ test("une tenue privée n'est lisible que par son auteur", async ({ page }) => {
     p_items: [{ slot: "top", product_id: product.id }],
   });
 
-  const response = await page.goto(`/tenues/${outfitId}`);
+  const response = await page.goto(enFrancais(`/tenues/${outfitId}`));
   expect(response?.status()).toBe(404);
 
   await signIn(page, owner.email, `/tenues/${outfitId}`);
   await expect(page.getByRole("heading", { name: "Tenue secrète" })).toBeVisible();
 
-  await page.goto("/tenues");
+  await page.goto(enFrancais("/tenues"));
   await expect(page.getByRole("link", { name: /Tenue secrète/ })).toBeVisible();
 
-  await page.goto(`/tenues/${outfitId}`);
+  await page.goto(enFrancais(`/tenues/${outfitId}`));
   await page.getByRole("button", { name: "Supprimer la tenue" }).click();
   await expect(page).toHaveURL(/\/tenues$/);
   await expect(page.getByRole("heading", { name: "Aucune tenue" })).toBeVisible();
@@ -316,7 +316,7 @@ test("alertes : une alerte par boutique suivie et un anonyme sans accès", async
   expect(data).toEqual([{ product_id: expected }]);
 
   const anonymous = await request.get("/api/badges");
-  expect(await anonymous.json()).toEqual({ total: 0 });
+  expect(await anonymous.json()).toEqual({ total: 0, cart: 0 });
 });
 
 test("messagerie : un message manqué par le temps réel finit par apparaître", async ({ page }) => {

@@ -11,8 +11,14 @@ const eslintConfig = defineConfig([
     ".next/**",
     // Dossier de build du banc de test (pnpm test:app).
     ".next-test/**",
+    ".next-prod/**",
+    // Compétences et outils installés à côté du projet, pas du code de l'application.
+    ".agents/**",
+    ".claude/**",
     // Code tiers de MediaPipe, copié par scripts/mediapipe-assets.mjs (essayage virtuel).
     "public/mediapipe/**",
+    // Résultats de la boîte à outils QA (pnpm qa).
+    "reports/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

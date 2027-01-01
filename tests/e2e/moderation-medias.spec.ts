@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { admin, createAdminUser, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, signIn } from "./helpers";
 import { createApprovedShop, PNG, seedProduct } from "./market-helpers";
 
 // Le stack de test active le fournisseur « fixture » (scripts/test-stack.mjs) : il lit un marqueur
@@ -22,6 +22,14 @@ async function statusOf(userId: string) {
 }
 
 test.describe("modération des médias", () => {
+  // Le navigateur redessine chaque photo avant l'envoi (retrait du lieu et de la date), ce qui efface
+  // aussi le marqueur. Ici, il échoue à la lire : le fichier part tel quel et le serveur tranche seul.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      window.createImageBitmap = () => Promise.reject(new Error("illisible"));
+    });
+  });
+
   test("une photo +18 est bloquée avant stockage, sans suspension à la première tentative", async ({ page }) => {
     const shop = await createApprovedShop();
     const product = await seedProduct(shop.id);
@@ -63,11 +71,11 @@ test.describe("modération des médias", () => {
     expect(count).toBeGreaterThanOrEqual(1);
 
     // Le compte suspendu est renvoyé vers la page dédiée.
-    await page.goto(`/vendeur/boutique/${shop.id}/reglages`);
+    await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/reglages`));
     await expect(page).toHaveURL(/compte-suspendu/);
 
     // Le rapport détaillé : identifiant du compte, type de contenu, date, motif et sanction.
-    await page.context().clearCookies();
+    await forgetSession(page);
     await signIn(page, manager.email, `/admin/medias?compte=${shop.owner.id}`);
     const report = page.getByTestId("media-event").first();
     await expect(report).toContainText(shop.owner.id);

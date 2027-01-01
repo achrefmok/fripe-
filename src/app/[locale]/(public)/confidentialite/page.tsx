@@ -1,8 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
-import { LegalPage, legalTitle } from "@/features/legal/legal-page";
+import { LegalPage, legalMetadata } from "@/features/legal/legal-page";
 
 export async function generateMetadata() {
-  return { title: await legalTitle("privacy") };
+  return legalMetadata("privacy");
 }
 
 export default async function PrivacyPage({ params }: PageProps<"/[locale]/confidentialite">) {

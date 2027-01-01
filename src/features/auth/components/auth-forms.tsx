@@ -85,7 +85,7 @@ function OAuthButton({ provider, mark, next, initialError = null }: OAuthButtonP
         size="lg"
         variant="outline"
         disabled={pending}
-        className="w-full gap-3 bg-background"
+        className="h-auto min-h-13 w-full shrink gap-3 whitespace-normal bg-background py-2"
         onClick={() => {
           setError(null);
           startTransition(async () => {

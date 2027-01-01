@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { failure, rpcFailure, success, validationFailure, type ActionResult } from "@/lib/utils/action-result";
 import { detectImageKind } from "@/lib/utils/image-file";
 import { moderateMedia } from "@/features/media-moderation/moderate";
+import { storeModeratedImage } from "@/features/media-moderation/store";
 import { listingSchema, messageSchema } from "./schemas";
 
 const idSchema = z.uuid();
@@ -140,7 +141,8 @@ export async function deleteListing(listingId: string): Promise<ActionResult> {
   if (!data.length) return failure("forbidden");
 
   // Les photos sont déjà dans la file de purge : on la traite tout de suite.
-  await processStoragePurge();
+  // La suppression est faite : un nettoyage raté est repris par la maintenance.
+  await processStoragePurge().catch(() => console.error("Purge après une annonce"));
   revalidateListing(listingId);
   return success();
 }
@@ -174,13 +176,7 @@ export async function uploadListingImage(listingId: string, formData: FormData):
   if (!moderation.ok) return failure(moderation.error);
 
   const path = `${viewer.id}/${listingId}/${crypto.randomUUID()}.${kind.extension}`;
-  const bucket = supabase.storage.from("listing-images");
-
-  const { error: uploadError } = await bucket.upload(path, bytes, { contentType: kind.mime });
-  if (uploadError) {
-    console.error("Envoi de photo d'annonce", { name: uploadError.name });
-    return failure("too_many_images");
-  }
+  if (!(await storeModeratedImage(supabase, "listing-images", path, bytes, kind.mime))) return failure("too_many_images");
 
   const { error } = await supabase
     .from("listing_images")
@@ -205,7 +201,8 @@ export async function deleteListingImage(imageId: string): Promise<ActionResult>
   if (error) return rpcFailure(error);
   if (!data.length) return failure("forbidden");
 
-  await processStoragePurge();
+  // La suppression est faite : un nettoyage raté est repris par la maintenance.
+  await processStoragePurge().catch(() => console.error("Purge après une annonce"));
   revalidateListing(data[0].listing_id);
   return success();
 }
@@ -317,7 +314,8 @@ export async function moderateListing(listingId: string, note: string): Promise<
 
   if (error) return rpcFailure(error);
 
-  await processStoragePurge();
+  // La suppression est faite : un nettoyage raté est repris par la maintenance.
+  await processStoragePurge().catch(() => console.error("Purge après une annonce"));
   revalidateListing(listingId);
   revalidatePath("/[locale]/admin/annonces", "page");
   return success();

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { admin, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, admin, createConfirmedUser, signIn } from "./helpers";
 import { clientFor, createApprovedShop, PNG, seedProduct } from "./market-helpers";
 
 const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -103,7 +103,7 @@ test.describe("jeu de données fictif", () => {
       expect((await clientB.from("order_groups").select("id").eq("id", groupId)).data).toEqual([]);
       expect((await sellerA.from("order_groups").select("id").eq("id", groupId)).data).toEqual([]);
 
-      await page.goto("/boutique/demo-boutique-a");
+      await page.goto(enFrancais("/boutique/demo-boutique-a"));
       await expect(page.getByRole("heading", { name: "Boutique Démo A" })).toBeVisible();
       await expect(page.locator("main img").first()).toBeVisible();
     } finally {
@@ -116,6 +116,10 @@ test.describe("limites de l'hébergement", () => {
   test("une image de plus de 4 Mo est refusée avec un message clair", async ({ page }) => {
     const shop = await createApprovedShop();
 
+    // Le navigateur réduit l'image avant l'envoi. S'il ne sait pas la lire, elle part telle quelle.
+    await page.addInitScript(() => {
+      window.createImageBitmap = () => Promise.reject(new Error("illisible"));
+    });
     await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/reglages`);
 
     const large = Buffer.concat([PNG, Buffer.alloc(4 * 1024 * 1024 + 1024)]);
@@ -149,7 +153,7 @@ test.describe("limites de l'hébergement", () => {
 
 test.describe("préproduction", () => {
   test("hors préproduction, ni bandeau ni blocage de l'indexation", async ({ page, request }) => {
-    const response = await page.goto("/");
+    const response = await page.goto(enFrancais("/"));
 
     expect(response?.headers()["x-robots-tag"]).toBeUndefined();
     await expect(page.getByText("Version de test.")).toHaveCount(0);

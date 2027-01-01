@@ -1,54 +1,53 @@
 "use client";
 
-import { Home, Plus, UserRound } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
+import { House, Plus, Shirt, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useBadges } from "@/hooks/use-badges";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { CabinIcon, HangerIcon } from "./luxe-icons";
+import { HeartHanger } from "./heart-hanger";
+import { activePlace } from "./sections";
 
-// Friptex Luxe : une barre flottante en verre. L'accueil, le portant à chiner, la vente au centre
-// sur un disque d'or, la cabine d'essayage et le compte.
-const TABS: {
-  href: string;
-  key: "home" | "chine" | "sellShort" | "cabine" | "account";
-  icon: ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
-  isActive: (pathname: string) => boolean;
-}[] = [
-  { href: "/", key: "home", icon: Home, isActive: (path) => path === "/" },
-  { href: "/chine", key: "chine", icon: HangerIcon, isActive: (path) => path.startsWith("/chine") },
-  { href: "/vendre", key: "sellShort", icon: Plus, isActive: (path) => path.startsWith("/vendre") || path.startsWith("/compte/annonces/nouvelle") },
-  { href: "/tenues/nouvelle", key: "cabine", icon: CabinIcon, isActive: (path) => path.startsWith("/tenues") },
-  { href: "/compte", key: "account", icon: UserRound, isActive: (path) => path.startsWith("/compte") && !path.startsWith("/compte/annonces/nouvelle") },
-];
+const ITEMS = [
+  { key: "home", href: "/", icon: House },
+  { key: "articles", href: "/catalogue", icon: Shirt },
+  { key: "sell", href: "/vendre", icon: Plus },
+  { key: "favorites", href: "/compte/favoris", icon: HeartHanger },
+  { key: "me", href: "/compte", icon: UserRound },
+] as const;
 
+type ItemKey = (typeof ITEMS)[number]["key"];
+
+function activeItem(pathname: string): ItemKey | null {
+  const place = activePlace(pathname);
+  if (!place) return null;
+  if (place.tab === "home" || place.tab === "favorites") return place.tab;
+  if (place.section === "buy") return "articles";
+  return place.section === "sell" || place.section === "me" ? place.section : null;
+}
+
+// La barre du bas : cinq gestes connus, une icône et un mot chacun.
 export function MobileTabbar() {
   const t = useTranslations("nav");
-  const pathname = usePathname();
+  const active = activeItem(usePathname());
   const badges = useBadges();
 
   return (
     <nav aria-label={t("mainLabel")} className="luxe-tabbar md:hidden">
       <ul className="grid grid-cols-5">
-        {TABS.map(({ href, key, icon: Icon, isActive }) => {
-          const active = isActive(pathname);
-          const sell = key === "sellShort";
-
-          return (
-            <li key={key}>
-              <Link href={href} aria-current={active ? "page" : undefined} className={cn("luxe-tab", active && "is-active")}>
-                <span className={cn("relative grid place-items-center", sell && "luxe-tab__sell")}>
-                  <Icon className={sell ? "size-5" : "size-[21px]"} strokeWidth={sell ? 2.4 : active ? 2 : 1.6} />
-                  {key === "account" && badges > 0 ? (
-                    <span data-testid="account-badge" className="absolute -end-1.5 -top-1 size-2.5 rounded-full bg-harissa" />
-                  ) : null}
-                </span>
-                {t(key)}
-              </Link>
-            </li>
-          );
-        })}
+        {ITEMS.map(({ key, href, icon: Icon }) => (
+          <li key={key}>
+            <Link href={href} aria-current={active === key ? "true" : undefined} className={cn("luxe-tab", active === key && "is-active")}>
+              <span className={cn("luxe-tab__icon", key === "sell" && "luxe-tab__icon--sell")}>
+                <Icon className="size-[22px]" strokeWidth={active === key ? 2.4 : 1.9}/>
+                {key === "me" && badges > 0 ? (
+                  <span data-testid="account-badge" className="absolute -end-1 -top-0.5 size-2.5 rounded-full bg-harissa" />
+                ) : null}
+              </span>
+              {t(`bar.${key}`)}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

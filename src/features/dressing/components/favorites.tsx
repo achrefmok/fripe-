@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -90,11 +89,11 @@ export function useDressingFavorites() {
   return useContext(FavoritesContext);
 }
 
-// Le cœur d'une carte : il se remplit d'un petit rebond et lâche un anneau d'or.
+// Le cœur d'une carte : il se remplit d'un petit rebond et lâche un anneau d'or. En CSS : la
+// bibliothèque d'animation pesait 51 Ko sur chaque liste.
 export function DressingHeart({ listingId, title }: { listingId: string; title: string }) {
   const t = useTranslations("dressing");
   const favorites = useContext(FavoritesContext);
-  const reduced = useReducedMotion();
   const [burst, setBurst] = useState(0);
   const active = favorites?.has(listingId) ?? false;
 
@@ -111,28 +110,10 @@ export function DressingHeart({ listingId, title }: { listingId: string; title: 
         if (result) setBurst((value) => value + 1);
       }}
     >
-      <motion.span
-        key={active ? "on" : "off"}
-        className="grid place-items-center"
-        initial={reduced ? false : { scale: 0.6 }}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", stiffness: 500, damping: 14 }}
-      >
+      <span key={active ? "on" : "off"} className="vd-heart__icon">
         <Heart className={active ? "size-[18px] fill-harissa text-harissa" : "size-[18px]"} aria-hidden="true" />
-      </motion.span>
-      <AnimatePresence>
-        {burst && !reduced ? (
-          <motion.span
-            key={burst}
-            className="vd-heart__ring"
-            initial={{ scale: 0.4, opacity: 0.9 }}
-            animate={{ scale: 2.2, opacity: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            aria-hidden="true"
-          />
-        ) : null}
-      </AnimatePresence>
+      </span>
+      {burst ? <span key={burst} className="vd-heart__ring" aria-hidden="true" /> : null}
     </button>
   );
 }

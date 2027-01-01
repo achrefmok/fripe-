@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
+import { enFrancais, forgetSession, admin, createAdminUser, createConfirmedUser, signIn } from "./helpers";
 import { createApprovedShop, PNG, productStatus, seedProduct, unique } from "./market-helpers";
 
 const CHECKOUT_PHONE = "22 123 456";
@@ -48,13 +48,13 @@ test("vendeur : création, photos, modification et publication d'un produit", as
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByText("Photo manquante")).toBeVisible();
 
-  await page.locator('input[type="file"]').setInputFiles([
+  await page.getByLabel("Ajouter des photos").setInputFiles([
     { name: "a.png", mimeType: "image/png", buffer: PNG },
     { name: "b.png", mimeType: "image/png", buffer: PNG },
   ]);
   await expect(page.getByRole("button", { name: "Supprimer la photo" })).toHaveCount(2);
 
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.getByLabel("Ajouter des photos").setInputFiles({
     name: "faux.png",
     mimeType: "image/png",
     buffer: Buffer.from("<svg/>"),
@@ -64,9 +64,9 @@ test("vendeur : création, photos, modification et publication d'un produit", as
   await page.getByRole("button", { name: "Publier" }).click();
   await expect(page.getByText("1 pièce publiée")).toBeVisible();
 
-  await page.context().clearCookies();
-  await page.goto(`/catalogue?q=${encodeURIComponent(title)}`);
-  await page.getByRole("link", { name: new RegExp(title) }).click();
+  await forgetSession(page);
+  await page.goto(enFrancais(`/catalogue?q=${encodeURIComponent(title)}`));
+  await page.getByRole("link", { name: new RegExp(title) }).first().click();
 
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(page.getByText("35,500 DT").first()).toBeVisible();
@@ -83,35 +83,35 @@ test("catalogue : recherche sans accents, filtres, tri et pagination", async ({ 
   await seedProduct(shop.id, { title: `Blouson ${token}`, price: 60000, brand: token, size: "M", categorySlug: "manteaux" });
   await seedProduct(shop.id, { title: `Jean ${token}`, price: 40000, brand: token, size: "M", categorySlug: "jeans" });
 
-  await page.goto(`/catalogue?q=ete+${token}`);
+  await page.goto(enFrancais(`/catalogue?q=ete+${token}`));
   await expect(page.getByRole("status")).toContainText("1 pièce");
-  await expect(page.getByRole("link", { name: new RegExp(`Été ${token}`) })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`Été ${token}`) }).first()).toBeVisible();
 
-  await page.goto(`/catalogue?marque=${token}&tri=price_desc`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&tri=price_desc`));
   await expect(page.getByRole("status")).toContainText("3 pièces");
   const titles = await page.locator("article h3").allTextContents();
   expect(titles[0]).toContain("Blouson");
   expect(titles[2]).toContain("Été");
 
-  await page.goto(`/catalogue?marque=${token}&taille=m&tri=price_asc`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&taille=m&tri=price_asc`));
   await expect(page.getByRole("status")).toContainText("2 pièces");
 
-  await page.goto(`/catalogue?marque=${token}&prixMin=30&prixMax=50`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&prixMin=30&prixMax=50`));
   await expect(page.getByRole("status")).toContainText("1 pièce");
 
-  await page.goto(`/catalogue?marque=${token}&categorie=vestes-manteaux`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&categorie=vestes-manteaux`));
   await expect(page.getByRole("status")).toContainText("1 pièce");
 
-  await page.goto(`/catalogue?marque=${token}&etat=very_good`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&etat=very_good`));
   await expect(page.getByRole("status")).toContainText("1 pièce");
 
   const { data: sfax } = await admin.from("governorates").select("id").eq("slug", "sfax").single();
   const { data: tunis } = await admin.from("governorates").select("id").eq("slug", "tunis").single();
 
-  await page.goto(`/catalogue?marque=${token}&gouvernorat=${sfax!.id}`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&gouvernorat=${sfax!.id}`));
   await expect(page.getByRole("status")).toContainText("3 pièces");
 
-  await page.goto(`/catalogue?marque=${token}&gouvernorat=${tunis!.id}`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}&gouvernorat=${tunis!.id}`));
   await expect(page.getByRole("heading", { name: "Rien ne correspond" })).toBeVisible();
 });
 
@@ -120,7 +120,7 @@ test("catalogue : la pagination se fait côté serveur", async ({ page }) => {
   const token = unique("page");
   await Promise.all(Array.from({ length: 26 }, (_, index) => seedProduct(shop.id, { title: `Lot ${index}`, brand: token })));
 
-  await page.goto(`/catalogue?marque=${token}`);
+  await page.goto(enFrancais(`/catalogue?marque=${token}`));
   await expect(page.getByRole("status")).toContainText("26 pièces");
   await expect(page.locator("article")).toHaveCount(24);
 
@@ -144,7 +144,7 @@ test("demande d'article : le client décrit, le vendeur propose une pièce réel
   await page.getByRole("button", { name: "Envoyer ma demande" }).click();
   await expect(page).toHaveURL(/compte\/demandes/);
   await expect(page.getByText("Pas encore de réponse.")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/demandes`);
   await expect(page.getByText("De Client Demande")).toBeVisible();
@@ -152,7 +152,7 @@ test("demande d'article : le client décrit, le vendeur propose une pièce réel
   await page.getByLabel("Pièce à proposer").selectOption({ value: product.id });
   await page.getByRole("button", { name: "Proposer" }).click();
   await expect(page.getByText("Proposition envoyée")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, client.email, "/compte/demandes");
   await expect(page.getByText(product.title!)).toBeVisible();
@@ -170,13 +170,13 @@ test("réservation : un seul client garde la pièce, annulation possible", async
   await page.getByRole("button", { name: "Réserver" }).click();
   await expect(page.getByText("Réservée pour toi jusqu'à")).toBeVisible();
   expect(await productStatus(product.id)).toBe("reserved");
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, second.email, `/produit/${product.id}`);
   await expect(page.getByText("Quelqu'un l'a réservée")).toBeVisible();
   await expect(page.getByRole("button", { name: "Réserver" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Acheter" })).toHaveCount(0);
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, first.email, "/compte/reservations");
   await page.getByRole("button", { name: "Annuler la réservation" }).click();
@@ -202,11 +202,11 @@ test("expiration : le cron libère réellement la pièce et le client le voit", 
 
   await expect.poll(() => productStatus(product.id), { timeout: 80_000, intervals: [3000] }).toBe("available");
 
-  await page.goto("/compte/reservations");
+  await page.goto(enFrancais("/compte/reservations"));
   await expect(page.getByText("Expirée")).toBeVisible();
   await expect(page.getByText("Le délai est passé")).toBeVisible();
 
-  await page.goto(`/produit/${product.id}`);
+  await page.goto(enFrancais(`/produit/${product.id}`));
   await expect(page.getByRole("button", { name: "Réserver" })).toBeVisible();
 });
 
@@ -217,9 +217,9 @@ test("commande : panier, livraison, traitement vendeur jusqu'à la livraison", a
 
   await signIn(page, client.email, `/produit/${product.id}`);
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("link", { name: "Voir le panier" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button", { name: "Voir le panier" })).toBeVisible();
 
-  await page.goto("/panier");
+  await page.goto(enFrancais("/panier"));
   await expect(page.getByText(product.title!)).toBeVisible();
   await page.getByRole("link", { name: "Passer la commande" }).click();
 
@@ -242,12 +242,12 @@ test("commande : panier, livraison, traitement vendeur jusqu'à la livraison", a
   expect(order?.total_millimes).toBe(38000);
   expect(order?.order_groups).toMatchObject({ phone: "+21622123456" });
 
-  await page.goto("/panier");
+  await page.goto(enFrancais("/panier"));
   await expect(page.getByRole("heading", { name: "Ton panier est vide" })).toBeVisible();
 
-  await page.goto(`/produit/${product.id}`);
+  await page.goto(enFrancais(`/produit/${product.id}`));
   await expect(page.getByText("Quelqu'un l'a réservée")).toBeVisible();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, shop.owner.email, `/vendeur/boutique/${shop.id}/commandes/${order!.id}`);
   await expect(page.getByText("12 rue de la Fripe")).toBeVisible();
@@ -264,7 +264,7 @@ test("commande : panier, livraison, traitement vendeur jusqu'à la livraison", a
 
   await expect(page.getByRole("button", { name: "Annuler la commande" })).toHaveCount(0);
   expect(await productStatus(product.id)).toBe("sold");
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, client.email, `/compte/commandes/${order!.id}`);
   await expect(page.locator(".status-tag", { hasText: "Livrée" })).toBeVisible();
@@ -302,7 +302,7 @@ test("commande multi-boutiques : une commande par boutique, retrait gratuit", as
   });
 
   const foreign = orders!.find((order) => order.shop_id === first.id)!;
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, second.owner.email, `/vendeur/boutique/${second.id}/commandes/${foreign.id}`);
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
@@ -338,11 +338,11 @@ test("isolation : un autre vendeur ne voit ni produits ni commandes", async ({ p
   await signIn(page, intruder.owner.email);
 
   for (const path of ["", "/produits", `/produits/${product.id}`, "/commandes", "/demandes", "/reglages"]) {
-    await page.goto(`/vendeur/boutique/${victim.id}${path}`);
+    await page.goto(enFrancais(`/vendeur/boutique/${victim.id}${path}`));
     await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
   }
 
-  await page.goto(`/vendeur/boutique/${intruder.id}/produits/${product.id}`);
+  await page.goto(enFrancais(`/vendeur/boutique/${intruder.id}/produits/${product.id}`));
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
   expect(await page.content()).not.toContain("Secret");
 });
@@ -360,16 +360,16 @@ test("accès client : un client ne lit pas la commande d'un autre", async ({ pag
   await expect(page.getByRole("heading", { name: "Commande envoyée" })).toBeVisible();
 
   const { data: order } = await admin.from("orders").select("id, group_id").eq("client_id", owner.id).single();
-  await page.context().clearCookies();
+  await forgetSession(page);
 
   await signIn(page, stranger.email, `/compte/commandes/${order!.id}`);
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
   expect(await page.content()).not.toContain("12 rue de la Fripe");
 
-  await page.goto(`/commande/confirmation/${order!.group_id}`);
+  await page.goto(enFrancais(`/commande/confirmation/${order!.group_id}`));
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
 
-  await page.goto(`/vendeur/boutique/${shop.id}/commandes`);
+  await page.goto(enFrancais(`/vendeur/boutique/${shop.id}/commandes`));
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
 });
 
@@ -387,14 +387,14 @@ test("administration : supervision des produits et des commandes", async ({ page
   const { data } = await admin.from("products").select("publication_status").eq("id", product.id).single();
   expect(data?.publication_status).toBe("archived");
 
-  await page.goto("/admin/audit");
+  await page.goto(enFrancais("/admin/audit"));
   await expect(page.getByText("product.moderated", { exact: true }).first()).toBeVisible();
 
-  await page.goto("/admin/commandes");
+  await page.goto(enFrancais("/admin/commandes"));
   await expect(page.getByRole("heading", { name: "Commandes" })).toBeVisible();
 
-  await page.context().clearCookies();
-  const response = await page.goto(`/produit/${product.id}`);
+  await forgetSession(page);
+  const response = await page.goto(enFrancais(`/produit/${product.id}`));
   expect(response?.status()).toBeGreaterThanOrEqual(200);
   await expect(page.getByRole("heading", { name: "Rien sur ce cintre" })).toBeVisible();
 });
@@ -404,22 +404,22 @@ test("interface arabe : catalogue, fiche produit et commande en RTL", async ({ p
   const product = await seedProduct(shop.id, { title: `جينز ${unique("a")}`, price: 30000 });
   const client = await createConfirmedUser("arabe", "ليلى");
 
-  await page.goto(`/ar/catalogue?q=${encodeURIComponent(product.title!)}`);
+  await page.goto(enFrancais(`/ar/catalogue?q=${encodeURIComponent(product.title!)}`));
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: "الكتالوج" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "كل القطع" })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("قطعة واحدة");
 
-  await page.goto(`/ar/connexion?next=${encodeURIComponent(`/produit/${product.id}`)}`);
+  await page.goto(enFrancais(`/ar/connexion?next=${encodeURIComponent(`/produit/${product.id}`)}`));
   await page.getByLabel("البريد الإلكتروني").fill(client.email);
   await page.getByLabel("كلمة السر").fill("portant-2026!");
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
 
-  await expect(page).toHaveURL(new RegExp(`/ar/produit/${product.id}`));
+  await expect(page).toHaveURL(new RegExp(`localhost:3100/produit/${product.id}`));
   await expect(page.getByText("30 د.ت").first()).toBeVisible();
   await expect(page.getByText("حالة جيدة")).toBeVisible();
 
   await page.getByRole("button", { name: "شراء" }).click();
-  await expect(page).toHaveURL(/\/ar\/commande/);
+  await expect(page).toHaveURL(/localhost:3100\/commande/);
   await page.getByLabel("الهاتف").fill(CHECKOUT_PHONE);
   await page.getByLabel("الولاية").selectOption({ label: "تونس" });
   await page.getByLabel("المدينة").selectOption({ label: "المرسى" });
@@ -432,7 +432,7 @@ test("interface arabe : catalogue, fiche produit et commande en RTL", async ({ p
 test("interface arabe : espace vendeur en RTL", async ({ page }) => {
   const shop = await createApprovedShop();
   await signIn(page, shop.owner.email);
-  await page.goto(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`);
+  await page.goto(enFrancais(`/ar/vendeur/boutique/${shop.id}/produits/nouveau`));
 
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByLabel("اسم المنتج")).toBeVisible();

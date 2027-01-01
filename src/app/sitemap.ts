@@ -15,6 +15,7 @@ const PAGES: [path: string, priority: number][] = [
   ["/marketplace", 0.8],
   ["/chine", 0.6],
   ["/lives", 0.6],
+  ["/lives/direct", 0.5],
   ["/walk", 0.6],
   ["/vendre", 0.7],
   ["/informations-vendeurs", 0.5],

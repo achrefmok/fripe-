@@ -160,6 +160,15 @@ select 'shop-videos', v.shop_id || '/' || v.id || '/' || f.name, f.meta::jsonb
 from (select * from public.videos where shop_id = '21000000-0000-0000-0000-00000000000a') v
 cross join (values ('v.webm', '{"size": 1000}'), ('t.jpg', '{"size": 10}'), ('big.webm', '{"size": 99999999}')) as f (name, meta);
 
+-- Comme le serveur après l'analyse : l'approbation porte sur les fichiers exacts.
+create function pg_temp.approve(p_file text) returns void language sql security definer as $$
+  select public.approve_video(v.id,
+    (select o.id from storage.objects o where o.bucket_id = 'shop-videos' and o.name = v.shop_id || '/' || v.id || '/' || p_file),
+    (select o.id from storage.objects o where o.bucket_id = 'shop-videos' and o.name = v.shop_id || '/' || v.id || '/t.jpg'))
+  from public.videos v where v.shop_id = '21000000-0000-0000-0000-00000000000a';
+$$;
+select pg_temp.approve('big.webm');
+
 select pg_temp.login('11000000-0000-0000-0000-00000000000a');
 
 select throws_ok(
@@ -169,6 +178,10 @@ select throws_ok(
   ),
   'P0001', 'video_too_large', 'la taille réelle du fichier est contrôlée'
 );
+
+select pg_temp.logout();
+select pg_temp.approve('v.webm');
+select pg_temp.login('11000000-0000-0000-0000-00000000000a');
 
 select throws_ok(
   format(

@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,13 @@ import Image from "next/image";
 export async function generateMetadata({ params }: PageProps<"/[locale]/boutique/[slug]">) {
   const { slug } = await params;
   const shop = await getPublicShop(slug);
-  return { title: shop?.name };
+  if (!shop) return {};
+  const meta = await getTranslations("meta.pages");
+  return shareMetadata({
+    title: shop.name,
+    description: shop.description || meta("shop", { name: shop.name }),
+    image: shop.cover_path || shop.logo_path ? shopAssetUrl((shop.cover_path ?? shop.logo_path)!) : null,
+  });
 }
 
 export default async function PublicShopPage({
@@ -125,6 +132,7 @@ export default async function PublicShopPage({
       </div>
 
       <section className="mt-5" aria-label={t("pieces")}>
+        <h2 className="sr-only">{t("pieces")}</h2>
         {products.length ? (
           <ProductGrid products={products} />
         ) : (

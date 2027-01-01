@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -19,7 +20,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function generateMetadata({ params }: PageProps<"/[locale]/vide-dressing/dressing/[sellerId]">) {
   const { sellerId } = await params;
   const [dressing, t] = await Promise.all([UUID.test(sellerId) ? getDressing(sellerId) : null, getTranslations("dressing")]);
-  return { title: dressing ? t("dressingOf", { name: dressingFirstName(dressing.sellerName) }) : t("backToAll") };
+  if (!dressing) return { title: t("backToAll") };
+  const [name, meta] = [dressingFirstName(dressing.sellerName), await getTranslations("meta.pages")];
+  return shareMetadata({ title: t("dressingOf", { name }), description: meta("dressing", { name }), image: dressing.items.find((item) => item.imageUrl)?.imageUrl });
 }
 
 // Le dressing d'une personne : sa teinte, son monogramme, quatre chiffres vrais, puis son portant,

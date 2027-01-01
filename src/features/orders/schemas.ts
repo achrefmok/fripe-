@@ -24,16 +24,21 @@ export const checkoutSchema = z
     needsAddress: z.boolean(),
     expectedTotal: z.number().int().nonnegative().nullable(),
   })
-  .superRefine((value, context) => {
-    if (!value.needsAddress) return;
-
-    if (!value.governorateId || !value.cityId) {
-      context.addIssue({ code: "custom", path: ["cityId"], message: "locationRequired" });
-    }
-
-    if (value.addressLine.length < 5) {
-      context.addIssue({ code: "custom", path: ["addressLine"], message: "addressRequired" });
-    }
+  // `when` : l'adresse est contrôlée même si le nom ou le téléphone sont faux, pour tout signaler d'un coup.
+  .refine((value) => !value.needsAddress || Boolean(value.governorateId), {
+    path: ["governorateId"],
+    error: "governorateRequired",
+    when: () => true,
+  })
+  .refine((value) => !value.needsAddress || !value.governorateId || Boolean(value.cityId), {
+    path: ["cityId"],
+    error: "locationRequired",
+    when: () => true,
+  })
+  .refine((value) => !value.needsAddress || (value.addressLine?.length ?? 0) >= 5, {
+    path: ["addressLine"],
+    error: "addressRequired",
+    when: () => true,
   });
 
 export const cancelOrderSchema = z.object({

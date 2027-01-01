@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { failure, rpcFailure, success, type ActionResult } from "@/lib/utils/action-result";
 import { detectVideoKind } from "@/lib/utils/image-file";
 import { moderateMedia } from "@/features/media-moderation/moderate";
+import { approveVideo, readVideoFiles } from "@/features/media-moderation/store";
 import { getWalkPage, type WalkItem } from "./queries";
 
 const idSchema = z.uuid();
@@ -51,22 +52,23 @@ export async function createVideoDraft(
 }
 
 // Les fichiers déposés par le navigateur sont relus en entier pour l'analyse (60 s, 50 Mo au plus).
-async function moderateUploadedVideo(userId: string, videoPath: string, thumbnailPath: string, mime: string) {
-  const base = `${getPublicEnv().url}/storage/v1/object/public/shop-videos/`;
-  const [video, thumbnail] = await Promise.all(
-    [videoPath, thumbnailPath].map((path) => fetch(base + path, { cache: "no-store" }).then((response) => (response.ok ? response.arrayBuffer() : null))),
-  );
-  if (!video || !thumbnail) return { ok: false as const, error: "video_missing" };
+// Acceptés, ils sont approuvés un à un : la base ne publie que ces fichiers-là.
+async function moderateUploadedVideo(userId: string, videoId: string, videoPath: string, thumbnailPath: string, mime: string) {
+  const files = await readVideoFiles(videoPath, thumbnailPath);
+  if (!files) return { ok: false as const, error: "video_missing" };
 
-  return moderateMedia({
+  const moderation = await moderateMedia({
     userId,
     context: "shop_video",
     mediaKind: "video",
     parts: [
-      { bytes: new Uint8Array(video), mime, kind: "video" },
-      { bytes: new Uint8Array(thumbnail), mime: "image/jpeg", kind: "image" },
+      { bytes: files.video.bytes, mime, kind: "video" },
+      { bytes: files.thumbnail.bytes, mime: "image/jpeg", kind: "image" },
     ],
   });
+  if (!moderation.ok) return moderation;
+
+  return (await approveVideo(videoId, files.video.id, files.thumbnail.id)) ? moderation : { ok: false as const, error: "unexpected" };
 }
 
 // Le navigateur a déposé les fichiers : on relit l'en-tête réel avant de publier.
@@ -99,7 +101,7 @@ export async function finalizeVideo(shopId: string, input: unknown): Promise<Act
   // La vidéo et sa miniature sont analysées avant la publication ; bloquées, elles sont effacées.
   const viewer = await getViewer();
   if (!viewer) return failure("sessionExpired");
-  const moderation = await moderateUploadedVideo(viewer.id, videoPath, thumbnailPath, kind.mime);
+  const moderation = await moderateUploadedVideo(viewer.id, videoId, videoPath, thumbnailPath, kind.mime);
   if (!moderation.ok) {
     await bucket.remove([videoPath, thumbnailPath]);
     await supabase.from("videos").delete().eq("id", videoId);

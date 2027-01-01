@@ -1,22 +1,34 @@
 "use client";
 
 import { injectContentsquareScript } from "@contentsquare/tag-sdk";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { clearMeasureCookies, isMeasuredPath, isMeasuring, markMeasuring, readConsent, subscribeConsent } from "@/features/privacy/consent";
 
-// Une seule injection par chargement : en développement, React rejoue les effets deux fois.
-let injected = false;
-
-// Le tag Contentsquare (analyse des parcours), chargé dans le navigateur seulement, jamais au rendu serveur.
-// Il pèse près de 600 Ko : on attend que la page soit affichée et que le navigateur soit libre.
+// Le tag Contentsquare (analyse des parcours) : seulement après un accord, et seulement sur les pages
+// publiques. Il pèse près de 600 Ko : on attend que la page soit affichée et le navigateur libre.
 export function Contentsquare() {
+  const pathname = usePathname();
+  const consent = useSyncExternalStore(subscribeConsent, readConsent, () => null);
+  const allowed = consent === "oui" && isMeasuredPath(pathname);
+
+  // Filet de sécurité : accord retiré, ou page privée atteinte sans passer par instrumentation-client
+  // (redirection du serveur). Recharger est la seule façon sûre d'arrêter un script déjà lancé.
+  useLayoutEffect(() => {
+    if (allowed || !isMeasuring()) return;
+    if (consent !== "oui") clearMeasureCookies();
+    window.location.reload();
+  }, [allowed, consent]);
+
   useEffect(() => {
-    if (injected) return;
+    if (!allowed || isMeasuring()) return;
 
     let idle = 0;
     let timer = 0;
     const inject = () => {
-      if (injected) return;
-      injected = true;
+      // Relu au dernier moment : la page ou le choix ont pu changer pendant l'attente.
+      if (isMeasuring() || readConsent() !== "oui" || !isMeasuredPath(window.location.pathname)) return;
+      markMeasuring();
       injectContentsquareScript({ clientId: "7e0d37ffe51e8" });
     };
     const whenIdle = () => {
@@ -32,7 +44,7 @@ export function Contentsquare() {
       if (idle) window.cancelIdleCallback(idle);
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [allowed]);
 
   return null;
 }

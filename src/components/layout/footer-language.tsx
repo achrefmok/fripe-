@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
+import { useLocaleSwitch } from "@/i18n/use-locale-switch";
 import { cn } from "@/lib/utils";
 
 const LANGUAGES = [
@@ -13,7 +14,7 @@ const LANGUAGES = [
 // lecture, et l'on reste sur la page où l'on se trouve.
 export function FooterLanguage({ title, hint }: { title: string; hint: string }) {
   const locale = useLocale();
-  const pathname = usePathname();
+  const { pathname, onSwitch } = useLocaleSwitch();
   const other = locale === "ar" ? "fr" : "ar";
 
   return (
@@ -28,6 +29,7 @@ export function FooterLanguage({ title, hint }: { title: string; hint: string })
               lang={language.locale}
               dir={language.dir}
               hrefLang={language.locale}
+              onClick={(event) => onSwitch(event, language.locale)}
               aria-current={locale === language.locale ? "true" : undefined}
               className={cn(
                 "lx-footer__lang",

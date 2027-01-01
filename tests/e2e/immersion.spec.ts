@@ -1,94 +1,57 @@
 import { expect, test } from "@playwright/test";
+import { enFrancais } from "./helpers";
+import { createApprovedShop, seedProduct, unique } from "./market-helpers";
 
-test.describe("Le dressing en arche", () => {
-  test("un vêtement de l'arche ouvre sa catégorie dans le catalogue", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator(".arch")).toHaveAttribute("data-state", "open");
-
-    await page.locator("#armoire-interieur").getByRole("link", { name: "Bas" }).click();
-
-    await expect(page).toHaveURL(/\/catalogue\?categorie=bas/);
-    await expect(page.getByRole("heading", { level: 1, name: "Bas" })).toBeVisible();
+// L'accueil : la penderie des couleurs, les dernières pièces, vendre, les boutiques, puis le reste du site.
+test.describe("accueil", () => {
+  test.beforeAll(async () => {
+    const shop = await createApprovedShop();
+    for (const color of ["bleue", "rouge", "verte", "noire"]) await seedProduct(shop.id, { title: `Robe ${color} ${unique("x")}` });
   });
 
-  test("la porte elle-même ferme et rouvre l'arche, fermée elle ne se parcourt pas", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator(".arch")).toHaveAttribute("data-state", "open");
+  test("la penderie se voit sans défiler, puis une pièce s'ouvre", async ({ page }) => {
+    // Page statique revalidée chaque minute : la première visite peut précéder les pièces du test.
+    await expect(async () => {
+      await page.goto(enFrancais("/"));
+      expect(await page.getByRole("main").locator(".luxe-card").count()).toBeGreaterThan(0);
+      expect(await page.locator(".fx-penderie__band").count()).toBeGreaterThanOrEqual(4);
+    }).toPass({ timeout: 90_000, intervals: [3000] });
 
-    // Le geste se fait sur la porte ; seule la porte gauche est annoncée.
-    await expect(page.locator(".arch__door--left")).toHaveJSProperty("tagName", "BUTTON");
-    await expect(page.locator(".arch__door--right")).toHaveAttribute("aria-hidden", "true");
+    const last = await page.getByRole("main").getByRole("link", { name: "Rouge", exact: true }).boundingBox();
+    expect(last!.y + last!.height).toBeLessThan(page.viewportSize()!.height);
 
-    await page.getByRole("button", { name: "Fermer le dressing" }).click();
-    await expect(page.getByText("Touche la porte pour ouvrir le dressing.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Ouvrir le dressing" })).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator("#armoire-interieur")).toHaveAttribute("inert", "");
-
-    await page.getByRole("button", { name: "Ouvrir le dressing" }).click();
-    await expect(page.getByRole("button", { name: "Fermer le dressing" })).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#armoire-interieur")).not.toHaveAttribute("inert", "");
+    await page.getByRole("main").locator(".luxe-card__media").first().click();
+    await expect(page).toHaveURL(/\/fr\/(produit|annonce)\//);
   });
 
-  test("les portes ne rejouent pas au retour sur l'accueil", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator(".arch")).toHaveAttribute("data-state", "open");
-    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("fripe-dressing-ouvert"))).toBe("1");
+  test("une couleur ouvre les pièces de cette couleur, et le filtre se retire", async ({ page }) => {
+    await page.goto(enFrancais("/"));
+    await page.getByRole("main").getByRole("link", { name: "Vert", exact: true }).click();
+    await expect(page).toHaveURL(/\/catalogue\?couleur=vert/);
+    await expect(page.getByRole("heading", { level: 1, name: "En vert" })).toBeVisible();
+    await expect(page.locator(".luxe-card").filter({ hasText: "Robe verte" }).first()).toBeVisible();
+    await expect(page.locator(".luxe-card").filter({ hasText: /Robe (bleue|rouge|noire)/ })).toHaveCount(0);
 
-    await page.goto("/");
-    await expect(page.locator(".arch")).toHaveAttribute("data-state", "open");
-  });
-
-  test("sans mouvement, l'arche est ouverte d'emblée", async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: "reduce", locale: "fr-FR" });
-    const page = await context.newPage();
-
-    await page.goto("/");
-    await expect(page.locator(".arch__door--left")).toHaveCSS("animation-name", "none");
-    await expect(page.locator("#armoire-interieur").getByRole("link").first()).toBeVisible();
-
-    await context.close();
-  });
-
-  test("une catégorie inconnue reste un catalogue ordinaire", async ({ page }) => {
-    await page.goto("/catalogue?categorie=inconnue");
-
-    await expect(page.getByRole("heading", { level: 1, name: "Tout le catalogue" })).toBeVisible();
+    await page.getByRole("button", { name: /^Filtres/ }).click();
+    await expect(page.getByLabel("Couleur")).toHaveValue("vert");
+    await page.getByRole("navigation", { name: "Filtres rapides" }).getByRole("link", { name: "Tout", exact: true }).click();
+    await expect(page).not.toHaveURL(/couleur=/);
   });
 
   test("en arabe, le titre de l'accueil part de la droite", async ({ page }) => {
-    await page.goto("/ar");
-
+    await page.goto(enFrancais("/ar"));
     const title = await page.locator("#accueil-titre").boundingBox();
-    const width = page.viewportSize()!.width;
-
-    expect(title!.x + title!.width).toBeGreaterThan(width * 0.6);
+    expect(title!.x + title!.width).toBeGreaterThan(page.viewportSize()!.width * 0.6);
   });
 
-  test("« Je chine » et « Je vends » ouvrent le catalogue et la page vendre", async ({ page }) => {
-    await page.goto("/");
-    const paths = page.getByRole("navigation", { name: "Chiner ou vendre" });
-
-    await paths.getByRole("link", { name: "Je chine" }).click();
-    await expect(page).toHaveURL(/\/catalogue$/);
-
-    await page.goto("/");
-    await paths.getByRole("link", { name: "Je vends" }).click();
-    await expect(page).toHaveURL(/\/vendre$/);
+  test("la vente s'ouvre depuis l'accueil", async ({ page }) => {
+    await page.goto(enFrancais("/"));
+    await page.getByRole("main").getByRole("link", { name: "Commencer à vendre" }).click();
+    await expect(page).toHaveURL(/\/fr\/vendre$/);
   });
+});
 
-  test("le portant et la cabine mènent à Chine et à l'Outfit Builder ; l'atelier à l'AI Stylist", async ({ page }) => {
-    await page.goto("/");
-    const duo = page.getByRole("region", { name: "Chiner autrement" });
-
-    await duo.getByRole("link", { name: /Le portant à chiner/ }).click();
-    await expect(page).toHaveURL(/\/chine$/);
-
-    await page.goto("/");
-    await duo.getByRole("link", { name: /La cabine d'essayage/ }).click();
-    await expect(page).toHaveURL(/\/tenues\/nouvelle$/);
-
-    await page.goto("/");
-    await page.getByRole("region", { name: "L'atelier" }).getByRole("link", { name: /AI Stylist/ }).click();
-    await expect(page).toHaveURL(/\/stylist$/);
-  });
+test("une catégorie inconnue reste un catalogue ordinaire", async ({ page }) => {
+  await page.goto(enFrancais("/catalogue?categorie=inconnue"));
+  await expect(page.getByRole("heading", { level: 1, name: "Tous les articles" })).toBeVisible();
 });

@@ -2539,6 +2539,51 @@ export type Database = {
           },
         ]
       }
+      sponsored_ads: {
+        Row: {
+          advertiser: string
+          created_at: string
+          ends_on: string | null
+          id: string
+          image_path: string
+          is_active: boolean
+          link: string
+          position: number
+          starts_on: string
+          title_ar: string
+          title_fr: string
+          updated_at: string
+        }
+        Insert: {
+          advertiser: string
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          image_path: string
+          is_active?: boolean
+          link: string
+          position?: number
+          starts_on?: string
+          title_ar: string
+          title_fr: string
+          updated_at?: string
+        }
+        Update: {
+          advertiser?: string
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          image_path?: string
+          is_active?: boolean
+          link?: string
+          position?: number
+          starts_on?: string
+          title_ar?: string
+          title_fr?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       stock_request_offers: {
         Row: {
           created_at: string
@@ -3019,6 +3064,18 @@ export type Database = {
       block_shop: {
         Args: { p_block: boolean; p_shop_id: string }
         Returns: undefined
+      }
+      approve_video: {
+        Args: {
+          p_thumbnail_object: string
+          p_video_id: string
+          p_video_object: string
+        }
+        Returns: undefined
+      }
+      can_upload_media: {
+        Args: { p_bucket: string; p_name: string }
+        Returns: boolean
       }
       cancel_order: {
         Args: { p_order_id: string; p_reason: string }

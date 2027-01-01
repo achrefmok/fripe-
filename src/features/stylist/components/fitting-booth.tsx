@@ -6,10 +6,10 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { productImageUrl } from "@/lib/utils/storage";
 import type { Slot, StyleItem } from "../engine";
+import { BoothScene } from "./booth-scene";
 import { Garment } from "./garment";
 
 const PLACES: Record<Slot, string> = {
@@ -34,32 +34,30 @@ function HangerHook() {
   );
 }
 
-// La cabine d'essayage. Dans la cabine, chaque pièce pend à son cintre : toucher un emplacement
-// choisit la catégorie à changer, la croix retire la pièce. On tire le rideau, et il se rouvre sur
-// le miroir : le look entier, assemblé, où chaque pièce reste modifiable.
+// La cabine d'essayage. Le mannequin, à la taille de la personne, porte la tenue ; toucher un vêtement
+// choisit ce qu'on veut changer. « Retour aux cintres » ferme le rideau, qui se rouvre sur la tringle :
+// chaque pièce à son cintre, un emplacement par catégorie, une croix pour la retirer.
 export function FittingBooth({
   pieces,
   activeSlot,
   onSelect,
   onRemove,
-  summary,
+  height,
   children,
 }: {
   pieces: Partial<Record<Slot, StyleItem>>;
   activeSlot: Slot;
   onSelect: (slot: Slot) => void;
   onRemove: (slot: Slot) => void;
-  summary: string;
+  // La taille de la personne, en cm : celle du mannequin.
+  height: number;
   children?: ReactNode;
 }) {
   const t = useTranslations("outfits");
   const reduced = useReducedMotion();
   const [closed, setClosed] = useState(false);
-  const [mode, setMode] = useState<"booth" | "mirror">("booth");
+  const [mode, setMode] = useState<"booth" | "mirror">("mirror");
   const frame = useRef<HTMLDivElement>(null);
-  const count = Object.values(pieces).filter(Boolean).length;
-  // Sans pièce, il n'y a rien à regarder : le miroir rend la main à la cabine.
-  const view = count ? mode : "booth";
 
   // Rideau fermé : on change de décor derrière lui, puis il se rouvre.
   useEffect(() => {
@@ -73,10 +71,6 @@ export function FittingBooth({
   }, [closed, reduced]);
 
   function pull() {
-    if (view === "booth" && !count) {
-      toast.info(t("emptyLook"));
-      return;
-    }
     setClosed(true);
     frame.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
   }
@@ -85,9 +79,47 @@ export function FittingBooth({
 
   return (
     <div className="flex w-full flex-col items-center gap-3.5">
-      <div ref={frame} className="lx-booth" data-closed={closed ? "" : undefined} data-mode={view}>
-        {view === "booth" ? (
-          <>
+      <BoothScene
+        ref={frame}
+        height={height}
+        closed={closed}
+        busy={t("busy")}
+        label={t(mode === "mirror" ? "mirrorTitle" : "hangersTitle")}
+        pieces={
+<>
+            <AnimatePresence initial>
+              {LOOK_ORDER.map((slot, order) => {
+                const piece = pieces[slot];
+                if (!piece) return null;
+                const label = t(`slots.${slot}`);
+                return (
+                  <motion.button
+                    key={`${slot}-${piece.id}`}
+                    type="button"
+                    className={cn("fx-worn", `fx-worn--${slot}`, activeSlot === slot && "is-active")}
+                    aria-label={`${t("selectSlot", { slot: label })} : ${piece.title}`}
+                    onClick={() => onSelect(slot)}
+                    disabled={closed}
+                    initial={{ opacity: 0, y: 36, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={reduced ? { duration: 0 } : { ...spring, delay: 0.12 * order }}
+                    whileHover={reduced ? undefined : { scale: 1.04 }}
+                    whileTap={reduced ? undefined : { scale: 0.97 }}
+                  >
+                    {piece.imagePath ? <Garment src={productImageUrl(piece.imagePath)} sizes="18rem" slot={slot} /> : null}
+                    <span className="fx-worn__edit" aria-hidden="true">
+                      <Pencil className="size-3" />
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
+</>
+}
+      >
+        {mode === "booth" ? (
+<div className="lx-hangers">
             <span className="lx-booth__bar" aria-hidden="true" />
             <ul className="lx-booth__grid">
               {(Object.keys(PLACES) as Slot[]).map((slot) => {
@@ -130,60 +162,12 @@ export function FittingBooth({
                 );
               })}
             </ul>
-          </>
-        ) : (
-          <div className="lx-mirror" role="group" aria-label={t("mirrorTitle")}>
-            <span className="lx-mirror__sheen" aria-hidden="true" />
-            <span className="lx-mirror__floor" aria-hidden="true" />
-            <AnimatePresence initial>
-              {LOOK_ORDER.map((slot, order) => {
-                const piece = pieces[slot];
-                if (!piece) return null;
-                const label = t(`slots.${slot}`);
-                return (
-                  <motion.button
-                    key={`${slot}-${piece.id}`}
-                    type="button"
-                    className={cn("lx-mirror__piece", `lx-mirror__piece--${slot}`, activeSlot === slot && "is-active")}
-                    aria-label={`${t("replace")} ${label} : ${piece.title}`}
-                    onClick={() => onSelect(slot)}
-                    disabled={closed}
-                    initial={{ opacity: 0, y: 36, scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={reduced ? { duration: 0 } : { ...spring, delay: 0.12 * order }}
-                    whileHover={reduced ? undefined : { scale: 1.04 }}
-                    whileTap={reduced ? undefined : { scale: 0.97 }}
-                  >
-                    {piece.imagePath ? <Garment src={productImageUrl(piece.imagePath)} sizes="18rem" slot={slot} /> : null}
-                    <span className="lx-mirror__edit" aria-hidden="true">
-                      <Pencil className="size-3" />
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-        )}
-        <span className="lx-booth__pelmet" aria-hidden="true" />
-        <span className="lx-booth__curtain lx-booth__curtain--left" aria-hidden="true" />
-        <span className="lx-booth__curtain lx-booth__curtain--right" aria-hidden="true" />
-        {closed ? <span className="lx-booth__busy" role="status">{t("busy")}</span> : null}
-      </div>
+</div>) : undefined}
+      </BoothScene>
 
-      {view === "mirror" ? (
-        <div className="flex max-w-[360px] flex-col items-center gap-1.5 text-center">
-          <p className="lx-mirror__caption">
-            <span className="lx-mirror__kicker">{t("mirrorKicker")}</span>
-            <span className="font-display text-2xl leading-tight">{summary}</span>
-          </p>
-          <p className="text-sm text-muted-foreground">{t("mirrorHint")}</p>
-        </div>
-      ) : null}
-
-      <div className="flex w-[min(100%,440px)] flex-wrap justify-center gap-2.5">
-        <button type="button" className="lx-booth__try flex-[1_1_140px]" onClick={pull} disabled={closed}>
-          {view === "mirror" ? t("backToBooth") : t("tryOn")}
+      <div className="flex w-full flex-wrap gap-2.5 px-[18px] md:ps-[24px] md:pe-0">
+        <button type="button" className="fx-btn fx-btn--big flex-[2_1_190px]" onClick={pull} disabled={closed}>
+          {t(mode === "mirror" ? "toHangers" : "tryOn")}
         </button>
         {children}
       </div>

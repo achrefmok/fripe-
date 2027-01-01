@@ -27,7 +27,7 @@ export function ReportDialog({
 }: {
   targetType: "product" | "video" | "conversation" | "shop" | "account" | "review" | "listing" | "listing_thread";
   targetId: string;
-  variant?: "button" | "overlay";
+  variant?: "button" | "chip";
   label?: string;
 }) {
   const t = useTranslations("moderation");
@@ -40,14 +40,13 @@ export function ReportDialog({
 
   return (
     <>
-      {variant === "overlay" ? (
+      {variant === "chip" ? (
         <button
           type="button"
-          aria-label={t("report")}
           onClick={() => setOpen(true)}
-          className="flex size-11 items-center justify-center bg-black/50"
+          className="fx-chip"
         >
-          <Flag className="size-5" />
+          {t("report")}
         </button>
       ) : (
         <Button variant="ghost" onClick={() => setOpen(true)}>

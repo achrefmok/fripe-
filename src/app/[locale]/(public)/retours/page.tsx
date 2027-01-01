@@ -1,8 +1,8 @@
 import { setRequestLocale } from "next-intl/server";
-import { LegalPage, legalTitle } from "@/features/legal/legal-page";
+import { LegalPage, legalMetadata } from "@/features/legal/legal-page";
 
 export async function generateMetadata() {
-  return { title: await legalTitle("returns") };
+  return legalMetadata("returns");
 }
 
 export default async function ReturnsPage({ params }: PageProps<"/[locale]/retours">) {

@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/components/seo/share-metadata";
 import { Search } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -13,7 +14,7 @@ import { localizedName } from "@/lib/utils/format";
 
 export async function generateMetadata() {
   const t = await getTranslations("shopPublic");
-  return { title: t("title"), description: t("lead") };
+  return shareMetadata({ title: t("title"), description: t("lead") });
 }
 
 export default async function ShopsPage({ searchParams }: PageProps<"/[locale]/boutiques">) {

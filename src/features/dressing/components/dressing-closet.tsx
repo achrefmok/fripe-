@@ -89,7 +89,6 @@ export function DressingCloset({ sellerId, name, items }: { sellerId: string; na
                     className="vd-hang__pick"
                     aria-pressed={on}
                     disabled={item.reserved}
-                    aria-label={t(on ? "removeFromLot" : "addToLot", { title: item.title })}
                     onClick={() => toggle(item)}
                   >
                     <span className="vd-hang__media">
@@ -111,6 +110,7 @@ export function DressingCloset({ sellerId, name, items }: { sellerId: string; na
                         {item.size ? <span className="vd-card__size" dir="ltr">{t("sizeShort", { size: item.size })}</span> : null}
                       </span>
                     </span>
+                    <span className="sr-only">{t(on ? "removeFromLot" : "addToLot", { title: item.title })}</span>
                   </button>
                   <Link href={`/annonce/${item.id}`} className="vd-hang__see" aria-label={`${t("seePiece")} · ${item.title}`}>
                     <Eye className="size-4" aria-hidden="true" />

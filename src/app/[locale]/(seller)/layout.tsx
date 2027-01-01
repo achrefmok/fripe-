@@ -3,6 +3,7 @@ import { AppShell, type ShellLink } from "@/components/layout/app-shell";
 import { getMyShops } from "@/features/shops/queries";
 import { redirect } from "@/i18n/navigation";
 import { getViewer } from "@/lib/permissions/viewer";
+import { ClientMessages } from "@/i18n/client-messages";
 
 // Un vendeur, une boutique : la navigation mène droit à elle.
 export default async function SellerLayout({ children }: { children: React.ReactNode }) {
@@ -26,8 +27,10 @@ export default async function SellerLayout({ children }: { children: React.React
         : [{ href: "/vendeur", label: t("navShops"), icon: "store", exact: true }];
 
   return (
-    <AppShell title={t("title")} mobileRail={shops.length !== 1} links={[...shopLinks, { href: "/compte", label: nav("account"), icon: "account" }]}>
-      {children}
-    </AppShell>
+    <ClientMessages group="seller">
+      <AppShell title={t("title")} mobileRail={shops.length !== 1} links={[...shopLinks, { href: "/compte", label: nav("account"), icon: "account" }]}>
+        {children}
+      </AppShell>
+    </ClientMessages>
   );
 }
