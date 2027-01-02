@@ -41,7 +41,7 @@ export function StockRequestForm({
   const { errors } = form.formState;
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
       <div className="grid grid-cols-2 gap-4">
         <Field id="categoryId" label={t("category")}>
           <NativeSelect id="categoryId" {...form.register("categoryId")}>

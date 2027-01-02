@@ -162,7 +162,7 @@ export function CreateShopForm({ locations }: { locations: LocationOption[] }) {
   const governorateId = String(useWatch({ control: form.control, name: "governorateId" }));
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-6">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-6">
       <Field id="name" label={t("name")} error={errors.name?.message}>
         <Input
           id="name"
@@ -238,7 +238,7 @@ export function EditShopForm({
   const governorateId = String(useWatch({ control: form.control, name: "governorateId" }));
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-6">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-6">
       <Field id="name" label={t("name")} error={errors.name?.message}>
         <Input id="name" aria-invalid={Boolean(errors.name)} {...form.register("name")} />
       </Field>

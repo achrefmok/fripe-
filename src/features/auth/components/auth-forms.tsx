@@ -24,6 +24,7 @@ import {
 import { AddressFields } from "@/features/auth/components/address-fields";
 import type { LocationOption } from "@/features/shops/queries";
 import { useFormAction } from "@/hooks/use-form-action";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Link } from "@/i18n/navigation";
 
 export function SignInForm({ next, oauthError = null }: { next?: string; oauthError?: OAuthProvider | null }) {
@@ -102,6 +103,24 @@ function OAuthButton({ provider, mark, next, initialError = null }: OAuthButtonP
   );
 }
 
+// Tant que la page n'est pas prête, le navigateur enverrait le formulaire lui-même. « method="post" » garde
+// alors le mot de passe hors de l'adresse, et le bouton désactivé bloque aussi la touche Entrée.
+function SubmitButton({ pending, children }: { pending: boolean; children: ReactNode }) {
+  const t = useTranslations("auth");
+  const ready = useHydrated();
+
+  return (
+    <>
+      <noscript>
+        <p className="text-sm font-medium">{t("needsJavaScript")}</p>
+      </noscript>
+      <Button type="submit" size="lg" disabled={pending || !ready} className="w-full">
+        {children}
+      </Button>
+    </>
+  );
+}
+
 function PasswordSignInForm({ next }: { next?: string }) {
   const t = useTranslations("auth");
   const form = useForm({
@@ -112,7 +131,7 @@ function PasswordSignInForm({ next }: { next?: string }) {
   const { errors } = form.formState;
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
       <Field id="email" label={t("email")} error={errors.email?.message}>
         <Input
           id="email"
@@ -133,9 +152,7 @@ function PasswordSignInForm({ next }: { next?: string }) {
         />
       </Field>
       <FormError error={error} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">
-        {t("signIn")}
-      </Button>
+      <SubmitButton pending={pending}>{t("signIn")}</SubmitButton>
       <div className="grid gap-1 text-sm">
         <Link href="/mot-de-passe-oublie" className="font-medium underline underline-offset-4">
           {t("forgot")}
@@ -162,7 +179,7 @@ export function SignUpForm({ locations }: { locations: LocationOption[] }) {
   const governorateId = String(useWatch({ control: form.control, name: "governorateId" }) ?? "");
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
       <Field id="displayName" label={t("displayName")} error={errors.displayName?.message}>
         <Input
           id="displayName"
@@ -222,9 +239,7 @@ export function SignUpForm({ locations }: { locations: LocationOption[] }) {
         })}
       </p>
       <FormError error={error} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">
-        {t("signUp")}
-      </Button>
+      <SubmitButton pending={pending}>{t("signUp")}</SubmitButton>
       <p className="text-sm text-muted-foreground">
         {t("hasAccount")}{" "}
         <Link href="/connexion" className="font-semibold text-foreground underline underline-offset-4">
@@ -254,7 +269,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
       <Field id="email" label={t("email")} error={errors.email?.message}>
         <Input
           id="email"
@@ -266,9 +281,7 @@ export function ForgotPasswordForm() {
         />
       </Field>
       <FormError error={error} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">
-        {t("forgotSubmit")}
-      </Button>
+      <SubmitButton pending={pending}>{t("forgotSubmit")}</SubmitButton>
     </form>
   );
 }
@@ -283,7 +296,7 @@ export function ResetPasswordForm() {
   const { errors } = form.formState;
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
       <Field
         id="password"
         label={t("password")}
@@ -299,9 +312,7 @@ export function ResetPasswordForm() {
         />
       </Field>
       <FormError error={error} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">
-        {t("resetSubmit")}
-      </Button>
+      <SubmitButton pending={pending}>{t("resetSubmit")}</SubmitButton>
     </form>
   );
 }

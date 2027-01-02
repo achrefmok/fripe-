@@ -270,7 +270,8 @@
     "panelTitle": "Chaque pièce a déjà une <em>histoire.</em>",
     "welcomeTitle": "Bienvenue chez Friptex",
     "welcomeLead": "Crée un compte pour garder tes coups de cœur, acheter et vendre. Ou regarde tranquillement.",
-    "welcomeSkip": "Continuer sans compte"
+    "welcomeSkip": "Continuer sans compte",
+    "needsJavaScript": "Active JavaScript dans ton navigateur pour continuer."
   },
   "validation": {
     "defectsRequired": "Décris les défauts, ou coche « Aucun défaut à signaler ».",

@@ -270,7 +270,8 @@
     "panelTitle": "لكل قطعة <em>حكاية.</em>",
     "welcomeTitle": "مرحبًا بك في Friptex",
     "welcomeLead": "أنشئ حسابًا لحفظ القطع المفضلة لديك والشراء والبيع. أو تصفّح بكل راحة.",
-    "welcomeSkip": "المتابعة دون حساب"
+    "welcomeSkip": "المتابعة دون حساب",
+    "needsJavaScript": "فعّل JavaScript في متصفّحك للمتابعة."
   },
   "validation": {
     "defectsRequired": "صِف العيوب، أو حدّد «لا توجد عيوب للإبلاغ عنها».",

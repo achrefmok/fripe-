@@ -98,7 +98,7 @@ export function ShopLocationForm({ shopId, locations, defaults, saved }: { shopI
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
       <Field id="addressLine" label={t("address")} hint={t("addressHint")} error={errors.addressLine?.message}>
         <Input id="addressLine" autoComplete="street-address" dir="auto" {...form.register("addressLine")} />
       </Field>

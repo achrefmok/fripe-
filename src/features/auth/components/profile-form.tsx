@@ -42,7 +42,7 @@ export function ProfileForm({ defaults, locations }: { defaults: ProfileDefaults
   const governorateId = String(useWatch({ control: form.control, name: "governorateId" }) ?? "");
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-6">
+    <form method="post" onSubmit={submit} noValidate className="grid gap-6">
       <Field id="displayName" label={auth("displayName")} error={errors.displayName?.message}>
         <Input
           id="displayName"

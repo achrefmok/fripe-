@@ -44,6 +44,7 @@ export function MfaChallenge({ factorId, next }: { factorId: string; next: strin
 
   return (
     <form
+      method="post"
       noValidate
       className="grid gap-5"
       onSubmit={(event) => {
@@ -86,6 +87,7 @@ export function MfaEnroll({ next, defaultName }: { next: string; defaultName: st
   if (!enrollment) {
     return (
       <form
+        method="post"
         noValidate
         className="grid gap-5"
         onSubmit={(event) => {
@@ -111,6 +113,7 @@ export function MfaEnroll({ next, defaultName }: { next: string; defaultName: st
 
   return (
     <form
+      method="post"
       noValidate
       className="grid gap-5"
       onSubmit={(event) => {
